@@ -44,7 +44,7 @@ Group 4 per review (v6, then v7):
 | 37965432 | not scored: its search has a full-text limit that cannot be rebuilt | 14,477, 12,880 | none usable | absolute 98/108, 98/108 |
 
 Absolute recall of the included reports indexed in PubMed, group 4: v6 165/183, v7 164/183; the reviews' own
-searches as translated 85/183 (59/59 on the four reviews with a reproducible search that finds its own reports).
+searches as translated 85/183. On the four reviews with a relative-recall score: v6 63/70, v7 62/70, own searches 59/70.
 
 - **Pass rule:** recall is the gate (pooled at least 90%, no review below 80%); size is a tracked target of 1 to
   1.5x by the end of the 50 training reviews. Both builders pass the recall gate on group 4, and both are inside
