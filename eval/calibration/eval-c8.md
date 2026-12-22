@@ -68,6 +68,17 @@ missed. All 19 earlier conversations had passed with full marks. Two causes:
 
 The two stopped runs are kept outside the results.
 
+The second trial stopped for a technical reason: file operations in the synced project folder timed out. Live runs now
+work in a copy on the local disk, and `local_run.py` brings the results back with a checksum for every file.
+
+The third trial passed the quiz with full marks in both conversations. It showed one source of unfairness: at Step 3
+the assistant found the review's own protocol paper in PubMed (33591983). A team that is planning its review would not
+have it. `companions.py` now lists, before a batch is run, every PubMed record that carries the review's registration
+number. Records of the same review that lie inside the search period are hidden from the agents, as the review itself
+always was. An earlier edition under another registration stays visible. For batch 6 nothing had to be hidden
+(`companions.json`). The same protocol paper was visible to the group 1 runs of 33591983 in v1.0 to eval-c4, which is a
+limit of those runs.
+
 ## Checks before the first run
 
 - Two independent code reviews and one independent verification. The verification found that a message refusing to

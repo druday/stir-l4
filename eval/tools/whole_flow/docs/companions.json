@@ -1,0 +1,109 @@
+{
+ "rule": "hide the documents of THIS review (its protocol paper, its preprint, a duplicate publication). An earlier edition under another registration stays visible, because a real team would know it.",
+ "reviews": {
+  "41140449": {
+   "numbers": [
+    "CRD42024604381"
+   ],
+   "cap": "2025-06-04",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "41377907": {
+   "numbers": [
+    "CRD42024491248"
+   ],
+   "cap": "2025-09-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "39993397": {
+   "numbers": [
+    "CRD42024527191"
+   ],
+   "cap": "2024-04-30",
+   "records_with_the_number": [
+    {
+     "pmid": "41438974",
+     "entered_pubmed": "2025-12-24",
+     "title": "Association between maternal vitamin D supplementation during pregnancy and the risk of acute respiratory infections in offspring: a systematic review and meta-analysis.",
+     "types": [
+      "Journal Article"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "Title search: an earlier edition by the same group (33798465, 2021) and its preprint (33269357, 2020), registered as CRD42020190633. Left visible: earlier evidence that a real team would know.",
+   "checked": "2026-12-22"
+  },
+  "40929171": {
+   "numbers": [
+    "CRD42023442501"
+   ],
+   "cap": "2024-09-18",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: other groups' reviews and trial protocols only.",
+   "checked": "2026-12-22"
+  },
+  "42360746": {
+   "numbers": [
+    "CRD42024573187"
+   ],
+   "cap": "2025-03-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: one other article (25469245, 2014), not this review.",
+   "checked": "2026-12-22"
+  },
+  "29183961": {
+   "numbers": [
+    "CRD42013005324"
+   ],
+   "cap": "2014-03-20",
+   "records_with_the_number": [
+    {
+     "pmid": "28279251",
+     "entered_pubmed": "2017-03-11",
+     "title": "Oral anticoagulants for primary prevention, treatment and secondary prevention of venous thromboembolic disease, and for prevention of stroke in atrial fibrillation: systematic review, network meta-analysis and cost-effectiveness analysis.",
+     "types": [
+      "Journal Article",
+      "Systematic Review",
+      "Network Meta-Analysis"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "",
+   "checked": "2026-12-22"
+  },
+  "33591983": {
+   "numbers": [
+    "CRD42019123120"
+   ],
+   "cap": "2020-02-28",
+   "records_with_the_number": [
+    {
+     "pmid": "31096447",
+     "entered_pubmed": "2019-05-18",
+     "title": "Comparative effect of statins and types of physical exercise on arterial stiffness: Protocol for network meta-analysis.",
+     "types": [
+      "Journal Article"
+     ],
+     "inside_cap": true
+    }
+   ],
+   "hide": [
+    "31096447"
+   ],
+   "read": "Its protocol paper (31096447, 2019) was visible in the trial runs of 22 December 2026 and to the builder runs of group 1. Hide it in any later run.",
+   "checked": "2026-12-22"
+  }
+ }
+}

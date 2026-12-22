@@ -75,6 +75,7 @@ import run_stirl4 as R
 
 TRUE_EV = os.path.dirname(HERE)          # the real evaluation folder, also in a dry run (docs, frame.csv)
 DOCS = f"{TRUE_EV}/docs"
+PROJECT_EV = os.environ.get("STIRL4_PROJECT_EV") or TRUE_EV   # set when the run works in a local copy (local_run.py)
 STEP8_MAX = 30                           # exchange cap of the Step 8 conversation (as run_step8.py)
 RELEASE_F = f"{DOCS}/run_release.json"    # the reviews that may be opened; fixed here, not configuration
 WIRING = "wiring check only"             # the use of the reviews that helped to build the frozen builder
@@ -356,7 +357,7 @@ def setup_isolation(dry):
     off, and drop the two host variables that carry the account's e-mail address and a session folder."""
     root = os.path.abspath(f"{R.EV}/_agent_cwd" if dry else os.environ.get(CWD_ROOT_ENV) or CWD_ROOT); os.makedirs(root, exist_ok=True)
     if not dry:
-        repo, project = in_git_repo(root), os.path.dirname(os.path.dirname(TRUE_EV))
+        repo, project = in_git_repo(root), os.path.dirname(os.path.dirname(PROJECT_EV))
         if repo: sys.exit(f"the agents' working folder {root} lies inside the git repository {repo}; set {CWD_ROOT_ENV} to a folder outside any repository")
         if os.path.commonpath([os.path.realpath(root), os.path.realpath(project)]) == os.path.realpath(project): sys.exit(f"the agents' working folder {root} lies inside the project; set {CWD_ROOT_ENV} to another folder")
         if re.search(r"\d{4,}", root): sys.exit(f"the agents' working folder {root} holds a number; choose a path that names nothing")
@@ -392,7 +393,7 @@ def session_ids(events_file):
 def memory_index_lines():
     """The entries of the memory index the CLI keeps for this project or a folder above it, for the check only: they are
     compared by code and copied nowhere. None on file: only the CLI's own heading of a memory block is looked for."""
-    base, d, out = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), TRUE_EV, set()
+    base, d, out = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), PROJECT_EV, set()
     while len(d) > 1:
         f = f"{base}/projects/{re.sub(r'[^A-Za-z0-9]', '-', d)}/memory/MEMORY.md"
         if os.path.exists(f): out |= {l.strip() for l in open(f, errors="replace") if len(l.strip()) >= 40}
