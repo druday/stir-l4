@@ -1,0 +1,48 @@
+"""Small NCBI E-utilities client (curl-based: Python's SSL store fails on this machine).
+No API key and no e-mail are sent; tool name identifies the study."""
+import json, subprocess, time, urllib.parse
+TOOL = "stir_l4_evaluation"
+BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+_last = [0.0]
+
+def _get(endpoint, params, post=False):
+    params = dict(params, tool=TOOL)
+    wait = 0.4 - (time.time() - _last[0])
+    if wait > 0: time.sleep(wait)
+    for attempt in range(5):
+        if post:
+            cmd = ["curl", "-s", "-m", "120", "-X", "POST", BASE + endpoint,
+                   "--data", urllib.parse.urlencode(params)]
+        else:
+            cmd = ["curl", "-s", "-m", "120", BASE + endpoint + "?" + urllib.parse.urlencode(params)]
+        out = subprocess.run(cmd, capture_output=True, text=True).stdout
+        _last[0] = time.time()
+        if out and "API rate limit" not in out and "<ERROR>" not in out[:300]:
+            return out
+        time.sleep(2 + 3 * attempt)
+    raise RuntimeError(f"E-utilities failed: {endpoint} {str(params)[:200]}")
+
+def esearch_ids(term, db="pubmed"):
+    r = json.loads(_get("esearch.fcgi", {"db": db, "term": term, "retmode": "json", "retmax": 10000}, post=True))
+    res = r["esearchresult"]
+    if int(res["count"]) > 10000:
+        raise RuntimeError("more than 10,000 hits; split the date range")
+    return res["idlist"]
+
+def count(term, db="pubmed"):
+    r = json.loads(_get("esearch.fcgi", {"db": db, "term": term, "retmode": "json", "rettype": "count"}, post=True))
+    return int(r["esearchresult"]["count"])
+
+def efetch_xml(ids, db="pubmed"):
+    return _get("efetch.fcgi", {"db": db, "id": ",".join(ids), "retmode": "xml"}, post=True)
+
+def pmc_to_pmid(pmcids):
+    """PMC uids (numeric) -> {pmc uid: pmid} via esummary."""
+    out = {}
+    for i in range(0, len(pmcids), 200):
+        r = json.loads(_get("esummary.fcgi", {"db": "pmc", "id": ",".join(pmcids[i:i+200]), "retmode": "json"}, post=True))
+        for uid in r["result"].get("uids", []):
+            for a in r["result"][uid].get("articleids", []):
+                if a.get("idtype") == "pmid" and a.get("value") not in (None, "", "0"):
+                    out[uid] = a["value"]
+    return out
