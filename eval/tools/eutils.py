@@ -9,7 +9,7 @@ def _get(endpoint, params, post=False):
     params = dict(params, tool=TOOL)
     wait = 0.4 - (time.time() - _last[0])
     if wait > 0: time.sleep(wait)
-    for attempt in range(5):
+    for attempt in range(7):
         if post:
             cmd = ["curl", "-s", "-m", "120", "-X", "POST", BASE + endpoint,
                    "--data", urllib.parse.urlencode(params)]
@@ -17,9 +17,11 @@ def _get(endpoint, params, post=False):
             cmd = ["curl", "-s", "-m", "120", BASE + endpoint + "?" + urllib.parse.urlencode(params)]
         out = subprocess.run(cmd, capture_output=True, text=True).stdout
         _last[0] = time.time()
-        if out and "API rate limit" not in out and "<ERROR>" not in out[:300]:
+        bad = (not out or "API rate limit" in out or "<ERROR>" in out[:300] or "Server Error" in out[:400]
+               or (params.get("retmode") == "json" and not out.lstrip().startswith("{")))
+        if not bad:
             return out
-        time.sleep(2 + 3 * attempt)
+        time.sleep(3 + 6 * attempt)  # NCBI asks for a pause of about 30 s after a 502
     raise RuntimeError(f"E-utilities failed: {endpoint} {str(params)[:200]}")
 
 def esearch_ids(term, db="pubmed"):

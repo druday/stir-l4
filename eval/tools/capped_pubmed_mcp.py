@@ -286,7 +286,7 @@ for line in sys.stdin:
     msg = json.loads(line); mid = msg.get("id"); meth = msg.get("method")
     if meth == "initialize":
         reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.1"}})
+                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.2"}})
     elif meth == "tools/list":
         reply(mid, {"tools": TOOLS})
     elif meth == "tools/call":

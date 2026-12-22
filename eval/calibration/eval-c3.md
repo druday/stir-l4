@@ -25,3 +25,9 @@ A calibration version of the release 1.0 prompt, on the `evaluation` branch only
 In the first eval-c3 runs the references tool returned no records in all 11 calls: PubMed links reference lists for
 few older records. Version 2.1 of the PubMed server falls back to OpenAlex's list of cited works, mapped to PMIDs and
 bounded by the same date. The prompt is unchanged from eval-c3.
+
+## eval-c3.2: tool fix only (no prompt change)
+
+In the eval-c3.1 statins run, NCBI returned intermittent "502 Server Error" pages, which the E-utilities client
+passed on as results, so two block audits failed. Version 2.2 retries such pages (up to 7 attempts with growing
+pauses). The run was stopped and set aside; the prompt is unchanged from eval-c3.
