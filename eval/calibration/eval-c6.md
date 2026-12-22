@@ -53,7 +53,8 @@ searches as translated 85/183. On the four reviews with a relative-recall score:
   yield; five show one and it replaced the translated count (33591983 = 897; 32404325 = 2,075; 34765951 = 2,183;
   39379104 = 4,294; 32437700 = 2,963). The eval-c5 figures for groups 1 and 3 (1.24x, 9.70x) used translated
   counts and are superseded by the v6 column above.
-- **One review was excluded:** 40040862, whose stored protocol record belonged to a different review.
+- **One review was excluded:** 40040862, whose stored protocol record belonged to a different review. (Corrected in
+  eval-c7: the right record was found and the review is in group 5.)
 - **Open problem:** six development reviews stay above 1.5x under v7 (33591983 2.89x, 40212046 4.07x, 32404325
   2.65x, 35140066 1.96x, 39379104 4.07x, 40053352 1.57x). The diagnosis attributes most of this to reviews whose
   own search is narrower than their protocol summary (fewer outcomes, a population block, or date and language
