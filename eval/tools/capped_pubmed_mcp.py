@@ -7,7 +7,8 @@ Every call and its result are appended to LOG (JSONL), with the exact E-utilitie
 
 Environment: CAP_DATE (YYYY/MM/DD), BLOCK_PMIDS (comma-separated), LOG (path).
 Tools: pubmed_search, pubmed_fetch, mesh_lookup (version 1); pubmed_related, pubmed_references, mesh_expand,
-term_mine and block_audit (version 2, added for calibration version eval-c3). Version 1 is kept as
+term_mine and block_audit (version 2, added for calibration version eval-c3; version 2.1 adds the OpenAlex
+fallback for references). Version 1 is kept as
 capped_pubmed_mcp_v1.py for the earlier runs.
 """
 from collections import Counter
@@ -106,16 +107,35 @@ def pubmed_related(pmid, retmax=20):
     return {"pmid": pmid, "linkname": "pubmed_pubmed"}, {"source": pmid, "n_related_inside_bound_listed": len(ok),
             "records": summaries(ok), "note": "PubMed's similar articles, in PubMed's order, within the date bound"}
 
+def openalex_refs(pmid):
+    """PMIDs of the works a record cites, from OpenAlex (used when PubMed has no reference links). No e-mail is sent."""
+    import subprocess
+    def get(url):
+        out = subprocess.run(["curl", "-s", "-m", "60", url], capture_output=True, text=True).stdout
+        return json.loads(out) if out.strip().startswith("{") else {}
+    w = get(f"https://api.openalex.org/works/pmid:{pmid}?select=id,referenced_works")
+    refs = [u.rsplit("/", 1)[-1] for u in w.get("referenced_works", [])]
+    pmids = []
+    for k in range(0, len(refs), 50):
+        r = get("https://api.openalex.org/works?per-page=50&select=id,ids&filter=openalex_id:" + "|".join(refs[k:k + 50]))
+        for x in r.get("results", []):
+            pm = (x.get("ids") or {}).get("pmid")
+            if pm: pmids.append(pm.rsplit("/", 1)[-1])
+    return refs, pmids
+
 def pubmed_references(pmid):
     pmid = str(pmid).strip()
     if not inside_cap([pmid]): return {"pmid": pmid}, {"error": "this PMID is outside the date bound or blocked"}
-    ids = elink(pmid, "pubmed_pubmed_refs")
+    ids, source, n_cited = elink(pmid, "pubmed_pubmed_refs"), "PubMed reference links", None
+    if not ids:
+        refs, ids = openalex_refs(pmid); source = "OpenAlex referenced works, mapped to PMIDs"; n_cited = len(refs)
     ok = inside_cap_many(ids)
     recs = []
     for k in range(0, len(ok), 100): recs += summaries(ok[k:k + 100])
-    return {"pmid": pmid, "linkname": "pubmed_pubmed_refs"}, {"source": pmid, "n_references_in_pubmed": len(ids),
+    return {"pmid": pmid, "linkname": "pubmed_pubmed_refs", "fallback": "openalex referenced_works"}, {
+            "source": pmid, "reference_source": source, "n_cited_works": n_cited, "n_references_with_pmid": len(ids),
             "n_inside_bound": len(ok), "records": recs,
-            "note": "the cited references that PubMed links to this record (only some records have them), within the date bound"}
+            "note": "the works this record cites that are in PubMed, within the date bound"}
 
 def _mesh_uid(heading):
     r = json.loads(_get("esearch.fcgi", {"db": "mesh", "term": f'"{heading}"[mh]', "retmode": "json"}, post=True))["esearchresult"]
@@ -266,7 +286,7 @@ for line in sys.stdin:
     msg = json.loads(line); mid = msg.get("id"); meth = msg.get("method")
     if meth == "initialize":
         reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.0"}})
+                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.1"}})
     elif meth == "tools/list":
         reply(mid, {"tools": TOOLS})
     elif meth == "tools/call":

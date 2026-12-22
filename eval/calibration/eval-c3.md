@@ -19,3 +19,9 @@ A calibration version of the release 1.0 prompt, on the `evaluation` branch only
 | A broad population block lost every included report in one review, and an unrequired qualifier (a route of administration) lost 11 in another. | Step 8 (a): AND a concept only if the test-set records name it; broad populations go to screening; no qualifier the criteria do not require. |
 | A category block ("medication", "drug") lost 25 of 29 missed reports, because the trials name the drug. | Step 8 (c): use a tool for narrower headings and pharmacological-action members; search a drug class by its pharmacological-action term and its members. |
 | Counts and ratios were worked out "by my own arithmetic, not by code". | Step 8 (e): counts and ratios come from a tool, for example the block audit. |
+
+## eval-c3.1: tool fix only (no prompt change)
+
+In the first eval-c3 runs the references tool returned no records in all 11 calls: PubMed links reference lists for
+few older records. Version 2.1 of the PubMed server falls back to OpenAlex's list of cited works, mapped to PMIDs and
+bounded by the same date. The prompt is unchanged from eval-c3.
