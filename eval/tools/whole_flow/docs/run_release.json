@@ -1,0 +1,71 @@
+{
+ "file_version": "run-release-1",
+ "_note": "The reviews that run_full.py, compare_full.py and run_panel.py may open. Each script reads this file first and refuses a PMID that is not listed here, before it opens any file of that review. There is no switch that overrides it: a review is released by adding it here.",
+ "held_out_rule": "Validation reviews and test reviews are added to this file only after the investigator says so. Reviews of the later training batches are added here once the version they are to test is committed (final_spec.md, section 5, point 4).",
+ "uses": {
+  "wiring check only": "The review helped to build or test the frozen search builder. A whole-flow run on it checks that the scripts work and is never reported as a result.",
+  "whole-flow batch 6": "The first whole-flow batch (reference batch). Scored and rated once, on one committed version."
+ },
+ "panel_assignment": {
+  "rule": "assignment rule v1",
+  "cycle": "A B A C A B A B A C",
+  "first_training_rank": 26,
+  "how": "training_rank is the place of the review among the rows of stratum J-development with status eligible, in order of the column position. The second clinical seat (C2) is the letter of the cycle at place (training_rank - 26) mod 10, so the cycle starts at the 26th review of the training queue. A = second specialty physician, B = nurse researcher in the specialty, C = informatics nurse leader. The ranks were read once and are fixed here: a later change of eligibility.csv does not move a review to another variant. For ranks below 26 the same formula is used and has no meaning beyond the wiring check.",
+  "read_from": {
+   "file": "data/extraction/eligibility.csv",
+   "columns": [
+    "stratum",
+    "position",
+    "pmid",
+    "status"
+   ],
+   "sha256": "0aacde2280ade81b3a4ede0a5961715864be725b447eacc06e1918a0f43be9a9",
+   "date": "2026-12-22"
+  }
+ },
+ "batches": [
+  {
+   "batch": "groups 1 to 5",
+   "use": "wiring check only",
+   "reviews": [
+    {"pmid": "39513185", "training_rank": 1, "c2_variant": "B"},
+    {"pmid": "39720609", "training_rank": 2, "c2_variant": "A"},
+    {"pmid": "29183961", "training_rank": 3, "c2_variant": "B"},
+    {"pmid": "33591983", "training_rank": 4, "c2_variant": "A"},
+    {"pmid": "34752479", "training_rank": 5, "c2_variant": "C"},
+    {"pmid": "40212046", "training_rank": 6, "c2_variant": "A"},
+    {"pmid": "36889791", "training_rank": 7, "c2_variant": "B"},
+    {"pmid": "39724371", "training_rank": 8, "c2_variant": "A"},
+    {"pmid": "40053352", "training_rank": 9, "c2_variant": "C"},
+    {"pmid": "35236664", "training_rank": 10, "c2_variant": "A"},
+    {"pmid": "39379104", "training_rank": 11, "c2_variant": "B"},
+    {"pmid": "35140066", "training_rank": 12, "c2_variant": "A"},
+    {"pmid": "32404325", "training_rank": 13, "c2_variant": "B"},
+    {"pmid": "34765951", "training_rank": 14, "c2_variant": "A"},
+    {"pmid": "39378035", "training_rank": 15, "c2_variant": "C"},
+    {"pmid": "40040862", "training_rank": 16, "c2_variant": "A"},
+    {"pmid": "32437700", "training_rank": 17, "c2_variant": "B"},
+    {"pmid": "38596615", "training_rank": 18, "c2_variant": "A"},
+    {"pmid": "41171824", "training_rank": 19, "c2_variant": "C"},
+    {"pmid": "41210387", "training_rank": 20, "c2_variant": "A"},
+    {"pmid": "37965432", "training_rank": 21, "c2_variant": "B"},
+    {"pmid": "34233900", "training_rank": 22, "c2_variant": "A"},
+    {"pmid": "31585960", "training_rank": 23, "c2_variant": "B"},
+    {"pmid": "33428616", "training_rank": 24, "c2_variant": "A"},
+    {"pmid": "32544153", "training_rank": 25, "c2_variant": "C"},
+    {"pmid": "35697365", "training_rank": 26, "c2_variant": "A"}
+   ]
+  },
+  {
+   "batch": 6,
+   "use": "whole-flow batch 6",
+   "reviews": [
+    {"pmid": "41140449", "training_rank": 27, "c2_variant": "B"},
+    {"pmid": "41377907", "training_rank": 28, "c2_variant": "A"},
+    {"pmid": "39993397", "training_rank": 29, "c2_variant": "C"},
+    {"pmid": "40929171", "training_rank": 30, "c2_variant": "A"},
+    {"pmid": "42360746", "training_rank": 31, "c2_variant": "B"}
+   ]
+  }
+ ]
+}

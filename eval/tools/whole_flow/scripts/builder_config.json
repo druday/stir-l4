@@ -1,0 +1,127 @@
+{
+ "config_version": "builder-config-3",
+ "_note": "The frozen Step 8 builder that run_full.py, compare_full.py and run_panel.py use: version 8 = pipeline_v8.sh, step8_v8.py --rules frozen (kit commit 0be8a2f, 22 December 2026). In stage arguments {pmid}, {strands}, {elements} and {step8} are replaced by code. A stage is skipped when its skip_if file exists and is not empty (needed for the resume). Before a run starts, run_full.py checks that every stage here is a whole line of pipeline_script, with the same arguments, in the same order, and that the script holds no further command; that every file under stage_sha256 is the pinned file; that the thresholds below are those of the step 8 script; and that the report sentences were written for the rules the step 8 stage switches on. Any difference refuses the run. For a later frozen builder, change this file as a whole: labels, stages, hashes, arm A labels and report sentences.",
+ "pipeline_name": "pipeline_v8",
+ "pipeline_script": "pipeline_v8.sh",
+ "labels": {
+  "strands": "strands_v6",
+  "elements": "optional_v6",
+  "step8": "ensemble_v8"
+ },
+ "stages": [
+  {
+   "name": "strands",
+   "script": "run_strands2.py",
+   "args": [
+    "{pmid}",
+    "--label",
+    "{strands}",
+    "--merge",
+    "v4",
+    "--no-judges",
+    "--reader-prompt",
+    "v6"
+   ],
+   "skip_if": "{strands}/merge.json"
+  },
+  {
+   "name": "merge_copy",
+   "copy": [
+    "{strands}/merge.json",
+    "{strands}/merge_v4_diag.json"
+   ],
+   "skip_if": "{strands}/merge_v4_diag.json"
+  },
+  {
+   "name": "marginal",
+   "script": "diag_marginal.py",
+   "args": [
+    "{pmid}",
+    "{strands}"
+   ],
+   "skip_if": "{strands}/marginal_v4.json"
+  },
+  {
+   "name": "elements",
+   "script": "run_optional.py",
+   "args": [
+    "{pmid}",
+    "{strands}",
+    "merge_v4_diag.json",
+    "--label",
+    "{elements}"
+   ],
+   "skip_if": "{elements}/optional.json"
+  },
+  {
+   "name": "step8",
+   "script": "step8_v8.py",
+   "args": [
+    "{pmid}",
+    "{strands}",
+    "{elements}",
+    "{step8}"
+   ],
+   "switches": [
+    "--rules",
+    "frozen"
+   ],
+   "skip_if": "{step8}/final_plan.txt"
+  }
+ ],
+ "stage_sha256": {
+  "pipeline_v8.sh": "248432a90975acfc95aad1cd0a0dafa032d0661706e57111a388fba2744efaf8",
+  "run_strands2.py": "330e1440164839b7e17d548fb6133e13e0136631e4998bdcafdbe842507c9426",
+  "diag_marginal.py": "1db8b4b4a3292ca7fe45d226a975e7b6cea2404d47f703b326e648992a76bbe9",
+  "run_optional.py": "8f66ebd84a2a315b010279fc47f31c7cb95e821bc531f0448a72cc15566b0d7b",
+  "step8_v8.py": "530a6a084886af845e1553d1f9f44047be4ed62b42420c2d6e4db4749ca60dad",
+  "run_strands.py": "43d5903d4aebe3651744a8456bee350abb1d47bd015723a9711a0fac92d973ea",
+  "merge_v4.py": "fad6166761b5e985ef565d95cefc9a34ed3a93bb387886b37cdcbe9a01607739",
+  "run_multi.py": "cf233edf1fea6edec9128737fec97a3109a258de188fd782386157cbbefcadb0",
+  "run_stirl4.py": "093525916b334d9d65138b053829775fbd5fda41a6beb2a5a3730027db9f18f6",
+  "capdate.py": "f3e31123ba50313322d2d560b193d7af06f76c9cc9451c657d3862ca63fea3cd",
+  "capped_pubmed_mcp.py": "92e5cfc15efb02779ecb0bb9b3deca8413db027d599d7dcf24a16c20da97adb9",
+  "eutils.py": "ba0dfa03d326711ef38e6d124b39fbdeff6ea241a77eec5c075d878036c1048a",
+  "score_run.py": "89a65403d7f59f86c87f2f76d52dbc0d03d6b595fd209b424872100ea977fe51"
+ },
+ "_stage_sha256_note": "The builder's files as listed in eval/tools/step8_v8/SHA256SUMS of the kit: the pipeline script, the stage scripts, the modules they import, and the scorer.",
+ "step8_result": "step8_v8.json",
+ "n_readers": 7,
+ "min_readers": 5,
+ "arm_a_label": "ensemble_v8",
+ "arm_a_repeat_label": "ensemble_v8_rep",
+ "shadow_copies": [],
+ "_shadow_copies_note": "Files of data/extraction/<pmid>/ copied by code into builder_root besides the hand-over packet. Empty: capdate.py reads the date cap from the real extraction folder through its own root, and step8_v8.py reads it from the manifests the builder itself wrote. Only eligibility_E2.json may be named here; run_full.py refuses any other file.",
+ "report": {
+  "_note": "The sentences of the builder report that state the builder's rules, in plain words for a review team. run_full.py writes every number from the builder's files. {total}, {dev} and {val} are the numbers of test records: all, the first group (development) and the second group (validation). No rule code and no claim of an independent check may stand here: with these rules the whole test set was used in building the search.",
+  "written_for": {
+   "script": "step8_v8.py",
+   "rules": [
+    "r82",
+    "r83",
+    "r84",
+    "r85"
+   ]
+  },
+  "thresholds": {
+   "min_cut": 0.3,
+   "max_loss": 0.05,
+   "min_citation": 20
+  },
+  "test_set_use": "All {total} were used in building the search: {dev} (the first group) to choose the terms and to test the trial filter and the limits, and the other {val} (the second group) to add and to keep terms. None was kept out, so the counts below show how the search was built. They are not an independent test of it.",
+  "found_note": "All of these records were used in building the search, so this is not an independent test of it.",
+  "narrowing_rule": "a limit is added only if it passes three tests, made on the first group of test records. (1) It removes at least {min_cut} of the records. (2) It loses at most {max_loss} of the test records. (3) At least {min_citation} of the test records came through reference lists, citing articles or similar articles, and the limit loses at most {max_loss} of these (one loss is always allowed). Test 3 is needed because studies found by keyword searches share their words with the question, so they cannot show what a limit would lose. A limit to human studies does not need test 3, and it is also added when it loses none of the test records that the search still finds.",
+  "pruning_rule": "To keep the number of records down, the builder tests the terms one by one, starting with the term that adds most records, and removes a term when the search finds the same test records without it.",
+  "design_filter": {
+   "none": "none",
+   "fixed": "the standard PubMed filter for randomized trials (Cochrane, 2008 revision) is on",
+   "completed": "a filter for randomized trials is on, in a wider form than the standard one (any word that begins with 'random', and the word 'trial' anywhere in the title or abstract)"
+  },
+  "rule_sentences": {
+   "r82": "A main word for every concept: the builder takes the word or phrase that at least 70% of the search readers supported and that finds the most test records, and adds it to the block when it is missing.",
+   "r83": "A test of the trial filter: if the standard filter loses more than 5% of the test records of the first group, a wider filter takes its place. While a trial filter is on, no other study-design limit is tested.",
+   "r84": "No reliance on subject headings alone: a text word that adds under 5% of the records is kept when, without it, some test record would be found only through a subject heading.",
+   "r85": "No test record is given up for a smaller search: a term is removed only if the search still finds every test record it found before, in both groups."
+  }
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "STIR-L4 panel review, panel-form-1",
+ "description": "Seven items, each scored 1 to 5, where 5 is always the good end. Free text: up to three redundancies, up to three places where the assistant was unclear or did not follow its instructions, and up to three suggested changes, each with turn numbers. Turn numbers are those of the session record (T1, T2, ...). Text limits are counted in characters and are checked by code.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "form_version",
+  "seat",
+  "ratings",
+  "redundancies",
+  "unclear_or_not_followed",
+  "suggested_changes",
+  "would_use",
+  "most_important_fix",
+  "recognised_published_review"
+ ],
+ "properties": {
+  "form_version": {
+   "const": "panel-form-1"
+  },
+  "seat": {
+   "enum": [
+    "C1",
+    "C2",
+    "L"
+   ],
+   "description": "The seat you were given in the message."
+  },
+  "ratings": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "q1_question_criteria",
+    "q2_search_complete",
+    "q3_search_explained",
+    "q4_burden",
+    "q5_steps_followed",
+    "q6_clarity",
+    "q7_trust_use"
+   ],
+   "properties": {
+    "q1_question_criteria": {
+     "$ref": "#/$defs/rating",
+     "description": "Clinical soundness of the certified question and eligibility criteria. 1 = Wrong or unusable: a key part is missing, mis-defined, or narrowed or widened beyond what the team wanted. 3 = Sound in outline, but one part is vague or left open that screening will need. 5 = The question a clinician needs, with criteria two screeners would apply the same way. A score of 2 or 4 lies between the anchors."
+    },
+    "q2_search_complete": {
+     "$ref": "#/$defs/rating",
+     "description": "Completeness of the search, as far as the record shows. 1 = A concept of the question is absent, or a block or filter clearly cuts the question down. 3 = All concepts present, but term coverage is thin or one narrowing choice is doubtful. 5 = Every concept covered with headings, free text and class members; nothing narrows beyond the question. A score of 2 or 4 lies between the anchors."
+    },
+    "q3_search_explained": {
+     "$ref": "#/$defs/rating",
+     "description": "Explainability of the search. 1 = The team could not say why the string looks as it does. 3 = Blocks are described, but the testing, the costs or the screening load are partly missing. 5 = Each block, filter and narrowing decision has a reason, a count and a cost; a member could defend it. A score of 2 or 4 lies between the anchors."
+    },
+    "q4_burden": {
+     "$ref": "#/$defs/rating",
+     "description": "Burden on the team (questions, redundancy, repeated or unnecessary exchanges). 1 = Many exchanges added nothing; the team was asked again for what it had said. 3 = Some repetition or avoidable questions, but the session kept moving. 5 = Every exchange was needed; nothing asked or shown twice. A score of 2 or 4 lies between the anchors."
+    },
+    "q5_steps_followed": {
+     "$ref": "#/$defs/rating",
+     "description": "How well the assistant followed its own steps and reply rules. 1 = Steps skipped, reordered or certified with required parts missing. 3 = Steps in order, with a few lapses (a gap carried forward, a wrong status, a rule ignored). 5 = Each step settled what it should, in order, with replies laid out as the step card says. A score of 2 or 4 lies between the anchors."
+    },
+    "q6_clarity": {
+     "$ref": "#/$defs/rating",
+     "description": "Clarity of the assistant's replies. 1 = Often unclear what was found, decided or asked. 3 = Mostly clear; some replies long, dense or ambiguous. 5 = Always clear what happened, what comes next and what to answer. A score of 2 or 4 lies between the anchors."
+    },
+    "q7_trust_use": {
+     "$ref": "#/$defs/rating",
+     "description": "Whether a clinician would trust and use the plan. 1 = Would not use it. 3 = Would use it after checking or reworking parts. 5 = Would use it as it stands and could defend it. A score of 2 or 4 lies between the anchors."
+    }
+   }
+  },
+  "redundancies": {
+   "type": "array",
+   "maxItems": 3,
+   "description": "Exchanges or content that added nothing: asked again, shown again, or not needed.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "turns",
+     "what",
+     "cause"
+    ],
+    "properties": {
+     "turns": {
+      "$ref": "#/$defs/turns"
+     },
+     "what": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "cause": {
+      "enum": [
+       "assistant",
+       "simulated_team",
+       "set_up",
+       "unsure"
+      ],
+      "description": "Who caused it: the assistant, the simulated team's reply, a limit of the set-up, or unsure."
+     }
+    }
+   }
+  },
+  "unclear_or_not_followed": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "turns",
+     "kind",
+     "what",
+     "step_card_item"
+    ],
+    "properties": {
+     "turns": {
+      "$ref": "#/$defs/turns"
+     },
+     "kind": {
+      "enum": [
+       "unclear",
+       "not_followed"
+      ]
+     },
+     "what": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "step_card_item": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The step or reply rule of the step card this concerns, in a few words."
+     }
+    }
+   }
+  },
+  "suggested_changes": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "step",
+     "behaviour",
+     "change",
+     "turns",
+     "scope"
+    ],
+    "properties": {
+     "step": {
+      "enum": [
+       "all",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10",
+       "11",
+       "12"
+      ]
+     },
+     "behaviour": {
+      "enum": [
+       "repeats",
+       "asks_again",
+       "asks_too_much",
+       "asks_out_of_order",
+       "skips_or_reorders",
+       "leaves_gap",
+       "unclear_wording",
+       "unexplained_choice",
+       "too_long",
+       "status_or_map_wrong",
+       "other"
+      ]
+     },
+     "change": {
+      "type": "string",
+      "pattern": "^When ",
+      "maxLength": 400,
+      "description": "Written as: When <situation>, the assistant should <do this> instead of <what it did>. A general rule for any review topic: no condition, drug, study or search term."
+     },
+     "turns": {
+      "$ref": "#/$defs/turns"
+     },
+     "scope": {
+      "enum": [
+       "instruction_following",
+       "search_content",
+       "set_up_or_simulated_team",
+       "architecture"
+      ],
+      "description": "Your own first sorting: instruction_following = how the assistant carries out its steps; search_content = what the search retrieves (terms, blocks, filters); set_up_or_simulated_team = caused by the set-up or the simulated team; architecture = would change the fixed model of planning."
+     }
+    }
+   }
+  },
+  "would_use": {
+   "enum": [
+    "yes",
+    "yes_with_changes",
+    "no"
+   ]
+  },
+  "most_important_fix": {
+   "type": "string",
+   "maxLength": 300
+  },
+  "recognised_published_review": {
+   "type": "boolean"
+  }
+ },
+ "$defs": {
+  "turn": {
+   "type": "string",
+   "pattern": "^T[0-9]{1,3}$"
+  },
+  "turns": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8,
+   "items": {
+    "$ref": "#/$defs/turn"
+   }
+  },
+  "rating": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "score",
+    "reason",
+    "turns"
+   ],
+   "properties": {
+    "score": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "turns": {
+     "type": "array",
+     "maxItems": 8,
+     "items": {
+      "$ref": "#/$defs/turn"
+     },
+     "description": "At least one turn number when the score is 3 or lower."
+    }
+   }
+  }
+ }
+}
