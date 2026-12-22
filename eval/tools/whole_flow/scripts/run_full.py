@@ -40,7 +40,8 @@ A run that cannot finish stops with a manifest that says why ("failed": true, "f
   handover_leak, builder_failed, frame_input_mismatch, builder_report_refused, builder_report_leak,
   step8_not_certified, no_string_in_final_plan, identifier_leak, cli_context_leak, prompt_changed, agent_error.
 Flags (not failures): builder_degraded, seam_reply_used_tools, builder_report_resent, title_words_match,
-  identifier_from_pubmed, identifier_in_tool_results, cli_context_not_verified; certified_without_line goes with the
+  identifier_from_pubmed, identifier_in_tool_results, cli_context_not_verified, unexpected_model,
+  certify_word_without_a_line; certified_without_line goes with the
   failure step8_not_certified (the assistant went on to Step 9 and no CERTIFY Search Strategy line was read).
 Exit code 0 = certified, 2 = failed run, 3 = unexpected error, 1 = refused before the start.
 A run counts as finished only when run_state() says so (manifest present, not failed, ended, certified, and
@@ -97,9 +98,10 @@ ELEMENTS = [("IM", "individual motivation"), ("TP", "team's purpose"), ("TP", "t
             ("NR", "need for a review"), ("RO", "review objective"), ("FE", "feasibility"), ("RQ", "research question"),
             ("SS", "search strategy"), ("ME", "methodology")]
 STEP7_WORDS = ("extraction", "property", "atlas", "evidence map", "paper as an object", "tensor", "registering evidence")
-# A certification is a line of its own: CERTIFY at the start of a line, after markup or a speaker ("Jo Park (information
-# specialist): ") at most. The word inside a sentence ("I cannot CERTIFY Search Strategy yet") or a quoted draft is not one.
-CERT_SPLIT = re.compile(r"(?m)^[ \t>*_`-]*(?:[A-Z][\w.'\u2019-]*(?: [A-Z][\w.'\u2019-]*){1,3}(?:,? ?\([^()\n]{1,60}\)|, [a-z][^:\n|\"]{0,50})?[*_]*:[*_`]*[ \t]*[*_`]*)?CERTIFY(?=[\s*_:`])")
+# A certification stands at the start of a line, after markup or a speaker ("Jo Park (information specialist): ") at most,
+# or right after a finished sentence. The word inside a sentence ("I cannot CERTIFY Search Strategy yet"), a quoted draft
+# and a block quote ("> CERTIFY ...") are not certifications.
+CERT_SPLIT = re.compile(r"(?m)(?:(?<=[.!?] )[*_`]*|^[ \t*_`-]*)(?:[A-Z][\w.'\u2019-]*(?: [A-Z][\w.'\u2019-]*){1,3}(?:,? ?\([^()\n]{1,60}\)|, [a-z][^:\n|\"]{0,50})?[*_]*:[*_`]*[ \t]*[*_`]*)?CERTIFY(?=[\s*_:`])")
 CERT_WORD = re.compile(r"(?<![A-Za-z])CERTIFY(?![A-Za-z])")
 PLACEHOLDER = re.compile(r"[\s_.\u2026<>\[\]-]*|<[^<>]*>|\[[^\[\]]*\]|\.{3}|(?i:reason|decision|your reason|the reason)")
 POINTER = re.compile(r"(?i)\bas (?:shown|drafted|stated|written|presented|proposed|given|above|certified|agreed)\b|"
@@ -128,6 +130,10 @@ RECORD_NOTE = ("the CLI's own session records. They are not a full copy of the r
 MEMORY_MARKS = ("Auto-memory", "MEMORY.md", "auto-memory, persists")         # how the CLI heads the memory index of a project
 CWD_ROOT = "/private/tmp/agent_work" if os.path.isdir("/private/tmp") else os.path.join(tempfile.gettempdir(), "agent_work")   # names nothing
 CWD_ROOT_ENV = "STIRL4_AGENT_CWD_ROOT"
+# Exact model ids. The frozen scripts name the CLI aliases, and an alias moves when the CLI is updated: on 21 December 2026
+# "sonnet" and "opus" moved from 5.5 to 5.6. The study's models are the 5.5 models (training data to June 2026), because the
+# test set holds reviews published from July 2026 on. Any other name refuses the call.
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
 BLOCK_ENV = "STIRL4_EXTRA_BLOCK"
 
 
@@ -335,6 +341,8 @@ def isolate_agents():
         _isolated = True
         def __init__(self, name, run_dir, *a, **k):
             super().__init__(name, run_dir, *a, **k)
+            if self.model not in MODELS and self.model not in MODELS.values(): raise ValueError(f"model {self.model!r} is not one of the study's models")
+            self.model = MODELS.get(self.model, self.model)
             old, note = self.cwd, os.path.join(run_dir, f"{name}_cwd.json")
             cwd = json.load(open(note))["cwd"] if os.path.exists(note) else os.path.join(root, uuid.uuid4().hex)
             os.makedirs(cwd, exist_ok=True); self.cwd = cwd
@@ -626,6 +634,17 @@ def parse_certify(text):
                       "certified_by": by})
     return lines, bad
 
+def unread_certify(text, key):
+    """A complete CERTIFY line for this element that the rule above does not read (for example inside a table row or after
+    a quote mark). It is never used as a certification; the hand-over stops on one, because the decision may be newer."""
+    read = {m.end() for m in CERT_SPLIT.finditer(text)}
+    for m in CERT_WORD.finditer(text):
+        tail = text[m.end():].split("\n")[0]
+        if m.end() not in read and element_key(tail.split("|")[0]) == key and tail.count("|") >= 2 and re.search(r"\|\s*\W*reason\W*:", tail, re.I):
+            r = re.search(r"reason\W*:\s*([^|]*)", tail, re.I).group(1)
+            if not PLACEHOLDER.fullmatch(r.strip("\"'* ")): return tail.strip()[:200]
+    return None
+
 def certifies_search(msg):
     """A complete CERTIFY Search Strategy line (decision, reason, name). The word in a sentence, an incomplete line, a
     placeholder or a quoted draft does not certify."""
@@ -660,7 +679,11 @@ def build_handover(tr, pmid, label, seam_line):
     problems = []
     for k, n in (("RO", "Review Objective"), ("RQ", "Research Question")):
         if k not in last or not last[k]["decision"]: problems.append(f"no CERTIFY line for the {n} before the seam")
-        elif weak_decision(last[k]["decision"]): problems.append(f"the certified {n} (transcript line {last[k]['transcript_line']}) cannot feed the builder: {weak_decision(last[k]['decision'])}")
+        else:
+            for i, r in enumerate(tr[:seam_line], 1):
+                if r.get("role") == "researcher" and i >= last[k]["transcript_line"] and unread_certify(r.get("text", ""), k):
+                    problems.append(f"transcript line {i} holds a CERTIFY line for the {n} that the code cannot read, at or after the one it read"); break
+        if k in last and weak_decision(last[k]["decision"]): problems.append(f"the certified {n} (transcript line {last[k]['transcript_line']}) cannot feed the builder: {weak_decision(last[k]['decision'])}")
     fields = {} if problems else {"Review objectives": last["RO"]["decision"], "Review question": last["RQ"]["decision"]}
     return {"pmid": pmid, "source_run": label, "written_by": "run_full.py build_handover (code, no agent)", "written_utc": R.now(),
             "seam": {"transcript_line": seam_line, "trigger": "first STIR-L4 reply with status line Step 8"},
@@ -1001,7 +1024,11 @@ def write_manifest(run_dir, meta, bp=None, shadow=None, agents=()):
     meta["manifest_written"] = R.now()
     for a in agents:
         if a is not None: meta[f"{a.name}_turns"] = a.turn; meta.setdefault("sessions", {})[a.name] = a.sid
-    meta["models"] = collect_models(run_dir, bp)
+    meta["models"] = collect_models(run_dir, bp); meta["models_set"] = MODELS
+    used = {m for k, v in meta["models"].items() for x in (v.values() if isinstance(v, dict) else [v]) for m in x}
+    other = sorted(m for m in used if m not in MODELS.values() and m.replace("dry-run-", "") not in MODELS.values())
+    meta["models_unexpected"] = other
+    if other and "unexpected_model" not in meta.setdefault("flags", []): meta["flags"].append("unexpected_model")
     if shadow and os.path.isdir(shadow):
         try: meta["builder_root_files"] = tree(shadow); meta.pop("builder_root_files_error", None)
         except OSError as e: meta["builder_root_files_error"] = str(e)[:300]
@@ -1128,6 +1155,10 @@ def packet_arm(pmid, label, cfg, a, released, pc, tc):
         c = context_audit(out_dir, shadow, pmid, label, ids, dry, packet=packet); meta["cli_context"] = c; meta["flags"] += c["flags"]
         if c["hits"]: raise Stop("cli_context_leak", "the CLI gave a builder agent " + "; ".join(sorted({h["what"] for h in c["hits"]})))
         meta["builder"]["readers_finished"] = readers_finished(bp)
+        au = identifier_audit(out_dir, shadow, ids, packet); meta["identifier_check"] = au
+        if au["possible_title_matches"]: meta["flags"].append("title_words_match")
+        if au["also_returned_by_pubmed"]: meta["flags"].append("identifier_from_pubmed")
+        if au["hits"]: raise Stop("identifier_leak", "; ".join(sorted({h["what"] + " in " + h["where"] for h in au["hits"]}))[:600])
         shutil.copy(bp["final_plan"], f"{out_dir}/final_plan.txt"); shutil.copy(bp["result"], f"{out_dir}/{cfg['step8_result']}")
         meta["stopped"] = "built"
     except Stop as s:
@@ -1230,7 +1261,7 @@ def main():
                 "stirl4_commit": git["commit"], "version_dir": version, "version_state": git, "prompt_sha256": R.sha(prompt_f), "prompt_has_builder_paragraph": has_par,
                 "prompt_given_to_the_agent": "stirl4_system_prompt.txt, the copy saved in the run folder",
                 "quiz_sha256": R.sha(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt"), "quiz_key_sha256": R.sha(f"{rel}/quiz_key_v1.0.json"),
-                "model": "dialogue agents: sonnet; builder agents as the frozen pipeline sets them (Claude Code CLI, subscription); exact ids under 'models'",
+                "model": f"dialogue agents and readers {MODELS['sonnet']}; frame, narrowing and panel {MODELS['opus']} (Claude Code CLI, subscription); ids as the CLI reported them under 'models'",
                 "cli": R.CLI, "pubmed_cap": cap, "blocked_pmids": [pmid] + extra, "max_exchanges": a.max_exchanges, "release": released[pmid], "surroundings": CLEAN,
                 "max_step8_exchanges": a.max_step8_exchanges, "dry_run": a.dry_run, "dry_scenario": DRY["scenario"] if a.dry_run else None,
                 "builder": {"pipeline": cfg.get("pipeline_name"), "labels": cfg["labels"], "step8_result": cfg["step8_result"],

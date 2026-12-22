@@ -59,7 +59,7 @@ def frame_of(arm_dir, runs, cfg):
         cands.append(f"{root}/builder_root/runs/{pmid}/{cfg['labels']['strands']}/frame.json")
     f = next((c for c in cands if os.path.exists(c)), None)
     if f:
-        fr = json.load(open(f)); out["concepts"] = [c.get("name") for c in fr.get("concepts", [])]
+        fr = json.load(open(f)) or {}; out["concepts"] = [c.get("name") for c in fr.get("concepts", [])]
         out["design"] = fr.get("design") if is_design(fr.get("design")) else None
     for name in dict.fromkeys([cfg["step8_result"], "step8_v7.json", "step8_v8.json"]):
         if os.path.exists(f"{arm_dir}/{name}"):

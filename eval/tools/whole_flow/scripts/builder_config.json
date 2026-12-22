@@ -1,5 +1,5 @@
 {
- "config_version": "builder-config-3",
+ "config_version": "builder-config-4",
  "_note": "The frozen Step 8 builder that run_full.py, compare_full.py and run_panel.py use: version 8 = pipeline_v8.sh, step8_v8.py --rules frozen (kit commit 0be8a2f, 22 December 2026). In stage arguments {pmid}, {strands}, {elements} and {step8} are replaced by code. A stage is skipped when its skip_if file exists and is not empty (needed for the resume). Before a run starts, run_full.py checks that every stage here is a whole line of pipeline_script, with the same arguments, in the same order, and that the script holds no further command; that every file under stage_sha256 is the pinned file; that the thresholds below are those of the step 8 script; and that the report sentences were written for the rules the step 8 stage switches on. Any difference refuses the run. For a later frozen builder, change this file as a whole: labels, stages, hashes, arm A labels and report sentences.",
  "pipeline_name": "pipeline_v8",
  "pipeline_script": "pipeline_v8.sh",
@@ -88,8 +88,8 @@
  "step8_result": "step8_v8.json",
  "n_readers": 7,
  "min_readers": 5,
- "arm_a_label": "ensemble_v8",
- "arm_a_repeat_label": "ensemble_v8_rep",
+ "arm_a_label": "ensemble_v8_m55",
+ "arm_a_repeat_label": "ensemble_v8_m55_rep",
  "shadow_copies": [],
  "_shadow_copies_note": "Files of data/extraction/<pmid>/ copied by code into builder_root besides the hand-over packet. Empty: capdate.py reads the date cap from the real extraction folder through its own root, and step8_v8.py reads it from the manifests the builder itself wrote. Only eligibility_E2.json may be named here; run_full.py refuses any other file.",
  "report": {
@@ -123,5 +123,6 @@
    "r84": "No reliance on subject headings alone: a text word that adds under 5% of the records is kept when, without it, some test record would be found only through a subject heading.",
    "r85": "No test record is given up for a smaller search: a term is removed only if the search still finds every test record it found before, in both groups."
   }
- }
+ },
+ "_arm_a_note": "String A of batches 6 to 10 is built by run_full.py --packet-arm on the study's exact models (run_full.MODELS, the 5.5 models) in clean surroundings. The folder ensemble_v8 holds the builds of the pipeline script on the 5.6 models; it is not string A of a whole-flow batch."
 }

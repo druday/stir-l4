@@ -417,9 +417,11 @@ def batch(a, cfg, rel):
             c = json.load(open(cf))["by_label"].get(a.label)
             if c: row["coverage"] = {k: ({"found": v["found_n"], "of": v["reference_n"], "records": v["records"], "size_ratio": v.get("size_ratio")} if v.get("scored") else None)
                                      for k, v in c["arms"].items() if k in "ABC"}
-            cp = f"{run_dir}/final_plan.txt"                            # string C counts only for the run that is in the folder now
-            if c and row["coverage"].get("C") and not (st["finished"] and os.path.exists(cp) and c["arms"]["C"].get("final_plan_sha256") == R.sha(cp)):
-                row["coverage"]["C"] = None; row["coverage_note"] = "the comparison belongs to another run under this label; run compare_full.py again"
+            for k in ("A", "B", "C") if c else ():                     # a string counts only when it is the one in its folder now
+                cp = f"{R.EV}/runs/{pmid}/{c['arms'][k]['arm']}/final_plan.txt"
+                if row["coverage"].get(k) and not ((k != "C" or st["finished"]) and os.path.exists(cp) and c["arms"][k].get("final_plan_sha256") == R.sha(cp)):
+                    row["coverage"][k] = None
+                    row["coverage_note"] = "the comparison belongs to other strings than those in the run folders now; run compare_full.py again"
         if use_panel:
             pr = json.load(open(pf)); row["panel"] = {"variant": pr["variant"], "domain": pr["domain"], "would_use": pr["would_use"],
                                                       "items": {q: {k: pr["items"][q][k] for k in ("C1", "C2", "L", "median", "lowest", "highest", "split")} for q in ITEMS},
@@ -487,6 +489,8 @@ def batch_md(b):
                  + f" | {p['would_use']['majority'].replace('_', ' ')} | {r['exchanges']} | {cov(c, 'A')} | {cov(c, 'B')} | {cov(c, 'C')} | {size(c)} | {fl(r)} |")
     L += ["", f"Agreement: the three scores lie within one point in {b['cells_within_one_point']} of {b['cells']} cells ({b['share_within_one_point']:.0%}). "
               "The three seats are one model, so agreement between them is not evidence that a rating is right.", ""]
+    for r in b["reviews"]:
+        if r.get("coverage_note"): L += [f"{r['pmid']}: {r['coverage_note']}.", ""]
     nl = [r["pmid"] for r in b["reviews"] if "certified_without_line" in (r.get("flags") or [])]
     if nl: L += [f"Failed because the assistant went on to Step 9 with no CERTIFY Search Strategy line read by code: {', '.join(nl)}. Read those transcripts; the string is kept in final_plan.txt.", ""]
     def section(title, pick, empty="None."):

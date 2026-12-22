@@ -69,6 +69,7 @@ Absolute recall of the included reports indexed in PubMed: 1,873 of 2,043 (91.7%
   investigator's project notes. The index names this study but holds no search, included study or result of any review,
   and the agents' PubMed tool blocks the review itself. The surroundings are removed from the next version on, and
   the searches of group 6 are built again without them to measure any effect.
-- **Models:** framing and narrowing proposals, Claude Opus 5.6; readers, Claude Sonnet (CLI alias `sonnet`).
+- **Models:** framing and narrowing proposals, Claude Opus 5.6; readers, Claude Sonnet 5.6. Correction added with eval-c8:
+  the CLI alias `sonnet` had moved from 5.5 to 5.6 before these runs, and this note first gave only the alias.
 - **Limits:** one run per review; only the group 6 row tests v8; no reader test record is left as an independent check
   inside the builder; the reviews' own searches are translated to PubMed with listed approximations.
