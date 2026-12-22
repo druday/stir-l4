@@ -1,0 +1,12 @@
+Step 8 builder v8: test on the 26 training reviews of groups 1 to 5. Criteria fixed on 2026-12-22 before any v8 arm was scored.
+1. Primary candidate: rules r81 to r85, floor ne = max(1% of N, N/E), R8-4 limit 5%, evidence development plus validation.
+2. Baseline: arm "off" (v7 rebuilt today by the v8 script with no rule on).
+3. A recall rule (r82, r83, r84, r85), run alone, is kept if pooled relative recall does not fall against the baseline and
+   pooled records do not rise by more than 10%.
+4. r81 is kept if, in the full arm against the arm with the recall rules only ("rec"), pooled relative recall falls by no
+   more than 0.3 points, no review loses more than one reference report, and no review falls under 80%.
+5. Floor: ne is primary. 2ne replaces it only if ne fails criterion 4 and 2ne passes. Floor "one" is reported, not chosen.
+6. Stress check reported, not used to choose: the full arm with half of the reader test set (--evidence-share 0.5).
+7. Held-out test (group 6, run once after the freeze): the recall gate of pass_rule.md (pooled relative recall at least
+   90%, no review under 80%); size is reported against the 1 to 1.5 times target, with both yardsticks (reported yield
+   and the review's own search re-run).
