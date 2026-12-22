@@ -5,11 +5,23 @@ TOOL = "stir_l4_evaluation"
 BASE = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 _last = [0.0]
 
+import fcntl, os, tempfile
+LOCK = os.environ.get("STIRL4_EUTILS_LOCK", os.path.join(tempfile.gettempdir(), "stirl4_eutils.lock"))
+
+def _throttle(gap=0.36):
+    """One request at a time across every process on this machine (NCBI allows 3 a second without a key)."""
+    with open(LOCK, "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0); t = f.read().strip()
+        wait = gap - (time.time() - (float(t) if t else 0.0))
+        if wait > 0: time.sleep(wait)
+        f.seek(0); f.truncate(); f.write(repr(time.time())); f.flush()
+        fcntl.flock(f, fcntl.LOCK_UN)
+
 def _get(endpoint, params, post=False):
     params = dict(params, tool=TOOL)
-    wait = 0.4 - (time.time() - _last[0])
-    if wait > 0: time.sleep(wait)
     for attempt in range(7):
+        _throttle()
         if post:
             cmd = ["curl", "-s", "-m", "120", "-X", "POST", BASE + endpoint,
                    "--data", urllib.parse.urlencode(params)]

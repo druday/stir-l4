@@ -27,8 +27,11 @@ def log(rec):
 
 def esearch(term, retmax):
     p = {"db": "pubmed", "term": term, "retmode": "json", "retmax": retmax, "sort": "relevance", **BOUND}
-    r = json.loads(_get("esearch.fcgi", p, post=True))["esearchresult"]
-    return p, r
+    for attempt in range(5):
+        r = json.loads(_get("esearch.fcgi", p, post=True)).get("esearchresult", {})
+        if "count" in r and "idlist" in r: return p, r
+        time.sleep(3 + 5 * attempt)  # PubMed answered with an error object (for example a backend failure)
+    raise RuntimeError(f"PubMed returned no result for this search: {r.get('ERROR', r)}")
 
 def summaries(ids):
     if not ids: return []
@@ -227,17 +230,18 @@ def block_audit(query, test_pmids):
     for bi, b in enumerate(blocks):
         bh = hits(b)
         terms = _split(b, " OR ")
-        rows = []
-        for ti, t in enumerate(terms):
-            if n_terms >= 40 or len(terms) == 1: break
+        rows, th_all = [], []
+        if len(terms) > 1:
+            th_all = [hits(t) for t in terms[:max(0, 40 - n_terms)]]
+        for ti, t in enumerate(terms[:len(th_all)]):
             n_terms += 1
-            th = hits(t)
+            th = th_all[ti]
+            others = set().union(*[x for k, x in enumerate(th_all) if k != ti]) if len(th_all) == len(terms) else None
             without = " AND ".join(f"({x})" if j != bi else "(" + " OR ".join(y for k, y in enumerate(terms) if k != ti) + ")"
                                    for j, x in enumerate(blocks))
-            others = set().union(*[hits(y) for k, y in enumerate(terms) if k != ti]) if len(terms) <= 8 else None
             rows.append({"term": t, "records_alone": cnt(t), "records_added_to_string": total - cnt(without),
                          "test_records_found_by_term": len(th),
-                         "test_records_only_this_term_finds_in_block": (len(th - others) if others is not None else "not computed (block has more than 8 terms)")})
+                         "test_records_only_this_term_finds_in_block": (len(th - others) if others is not None else "not computed (more than 40 terms)")})
         out_blocks.append({"block": b, "records": cnt(b), "test_records_found": len(bh),
                            "test_records_lost_by_this_block": sorted(set(ok) - bh), "terms": rows})
     return {"query": query, "test_pmids": ok}, {
@@ -286,7 +290,7 @@ for line in sys.stdin:
     msg = json.loads(line); mid = msg.get("id"); meth = msg.get("method")
     if meth == "initialize":
         reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.2"}})
+                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.3"}})
     elif meth == "tools/list":
         reply(mid, {"tools": TOOLS})
     elif meth == "tools/call":

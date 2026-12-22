@@ -1,0 +1,56 @@
+[
+ {
+  "id": "e0",
+  "old": "prompt version 1.0-eval-c3, December 2026",
+  "new": "prompt version 1.0-eval-c4, December 2026",
+  "addresses": "Version label, so runs and scores are attributed to eval-c4."
+ },
+ {
+  "id": "e1",
+  "old": "Draft a Boolean string for each source, built as follows. (a) Concepts:",
+  "new": "Draft a Boolean string for each source, built as follows. The string should find more than the eligibility criteria admit, since the criteria are applied at screening: search each concept by all its synonyms, headings and members, not only the protocol's or the team's words, and restrict nothing the criteria leave unspecified. (a) Concepts:",
+  "addresses": "Literalism, which recurs in all 5 reviews: concepts were narrowed to the packet's words or the team's paraphrase (the comparator in 29183961, the population in 33591983, the heat context in 39513185, the adverse-effect role in 34752479), and 'not specified' was treated as a reason to restrict."
+ },
+ {
+  "id": "e2",
+  "old": "Never add a qualifier the criteria do not require (for example a route, dose or setting).",
+  "new": "Never add a qualifier the criteria do not require (for example a route, dose or setting). Treat these as screening criteria, never as a block or term ANDed to a concept: a qualifier inside a class name (it decides which members belong, so search those members and the class heading), the conditions under which an outcome is measured, and words for a concept's role (for example \"as an adverse effect\" or \"associated with\").",
+  "addresses": "29183961 (a route heading ANDed to the class, and the class heading dropped because of the qualifier); 39513185 (a context-of-measurement phrase made into its own AND block, which lost 11 to 17 reports); 34752479 (a role-of-outcome block lost 4 of 25 reachable reports)."
+ },
+ {
+  "id": "e3",
+  "old": "(b) Study design: add a design block whenever the eligibility criteria restrict the design (for example to randomized trials), and then use a validated filter found by a logged retrieval (for example a highly sensitive filter for randomized trials), naming its source; never assemble a design block of your own.",
+  "new": "(b) Study design: add a design block whenever the eligibility criteria restrict the design (for example to randomized trials). When the criteria do not restrict the design but the objective or review type implies one, say so as a DRAFT with its reason, and show the string with and without the filter. Use a validated filter found by a logged retrieval or, if none is retrieved, the Cochrane sensitivity- and precision-maximizing filter for randomized trials (2008 revision, PubMed format): (randomized controlled trial[pt] OR controlled clinical trial[pt] OR randomized[tiab] OR placebo[tiab] OR clinical trials as topic[mesh:noexp] OR randomly[tiab] OR trial[ti]) NOT (animals[mh] NOT humans[mh]), naming its source. Check by a tool that it keeps every test-set record of the eligible design. Never assemble a design block of your own.",
+  "addresses": "Size failures in 39720609 (all 3 versions failed only on size; adding the filter gives 737 to 977 records with 25 to 27 of 27), 29183961 (full class plus filter gives 1,717 records, 35/35, size 0.88; the c3 run could not retrieve a filter and recorded a GAP) and 33591983 (no size control once the population block goes). Also v1.0 and c1 in 34752479, where the self-built or publication-type-only design blocks lost reports."
+ },
+ {
+  "id": "e4",
+  "old": "Search each member by its heading and its text words, mark each member you add as your suggestion and show where it came from.",
+  "new": "Search each member by its heading and its text words, mark each member you add as your suggestion and show where it came from. Every member belongs to the concept, older members and members used as comparators included; keep the category's heading and generic words beside the members, never the generic words alone. When the protocol points to a list you cannot read, rebuild it by retrieval as your suggestion and ask a member to check it, rather than recording a gap.",
+  "addresses": "29183961 (the oldest standard member treated as an optional comparator and struck, which lost 10 to 12 reports); 39513185 (the category searched by generic words only, losing 25 to 35 reports, and the external drug list certified as a gap); 39720609 v1.0 (generic words dropped when members were listed, losing 2 trials)."
+ },
+ {
+  "id": "e5",
+  "old": "Never take it from records that a draft of the string retrieved. Aim for at least 10 records that meet the eligibility criteria by title and abstract, give the source of each, and ask a member to confirm the set.",
+  "new": "Never take it from the hits of a draft of the string or of a search for primary studies that holds a block's terms; reference lists of reviews and similar-articles results may be used. Admit a primary study that matches the two starting concepts of (a) read broadly, without filtering by a population, comparator or qualifier you may AND, and keep records whose outcome may be only in the full text; note each record's design. Reviews and protocols are sources, never members. Cover every population, intervention, class member and comparison the objectives name, and report as a FACT, from a tool, any without a record, its terms untested. Aim for at least 10 records, give the source of each, and ask a member to confirm the set.",
+  "addresses": "Circular or narrow test sets, the top recurring cause in all 5 reviews. Cases: c1 and c2 sets drawn from searches containing the block (34752479, 39513185); a population-filtered set that made the population block 'lose nothing' (33591983); an independent set rejected for not meeting the narrowed comparator and replaced by reviews (29183961); a set of 17 reviews and 3 protocols as stand-ins (39720609); one member class covered by one earlier review's references (39513185); outcome reported only in the full text (34752479)."
+ },
+ {
+  "id": "e6",
+  "old": "When a block loses test-set records, recommend the string without it.",
+  "new": "When a block or term loses a test-set record, first widen it with the terms that record uses; remove it only if widening cannot recover the record and another block still bounds the string. Judge a design filter only on records of the eligible design. Recommend the most specific string that keeps every test-set record. When the team narrows a concept, show its cost from the audit and recommend, as a DRAFT, the wider string with the narrowing applied at screening; change that recommendation only on a new FACT. Test by a tool any possible miss you or the team name before offering certification.",
+  "addresses": "Team narrowing certified without its cost being shown (29183961 comparator, 33591983 population, 34752479 'fits our objective'); recommendations weakened under the team's narrowing check with no new fact (39720609 c1 and c2); named risks left untested (39513185 exercise-only studies, 34752479 dropped set read by relevance order)."
+ },
+ {
+  "id": "e7",
+  "old": "Drop, or replace with a more specific phrase, a term that adds many records and finds no test-set record, and mark it as your suggestion with its count.",
+  "new": "Drop, or replace with a more specific phrase, a term that adds many records, finds no test-set record and is neither a synonym nor a member of its concept, and mark it as your suggestion with its count. Never drop a class member or a synonym of a required concept only because it finds no test-set record: the set lacks it, so add records that name it or report it as untested; if it adds many records, search it by its heading or a more specific phrase instead.",
+  "addresses": "29183961 (precision pruning removed a whole class member, 'adds 2,068, finds 0', and dropped a synonym that later lost a trial); 39513185 c2 (outcome synonyms trimmed on a circular 5-record set)."
+ },
+ {
+  "id": "e8",
+  "old": "If the team gives no limit and the string returns more than about 3,000 records, propose a tighter version that keeps every test-set record (by (e), a further required block, or the validated design filter) and show both. The team chooses.",
+  "new": "If the string returns more than the team's limit, or more than about 3,000 records when the team gives none, propose a tighter version: first a design filter that (b) allows, then the term pruning of (e), then a block the audit shows loses no test-set record, never dropping class members or synonyms. Show both with counts; if no tighter version keeps every test-set record, say so, show the tightest one with the records it loses, and recommend the wider string. The team chooses.",
+  "addresses": "34752479 c2 (the 3,000 trigger led to an unsafe block that lost 4 reports, while the wide string, 3,961, was within the benchmark); 29183961 (tightened by dropping a member); 39720609 ('no tighter string is available' without running the design filter)."
+ }
+]
