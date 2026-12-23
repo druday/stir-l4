@@ -55,3 +55,20 @@ Three checkers read the prompt, the team instructions and the scripts. No review
 - **Failed calls.** After the search is certified, a call that fails for a technical reason is made again, at most twice.
 
 One technical trial of the Step 6 replay used review 38659976, which is also one of the eight test reviews. It showed that the team rejected rules because the summary was silent, and this led to the clearer words above. The test on that review is therefore not independent of the wording.
+
+## Result of the Step 6 test (23 December 2026)
+
+Sixteen replays, eight reviews, 40 points per arm, all certified. Two readers judged every rule without knowing which words had been used. They gave the same judgment on 78 of 80 rules; a third reader settled the other two.
+
+| Rule | New words | Old words | Met? |
+|---|---|---|---|
+| (a) points "not decided" | 0 of 40 | 6 of 40 | yes |
+| (b) rules that contradict the summary | 1 of 40 | 1 of 34 | **no**, the rule asked for none |
+| (c) rules that conflict with the registered protocol | 14 of 40 (35.0%) | 12 of 34 (35.3%) | yes, by a hair |
+| (d) "recommended" rules that reach the builder | 0 of 5 | – | yes, by code |
+
+Exchanges fell from 3.5 to 2.5 on average, and the assistant's words from 1,093 to 944.
+
+**Rule (b).** The one contradiction is the same in both arms: review 32404325, studies without a comparison group. STIR-L4 had recommended leaving them out, as the summary asks. The simulated team overruled it both times, because it read another sentence of the summary as an exception. The new words did not cause it. Taken as written, the rule is still not met, and by it the change would be taken back. Taking it back would leave the contradiction where it is and bring six open points back. Whether the change stays is therefore put to the author, with the advice to keep it and to report this.
+
+**What the figures do not show.** With the new team instructions the old words also left few points open (6 of 40, where epoch 2 had left all five open in six of these eight reviews). Most of the gain comes from the team's instructions and not from the prompt. The team accepted 33 of 40 rules and corrected two. In review 38659976 it certified five recommended rules at once, without a talk about each. About a third of the rules in both arms differ in substance from the registered protocol; most of them admit more (12 of 14 with the new words), above all more study designs.
