@@ -124,6 +124,70 @@ were those of the trial.
 - Trial runs on 29183961 and 33591983 check that the scripts work. Both reviews helped to build earlier rules, so no
   figure from them is reported as a result.
 
+## Batch 6: results (training reviews 27 to 31)
+
+Relative recall is the share of the included reports that the review's own search finds and ours also finds. Size is the
+number of records against the review's own search. A, B and C are the strings defined above; the repeat is a second,
+separate build of A.
+
+| Review | A | A, repeat | B and C | Size of C | Exchanges |
+|---|---|---|---|---|---|
+| 41140449 | 5/5, 80 records | 5/5, 44 | 5/5, 102 | 4.25x of 24 | 27 |
+| 41377907 | 54/61, 16,474 | 53/61, 8,205 | 49/61, 9,319 | 7.47x of 1,247 | 23 |
+| 39993397 | 39/39, 1,104 | 39/39, 1,208 | 39/39, 1,089 | 0.54x of 2,005 | 30 |
+| 40929171 | 77/89, 952 | 74/89, 633 | 80/89, 1,580 | 0.27x of 5,929 | 21 |
+| 42360746 | 17/17, 1,175 | 17/17, 703 | 17/17, 1,231 | 2.23x of 552 | 23 |
+| All five | 192/211 (91.0%), 19,785 | 188/211 (89.1%), 10,793 | **190/211 (90.05%), 13,321** | **1.37x** | |
+
+- **The gate is passed, narrowly.** The limits are 90% over all reviews and 80% in each review; the lowest review is at
+  80.3%. One report fewer would have failed the first limit.
+- All five conversations reached a certified Search Strategy without a flag. In all five the team certified the builder's
+  string as it was, so the Step 8 conversation changed nothing (B and C are the same).
+- C is 0.9 points below A. The two builds of A differ by 1.9 points. Whether the conversation costs coverage is judged
+  after batch 10, with the margin of 5 points fixed before batch 6.
+- With the 5.6 models and builder v8 without a conversation, the same five reviews had 204/211 at 3.62x (eval-c7). The
+  models differ, so this is context, not a comparison.
+
+**Where reports were lost.** Hardly in the conversation or in the limits: mostly in the pruning of terms. Reference
+reports found by the joined blocks, and by the final string:
+
+| Review | A | A, repeat | B and C |
+|---|---|---|---|
+| 40929171 (of 89) | 80 to 77 | 81 to 74 | 86 to 80 |
+| 41377907 (of 61) | 58 to 54 | 60 to 53 | 59 to 49 (3 of them by a limit on the outcome) |
+| Other three | none lost | none lost | none lost |
+
+The builder removes a term when no test record needs it. The 5.5 readers found fewer test records than the 5.6 readers
+(40929171: 43 to 51 against 77; 41377907: 38 to 50 against 64), so useful terms look needless more often. In 41377907 the
+country block alone also excludes 3 to 7 of the 61 reports. The next version has to prune with more care when the test
+set is small.
+
+**What the three AI reviewers said.** All 15 answers were valid. Medians, 1 to 5 (5 is good):
+
+| Review | Question | Search complete | Search explained | Low burden | Steps followed | Clarity | Would trust | Would use |
+|---|---|---|---|---|---|---|---|---|
+| 41140449 | 3 | 2 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 41377907 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 39993397 | 3 | 4 | 3 | 3 | 3 | 4 | 3 | with changes |
+| 40929171 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | with changes |
+| 42360746 | 3 | 4 | 4 | 3 | 3 | 3 | 3 | with changes |
+
+Points raised on at least two reviews, which are the only ones that may lead to an edit:
+
+1. After a certification the assistant prints the whole certified line again (3 reviews). Count by code: 21 of 39
+   certification lines were printed again, about 1,800 words.
+2. In Step 6 it lists gaps (outcome definitions, time windows, comparators) and then asks for certification, instead of
+   settling them first (3 reviews); related conditions and mixed groups are left to the screeners (2 reviews).
+3. It gives the number of records but not what it means for the workload, and does not ask how many the team can screen
+   (2 reviews).
+4. It prints search strings, tables and the key to the field tags again (2 reviews).
+
+The three seats are one model in three roles, so their agreement (within one point in 35 of 35 cells) does not show that a
+rating is right.
+
+**One gap found by us.** None of the five certified questions says which kinds of documents count as evidence (reports of
+primary studies only, or also reviews, guidelines and government reports), and no team raised it. The builder needs this.
+
 ## Limits
 
 - Runs stop when the Search Strategy is certified. Steps 9 to 12 are not tested yet.
