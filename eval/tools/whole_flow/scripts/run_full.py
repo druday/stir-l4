@@ -464,6 +464,7 @@ def cli_context(agent_dir, name, pmid, label, ids, save_to=None, packet=""):
     memory = any(k == "attachment: instructions" for k, _ in texts) or any(m in full for m in MEMORY_MARKS) or any(l in full for l in memory_index_lines())
     if pmid and has_number(full, pmid): hits.append(OWN_PMID)
     if label and re.search(rf"(?<![A-Za-z0-9]){re.escape(label)}(?![A-Za-z0-9])", full): hits.append("the run label")
+    if any(k == "request, tools" and re.search(r'"name": "[^"]*advisor', x) for k, x in texts): hits.append("a tool that asks another model (advisor)")
     if memory: hits.append("instruction files or text of the memory index of the investigator's workspace")
     if ids: hits += [h for h in ident_hits(full, ids, packet)[0] if h not in hits]
     limits = (["the account's e-mail address"] if EMAIL.search(full) else []) \
@@ -1213,13 +1214,14 @@ def review_limit_change(built, certified):
 
 def string_check(final_plan, built, certify_msg, limit=False):
     from score_run import last_block                                # the scorer's own reading of a final plan
-    cert = last_block(final_plan); norm = lambda s: " ".join(s.split())
+    from date_lines import no_dates                                  # a date line sets the study's own limit: it is no change of the search
+    cert = last_block(final_plan); norm = lambda s: " ".join(s.split()); bare = lambda s: norm(no_dates(s)[0])
     out = {"built_sha256": sha_text(norm(built)), "built_length": len(norm(built)), "built_brackets_balance": brackets_balance(built),
            "certified_string": norm(cert) if cert else None}
     if not cert: return dict(out, same=None, note="no fenced string in the reply to the final request")
     tb, tc = terms_of(built), terms_of(cert)
     out.update(certified_sha256=sha_text(norm(cert)), certified_length=len(norm(cert)), certified_brackets_balance=brackets_balance(cert),
-               same=norm(cert) == norm(built), terms_built=len(tb), terms_certified=len(tc),
+               same=bare(cert) == bare(built), date_lines_differ=norm(cert) != norm(built) and bare(cert) == bare(built), terms_built=len(tb), terms_certified=len(tc),
                terms_added=[t for t in tc if t not in tb], terms_removed=[t for t in tb if t not in tc],
                same_terms_other_structure=norm(cert) != norm(built) and sorted(tb) == sorted(tc),
                final_string_is_in_the_certify_line=(norm(cert) in norm(certify_msg)) if certify_msg else None)

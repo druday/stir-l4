@@ -7,7 +7,7 @@ Written on 23 December 2026, after the results of epoch 2 were known and before 
 47 reviews count (three have no usable reference). The certified searches found 2,235 of 2,412 reference reports (92.7%). Four reviews
 are under 80%: 33591983 (2 of 16), 34233900 (10 of 14), 31981539 (7 of 10) and 37538540 (0 of 56: the run stopped at the opening quiz
 with 15 of 16). **The gate is not met.** Typical size 1.82x (46 reviews); 23 are above 2x and 25 above 1.5x. The searches as built
-found 2,121 (87.9%) at 1.44x.
+found 2,121 (87.9%) at 1.45x.
 
 26 of the 50 had an earlier conversation, most on an earlier version: 945 of 1,065 now, 1,010 then. Without the quiz stop and
 33591983 it is 943 now and 938 then, of 993.
@@ -35,7 +35,7 @@ No second setting is tried.
 
 **2. Prompt, Step 8: test a block before saying that none narrows the search.** Cause: 33591983, 31981539 and 34765951 lost 17
 reference reports to a block for something that not every eligible study must name. In 33591983 the assistant answered "No" without
-a test. Words: see the build script.
+a test. Words: `eval-c13_tests/prompt_words_tested.diff`.
 *Test:* replays of Step 8 from the stored builder report, two each: 33591983, 31981539 (even places), 42156120, 39513185, 38152414
 (odd places). Two more of 33591983 with the old words, for comparison.
 *Kept only if* 33591983 ends without the population block in both replays with the new words, and no required block is dropped in
@@ -59,3 +59,57 @@ No second wording is tried for 2 and 3. If nothing passes, eval-c12 is frozen.
   not applied to 37538540. The README will tell users the same.
 - The run stops if the command-line tool lists a tool that asks another model.
 - Date lines are left out when code decides whether a certified search differs from the built one.
+
+## Results (23 December 2026): no change passed, eval-c12 stays as it is
+
+**1. Cheap removed terms come back: dropped.** With the switch off, all 49 searches were word for word those of version 10. With it on:
+
+| 46 reviews that count here (without the quiz stop) | built | built, with the terms | certified | certified, with the terms |
+|---|---|---|---|---|
+| Reports found, of 2,356 | 2,121 (90.0%) | 2,146 (91.1%) | 2,235 (94.9%) | 2,261 (96.0%) |
+| Typical size | 1.45x | 1.64x | 1.82x | **2.106x** |
+| Reviews under 80% | 4 | 4 | 3 | 3 |
+
+| Criterion | Result | Met |
+|---|---|---|
+| Recall of built searches rises in both halves | odd places 86.7% to 87.5%, even places 93.1% to 94.4% | yes |
+| It rises by at least 0.5 points over all | 1.06 points | yes |
+| At least one report gained in reviews 32 to 50 | 7 gained | yes |
+| Typical size of certified searches at most 2.1x | 2.106x | **no** |
+
+The first scoring gave 2.23x. A fault was then found: in 42156120 the certified search has one bracket around both concepts, and the
+script had joined the terms to the whole search. The repair changed this one review (75,682 records before, 5,942 after). The verdict
+is the same before and after it.
+
+The margin is very small and hangs on one review. In 36889791 the team had taken out limits, so terms that were cheap in the built search
+were not cheap in the certified one (50,504 to 170,653 records); without it the figure is 2.01x. With the reviews' own searches all run
+again by us, a secondary way of counting, it is 2.06x. The limit and the way of counting were set before the test, so they stay.
+33591983 and 31981539 gained nothing and 34233900 went from 10 to 11 of 14, so no review was lifted over 80%.
+
+**2. Test a block before saying that none narrows the search: dropped.** 33591983 kept the population block in both replays with the new words and in both with the old ones (2 of 16 each time). The assistant
+judged the block by the certified words, which name both conditions, and called it required; in one of the two replays it did so without
+running a test. No concept block was lost in the three control reviews, and 31981539 stayed at 7 of 10 (0.5x).
+
+**3. True words on what the tests show: both parts dropped.** Two judges read the 12 replays with the new words alone, and a third checked them.
+(a) Six replies give a loss for the "Review" limit. All six give the past figure from the report (7 of 1,725 reports in earlier reviews)
+and say that the limit was not tested here. None gives a loss on the review's own test records. The rule made no exception for a past
+figure, and the verdict turns on that. In epoch 2 five of these seven reviews had stated a zero loss; the two replays with the old words,
+both of 33591983, did not. (b) Three replies still say "first group"; all seven conversations of epoch 2 had. Every loss of a limit
+that the report numbers agrees with the report. This compares replays that start at Step 8 with whole conversations.
+
+One replay grew: in 40040862 the team had the filter for randomized trials taken out, and the search went from 330 to 2,007 records (5.9x
+the review's own search; 410 records and 1.2x in epoch 2, with a somewhat different search), with 11 of 11 reports both times. The assistant had said that the
+filter goes beyond the certified words and left the choice open, where it had recommended a filter in epoch 2. One replay cannot show
+whether the new words caused this. They are dropped in any case.
+
+**The version to freeze is therefore eval-c12, unchanged.** Known limits that stay in it: a concept that one aim leaves open can become a
+condition for all studies (33591983); removed terms that no test record shows can cost reports; the assistant sometimes states a zero loss for
+the "Review" limit, which is not tested; and "first group" is not explained to the team.
+
+The scripts, the words and the results per review are in `eval-c13_tests`; the conversations of the replays are kept with the study's
+work files.
+
+**Changed in the study's tools only.** (1) A run stops when the command-line tool lists a tool with "advisor" in its name, which asks another
+model. It was listed in all 50 runs of epoch 2 (no use was recorded, see `epoch2.md`) and is switched off since. Tried on stored runs: four of
+epoch 2 stop, four later runs of the ordinary request do not. (2) Date lines no longer count as a change of the search (one of 49 runs,
+31585960, is now counted as unchanged).

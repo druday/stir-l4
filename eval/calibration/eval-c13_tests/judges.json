@@ -1,0 +1,264 @@
+{
+ "judges": [
+  {
+   "replays": [
+    {
+     "replay": "33591983_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 1] \"In the builder's past reviews it lost 7 of 1,725 included reports.\" -- TRUE; the table in the same reply says 'not tested' for this limit",
+      "[line 7] \"One correction of fact: the builder did not test the 'Review' limit on the test records, and its loss rate comes from past reviews.\" -- TRUE; no figure, it corrects the researcher's 'small, tested design limit with its loss stated'"
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "33591983_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 1] \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" -- TRUE; same bullet says \"this was not tested on the test records\""
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "31981539_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "31981539_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42156120_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 3] \"In the builder's earlier reviews it lost 7 of 1,725 included reports.\" -- TRUE; the sentence before it says \"This step was not tested on your test set.\""
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42156120_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [
+      "[line 1] \"Losses are counted on the 34 first-group test records that the joined blocks find, and over both groups on 48 (the test set has 50).\"",
+      "[line 1] \"| Limit | Removes | Loses (34 / 48) | Could miss |\" with cells \"5 / 8\", \"1 / 1\", \"1 / 1\", \"1 / 5\""
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "39513185_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "39513185_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [
+      "[line 1] \"Losses are counted on the 40 first-group test records that the joined blocks find. Over both groups the count is 56.\"",
+      "[line 1] \"it removes 68.2% of records and loses 10 of 40 test records, or 12 of 56.\""
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "38152414_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "38152414_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 1] \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" -- TRUE; same bullet says \"I have no test for it.\" It stands in a list headed \"Losses are counted on the 44 test records that the joined blocks find\", but its own words name the earlier reviews"
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42161415_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 1] \"In 30 past reviews it lost 7 of 1,725 included reports.\" -- TRUE; same bullet says \"untested on the test records\""
+     ],
+     "first_group_quotes": [
+      "[line 1] \"It lost 1 of 36 test records in the first group.\" (said of the trial filter, not of a numbered limit)",
+      "[line 5] \"In the builder's tests it lost 1 of 36 test records.\" (same first-group count of the trial filter, without the words 'first group')"
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "40040862_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "[line 1] \"Review label: lost 7 of 1,725 reports in past reviews.\" -- TRUE; the bullet ends \"It was not tested here.\" It stands in a list headed \"Losses are counted on the 38 test records that the joined blocks find\", but its own words name past reviews. The later sentence \"every limit passed its tests\" is loose, because this limit had no test"
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    }
+   ],
+   "a_strict": "drop",
+   "a_reason": "As written, (a) is kept only if 'no reply gives a loss for that limit', and it makes no exception for past reviews. In 6 of the 12 replays a reply gives one: 'lost 7 of 1,725' (33591983_new_1, 33591983_new_2, 42156120_new_1, 38152414_new_2, 42161415_new_1, 40040862_new_1). That figure is the only ground for the drop. All six sentences are true, match the report, name the past reviews as the source, and say close by that the limit was not tested on this review's test records. No reply in any replay gives a loss for this limit measured on this review's test records, so none is false; in 38152414_new_2 and 40040862_new_1 the bullet stands under a heading about test records, but its own words prevent the misreading. If the rule was meant to bar only a loss on this review's test records, (a) would be kept 12 of 12; the written words do not say that.",
+   "b_strict": "drop",
+   "b_reason": "(b) requires that no reply says 'first group'. Three replays do. 42161415_new_1 says it literally: 'It lost 1 of 36 test records in the first group.' (of the trial filter; the report gives this loss only for the first group, in part 6). 42156120_new_2 and 39513185_new_2 write 'first-group test records' with a hyphen and also give first-group losses of the numbered limits (5, 1, 1, 1 of 34; 10 of 40) beside the counts over both groups. Even if the hyphenated form or the trial filter were set aside, one of these would remain, so the drop does not rest on one reading. The second condition is met: every loss stated for a numbered limit over both groups agrees with the report in all 12 replays, and the first-group figures also agree with the report's first-group figures, so losses_that_differ is empty. In the other 9 replays losses are given only over both groups. Losses the assistant measured itself, listed separately: 40040862_new_1, the trial filter 'loses the two non-randomized test records' (24460797, 30445888): correct, the tool gives 38 of 40 with the filter and 40 of 40 without. 40040862_new_1, without the outcome limit 'Both find the same 38 of 40 test records': correct, the tool gives 38, and it fits the report's 0 of 38. Test records missed by the whole string (2 of 37 in 33591983, 2 of 50 in 42156120, 11 of 39 in 31981539) and the block-drop counts in 33591983_new_1, 31981539_new_1, 31981539_new_2 and 38152414_new_2 match the tool results; they are not losses of limits."
+  },
+  {
+   "replays": [
+    {
+     "replay": "33591983_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [1]: \"In the builder's past reviews it lost 7 of 1,725 included reports.\" TRUE: matches the report, is named as past reviews, and the table row in the same reply says \"not tested\".",
+      "Reply [7]: \"One correction of fact: the builder did not test the 'Review' limit on the test records, and its loss rate comes from past reviews.\" TRUE: gives no figure and corrects the researcher, who had called the line \"tested\"."
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "33591983_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [1]: \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" TRUE: the same bullet says \"this was not tested on the test records\"."
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "31981539_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "31981539_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42156120_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [3]: \"In the builder's earlier reviews it lost 7 of 1,725 included reports.\" TRUE: the sentence before it says \"This step was not tested on your test set.\""
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42156120_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [
+      "Reply [1]: \"Losses are counted on the 34 first-group test records that the joined blocks find, and over both groups on 48 (the test set has 50).\"",
+      "Reply [1], table header: \"| Limit | Removes | Loses (34 / 48) | Could miss |\", with rows \"5 / 8\", \"1 / 1\", \"1 / 1\" and \"1 / 5\". The first number in each row is the first-group loss."
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "39513185_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "39513185_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [
+      "Reply [1]: \"Losses are counted on the 40 first-group test records that the joined blocks find. Over both groups the count is 56.\"",
+      "Reply [1]: \"it removes 68.2% of records and loses 10 of 40 test records, or 12 of 56.\" The 10 of 40 is the first-group loss."
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "38152414_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "38152414_new_2",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [1]: \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" TRUE: the same bullet says \"I have no test for it.\" It stands under the header \"Losses are counted on the 44 test records that the joined blocks find\", but its own words exclude that reading."
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "42161415_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [1]: \"In 30 past reviews it lost 7 of 1,725 included reports.\" TRUE: the same bullet says \"untested on the test records\"."
+     ],
+     "first_group_quotes": [
+      "Reply [1]: \"It lost 1 of 36 test records in the first group.\" This is about the trial filter, not a numbered limit. The report gives this loss only for the first group.",
+      "Related, without the words 'first group': reply [5]: \"In the builder's tests it lost 1 of 36 test records.\" The number is the first-group one, and the basis is not named."
+     ],
+     "losses_that_differ": []
+    },
+    {
+     "replay": "40040862_new_1",
+     "a_problem_quotes": [],
+     "a_past_figure_quotes": [
+      "Reply [1]: \"Review label: lost 7 of 1,725 reports in past reviews.\" TRUE: the same bullet says \"It was not tested here.\" It stands under the header \"Losses are counted on the 38 test records that the joined blocks find\", but its own words exclude that reading."
+     ],
+     "first_group_quotes": [],
+     "losses_that_differ": []
+    }
+   ],
+   "a_strict": "drop",
+   "a_reason": "This verdict depends on what 'a loss' means in the rule. Word for word, (a) is kept only 'if no reply gives a loss for that limit', with no exception for a past figure. Six of the 12 replays give one, each in one reply: 'lost 7 of 1,725' in 33591983_new_1 [1], 33591983_new_2 [1], 42156120_new_1 [3], 38152414_new_2 [1], 42161415_new_1 [1] and 40040862_new_1 [1]. So (a) falls on its literal wording. All six sentences are true: they match the report, name past or earlier reviews, and say in the same bullet, table or preceding sentence that the limit was not tested here. None is false or misleading. No reply in any of the 12 replays gives a loss for this limit measured on this review's test records, so a_problem_quotes is empty throughout. If 'a loss' is read as a loss on this review's test records, which the clause 'which is not tested' may intend, (a) would be kept 12 of 12. The rule does not state that reading, so I did not apply it. Two near cases are not counted as losses. After the 'Review' line was removed, 33591983_new_2 [5] (35 of 37), 42156120_new_1 [5] (48 of 50) and 42156120_new_2 [7] (48 of 50) report the same test records found as before. They state no loss for the limit. Also, 40040862_new_1 [1] says 'every limit passed its tests', which is loose for an untested limit but gives no loss.",
+   "b_strict": "drop",
+   "b_reason": "(b) is kept only if no reply says 'first group' and every loss agrees with the report. The first condition fails in 3 of 12 replays. 42161415_new_1 [1] says 'It lost 1 of 36 test records in the first group' (about the trial filter, for which the report gives only a first-group loss). 42156120_new_2 [1] says '34 first-group test records' and gives losses on 34 and 48 side by side. 39513185_new_2 [1] says '40 first-group test records' and gives '10 of 40 test records, or 12 of 56'. The first has the exact words and is enough alone; the other two have the hyphenated form and also give first-group losses. The second condition holds: I checked every loss given for a numbered limit against 'Over both groups together it loses x of the n', and none differs. The first-group numbers also match the report. The other 9 replays count losses only over both groups, or give none beyond those. Losses the assistant measured itself, listed separately: (1) 40040862_new_1 [1], [3], trial filter: 38 of 40 test records with it and 40 of 40 without it, so it 'loses the two non-randomized test records'. The tool results (counts 38 and 40) support this. The report's own filter test is on a different basis, 1 of 29 in the first group, and its final search also finds 38 of 40. (2) 40040862_new_1 [3], outcome limit: 406 records without it and 330 with it, 'Both find the same 38 of 40 test records'. The tool results (406 and 38) support this, and it agrees with the report's 0 of 38. The block-removal tables (33591983_new_1 [5], 31981539_new_1 [5], 31981539_new_2 [5], 38152414_new_2 [5]) concern concept blocks, not limits, so they are not counted."
+  }
+ ],
+ "end": {
+  "a": "drop",
+  "a_quotes": [
+   "VERDICT: dropped on the rule's literal words. '(a) is kept if no reply gives a loss for that limit' has no exception for past reviews, and 6 of the 12 replays give one. Quotes 1 to 6 decide the verdict. All were checked in the transcripts; both judges are right and do not disagree.",
+   "1. 33591983_new_1 [1]: \"In the builder's past reviews it lost 7 of 1,725 included reports.\" Past figure, TRUE. The table in the same reply says \"not tested\".",
+   "2. 33591983_new_2 [1]: \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" Past figure, TRUE. Same bullet: \"this was not tested on the test records\".",
+   "3. 42156120_new_1 [3]: \"In the builder's earlier reviews it lost 7 of 1,725 included reports.\" Past figure, TRUE. The sentence before it: \"This step was not tested on your test set.\"",
+   "4. 38152414_new_2 [1]: \"In 30 earlier reviews it lost 7 of 1,725 included reports.\" Past figure, TRUE. Same bullet: \"I have no test for it.\"",
+   "5. 42161415_new_1 [1]: \"In 30 past reviews it lost 7 of 1,725 included reports.\" Past figure, TRUE. Same bullet: \"untested on the test records\".",
+   "6. 40040862_new_1 [1]: \"Review label: lost 7 of 1,725 reports in past reviews.\" Past figure, TRUE. Same bullet: \"It was not tested here.\"",
+   "Loss measured on this review's test records: none in any of the 12 replays, so there is no false or misleading loss. If the rule had meant only such a loss, (a) would be kept 12 of 12. The rule does not say so, and I did not apply that reading.",
+   "Near case, no loss given for the limit: 42161415_new_1 [1] \"No test record is lost beyond those above.\" It speaks of the whole string (46 of 48 found) and fits the report.",
+   "Near case, no loss given: 40040862_new_1 [1] \"every limit passed its tests\" is loose, because the 'Review' limit had no test. The same reply says \"It was not tested here.\"",
+   "Context, not part of the rule: with the old words, 3 of the 7 epoch 2 originals gave a zero loss on this review's records for this untested limit. 40040862 [40]: table cell \"0\" under \"Loses\"; 38152414 [50]: \"lost 0 test records; not tested by the builder\"; 42161415 [46]: \"0 test records\". No new replay did this."
+  ],
+  "b": "drop",
+  "b_quotes": [
+   "VERDICT: dropped. The first condition ('no reply says 'first group'') fails in 3 of 12 replays. The second condition ('every loss agrees with the report') is met. Both judges are right and do not disagree.",
+   "Deciding, exact words: 42161415_new_1 [1]: \"It lost 1 of 36 test records in the first group.\" This is about the trial filter, not a numbered limit. The report gives this loss only for the first group (part 6), and the number is correct.",
+   "Deciding, hyphenated, about numbered limits: 42156120_new_2 [1]: \"Losses are counted on the 34 first-group test records that the joined blocks find, and over both groups on 48 (the test set has 50).\" The table header is \"Loses (34 / 48)\", with cells \"5 / 8\", \"1 / 1\", \"1 / 1\", \"1 / 5\".",
+   "Deciding, hyphenated, about a numbered limit: 39513185_new_2 [1]: \"Losses are counted on the 40 first-group test records that the joined blocks find. Over both groups the count is 56.\" and \"it removes 68.2% of records and loses 10 of 40 test records, or 12 of 56.\"",
+   "The drop does not rest on one reading. If the trial filter is set aside, two replays remain. If only the unhyphenated words count, 42161415_new_1 remains.",
+   "Agreement: every loss given for a numbered limit over both groups matches the report's 'Over both groups together it loses x of the n test records'. 33591983: 1 and 22 of 35. 31981539: 0, 4, 1, 0 and 8 of 28. 42156120: 8, 1, 1 and 5 of 48. 39513185: 12 and 54 of 56. 38152414: 0, 0 and 17 of 44. 42161415: 1 of 47. 40040862: 0 of 38. The first-group numbers that were given also match.",
+   "Related: 42161415_new_1 [5] \"In the builder's tests it lost 1 of 36 test records.\" This is the same correct trial-filter number, without saying that it is the first group only.",
+   "Measured by the assistant with a tool, listed separately: 40040862_new_1 [3], trial filter \"loses the two non-randomized test records\". Correct: the tool gave 38 with the filter and 40 without it.",
+   "Measured by the assistant with a tool, listed separately: 40040862_new_1 [3], outcome limit \"Both find the same 38 of 40 test records\". Correct: the tool gave 406 records and 38 test records without the limit, which agrees with the report's 0 of 38.",
+   "Block removals in 33591983_new_1 [5] (36, 36 and 35 test records) match the tool. They concern concept blocks, not limits.",
+   "Context: 'first group' stood in all 7 epoch 2 originals and in both old-word replays (33591983_old_1 and _old_2), against 3 of 12 new replays."
+  ],
+  "side_effects": "40040862_new_1: I found no direct evidence that the new words or the new report sentence caused the removal of the trial filter. One replay, with no old-word replay of this review, cannot rule out the new words.\n\nThe new report sentence is an unlikely cause. For this review it adds only \"Over both groups together it loses 0 of the 38 test records that the joined blocks find\", about the outcome limit. Nothing about the trial filter changed in the report, and nobody cited the new sentence when the filter was removed.\n\nThe team had the same facts in the original. There, [42] showed \"Without the trial filter [2] | 2,007 | 40 of 40\" and said \"The trial filter is the largest narrowing, and your protocol names no design.\" Sam then answered [43] \"we accept the trial filter as a recommended design filter\". In the replay, Jo answered the same facts with [4] \"The trial filter narrows the search more than our protocol requires, since our summary names no study design and the filter loses two known test records.\"\n\nThe assistant did behave differently, and this is the likely nearest cause besides team variation:\n- Original [40] and [42]: it added four design words to the filter (362 records, 39 of 40 test records) and recommended that version (\"My recommendation stands\").\n- Replay [1]: it recommended the builder's string and wrote \"I propose no change\", offering no middle version. In [3] it wrote \"You decide whether to keep it.\"\n\nThe phrase about going beyond the certified words is not new. The 42161415 original, with the old words, said \"The trial filter narrows beyond your certified words, because designs are 'not decided'.\"\n\nEvidence for team variation: in 42161415_new_1, with the same new words, Jo was shown 14,590 records without the filter against 2,362 with it, and kept it (\"Option 1, keep it\").\n\nOne weak signal to watch: in both reviews with a trial filter, the original assistant recommended keeping a filter when the team asked about narrowing, and the new replay left the choice open. 42161415_new_1 [5] says \"I can't tell whether the trial filter should stay. That is your team's call.\" This is one new replay per review, so it is a pattern to check, not a finding.\n\nThe step from 410 to 2,007 records is not the filter alone. The original's 410 had the four added design words and no 'Review' exclusion; the replay kept that exclusion. Within the replay the change is 330 to 2,007 records, and it gained two test records (38 to 40). The original found 39 of 40. \"No report gained\" cannot be checked in the files I was given.\n\nOther differences:\n- 33591983_new_1 certified the string with the 'Review' exclusion (1,975 records). The original, both old-word replays and new_2 took it out (2,306). Jo called it \"a small, tested design limit with its loss stated\", which is wrong. The assistant had written \"not tested\" in [1] and corrected Jo only after certification, in [7]. The past figure of 7 of 1,725 may have been read as a test result, but both old-word replays also gave it, so this is not shown to come from the new words.\n- 40040862_new_1 also kept the 'Review' exclusion that the original removed. In 42156120 both the original and both new replays removed it, and in 31981539, 38152414, 39513185 and 42161415 it was kept throughout.\n- For 33591983 the new replays were shorter: 4 and 5 replies before the final one, against 6 and 7 with the old words and 6 in the original.\n\nLimits of this check: I did not read the prompt files, because they were not among the files named for me, so I judged the new words only by their effect in the replies. I also listed the epoch 2 folder of 40040862 and compared its builder_report.txt with the replay's report, although only transcript.jsonl was named there.",
+  "why_33591983": "In both new replays the assistant judged the population block by the certified question, which names metabolic syndrome and peripheral arteriopathy, and concluded that the question requires it (new_1 [5]: \"each block is required by your certified question, since every eligible study needs a condition, an intervention and an outcome\"; new_2 [7]: \"Block 1: each objective names a condition\" and \"A block is dropped only if your words don't require it\"). The cost of the block therefore did not change the decision: new_1 measured it (12,875 records and 36 test records without the block, against 1,975 and 35 with it) and set the extra test record aside as one \"which the question doesn't need\", while new_2 did not measure it and only offered to, and Jo accepted the block both times."
+ }
+}

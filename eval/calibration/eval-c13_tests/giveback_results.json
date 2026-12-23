@@ -1,0 +1,4275 @@
+[
+ {
+  "rank": 1,
+  "pmid": "39513185",
+  "in_gate": true,
+  "reference": 17,
+  "own_search_records": 9833,
+  "built": {
+   "found": 16,
+   "records": 2526
+  },
+  "built_with_terms": {
+   "found": 16,
+   "records": 3031
+  },
+  "certified": {
+   "found": 16,
+   "records": 2526
+  },
+  "certified_with_terms": {
+   "found": 16,
+   "records": 3031
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "scopolamine[tiab]",
+    1
+   ],
+   [
+    "B",
+    "haloperidol[tiab]",
+    1
+   ],
+   [
+    "C",
+    "\"Body Temperature Regulation\"[mh]",
+    499
+   ],
+   [
+    "B",
+    "Atropine[mh]",
+    2
+   ],
+   [
+    "B",
+    "Parasympatholytics[pa]",
+    2
+   ]
+  ]
+ },
+ {
+  "rank": 2,
+  "pmid": "39720609",
+  "in_gate": true,
+  "reference": 27,
+  "own_search_records": 4425,
+  "built": {
+   "found": 27,
+   "records": 1004
+  },
+  "built_with_terms": {
+   "found": 27,
+   "records": 1187
+  },
+  "certified": {
+   "found": 27,
+   "records": 1004
+  },
+  "certified_with_terms": {
+   "found": 27,
+   "records": 1187
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Urokinase-Type Plasminogen Activator\"[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"Hemorrhagic Stroke\"[mh]",
+    11
+   ],
+   [
+    "B",
+    "\"Thrombolytic Therapy\"[mh]",
+    124
+   ],
+   [
+    "A",
+    "\"haemorrhagic stroke\"[tiab]",
+    27
+   ],
+   [
+    "B",
+    "catheter*[tiab]",
+    20
+   ]
+  ]
+ },
+ {
+  "rank": 3,
+  "pmid": "29183961",
+  "in_gate": true,
+  "reference": 35,
+  "own_search_records": 1948,
+  "built": {
+   "found": 35,
+   "records": 951
+  },
+  "built_with_terms": {
+   "found": 35,
+   "records": 983
+  },
+  "certified": {
+   "found": 35,
+   "records": 1721
+  },
+  "certified_with_terms": {
+   "found": 35,
+   "records": 1763
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "4-Hydroxycoumarins[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"auricular fibrillation\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "acenocoumarol[tiab]",
+    1
+   ],
+   [
+    "B",
+    "phenprocoumon[tiab]",
+    2
+   ],
+   [
+    "B",
+    "coumadin[tiab]",
+    3
+   ],
+   [
+    "A",
+    "AF[tiab]",
+    2
+   ],
+   [
+    "B",
+    "Anticoagulants[pa]",
+    22
+   ]
+  ]
+ },
+ {
+  "rank": 4,
+  "pmid": "33591983",
+  "in_gate": true,
+  "reference": 16,
+  "own_search_records": 897,
+  "built": {
+   "found": 2,
+   "records": 1975
+  },
+  "built_with_terms": {
+   "found": 2,
+   "records": 2241
+  },
+  "certified": {
+   "found": 2,
+   "records": 2306
+  },
+  "certified_with_terms": {
+   "found": 2,
+   "records": 2601
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Hydroxymethylglutaryl-CoA Reductase Inhibitors\"[mh]",
+    13
+   ],
+   [
+    "A",
+    "\"Arteriosclerosis Obliterans\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Hydroxymethylglutaryl-CoA Reductase Inhibitors\"[pa]",
+    1
+   ],
+   [
+    "C",
+    "\"Pulse Wave Analysis\"[mh]",
+    3
+   ],
+   [
+    "B",
+    "Walking[mh]",
+    10
+   ],
+   [
+    "A",
+    "\"Obesity, Abdominal\"[mh]",
+    6
+   ],
+   [
+    "B",
+    "\"Physical Fitness\"[mh]",
+    11
+   ],
+   [
+    "C",
+    "\"Carotid Intima-Media Thickness\"[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"Insulin Resistance\"[mh]",
+    17
+   ],
+   [
+    "C",
+    "\"Vascular Resistance\"[mh]",
+    53
+   ],
+   [
+    "C",
+    "ankle-arm[tiab]",
+    66
+   ],
+   [
+    "B",
+    "training[tiab]",
+    84
+   ]
+  ]
+ },
+ {
+  "rank": 5,
+  "pmid": "34752479",
+  "in_gate": false,
+  "reference": 0,
+  "own_search_records": null,
+  "built": {
+   "found": 0,
+   "records": 1584
+  },
+  "built_with_terms": {
+   "found": 0,
+   "records": 1754
+  },
+  "certified": {
+   "found": 0,
+   "records": 1645
+  },
+  "certified_with_terms": {
+   "found": 0,
+   "records": 1814
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"postural syncope\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"first-dose hypotension\"[tiab]",
+    25
+   ],
+   [
+    "A",
+    "\"orthostatic lightheadedness\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"postural lightheadedness\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"orthostatic hypotensive\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"orthostatic fall\"[tiab]",
+    5
+   ],
+   [
+    "A",
+    "\"postural hypotensive\"[tiab]",
+    3
+   ],
+   [
+    "A",
+    "\"postural drop\"[tiab]",
+    4
+   ],
+   [
+    "A",
+    "\"postural fall\"[tiab]",
+    6
+   ],
+   [
+    "A",
+    "\"Shy-Drager Syndrome\"[mh]",
+    8
+   ],
+   [
+    "A",
+    "\"postural blood pressure\"[tiab]",
+    15
+   ],
+   [
+    "A",
+    "\"orthostatic intolerance\"[tiab]",
+    47
+   ],
+   [
+    "A",
+    "\"postural dizziness\"[tiab]",
+    23
+   ],
+   [
+    "A",
+    "\"orthostatic blood pressure\"[tiab]",
+    28
+   ]
+  ]
+ },
+ {
+  "rank": 6,
+  "pmid": "40212046",
+  "in_gate": true,
+  "reference": 27,
+  "own_search_records": 465,
+  "built": {
+   "found": 27,
+   "records": 1399
+  },
+  "built_with_terms": {
+   "found": 27,
+   "records": 1678
+  },
+  "certified": {
+   "found": 27,
+   "records": 4988
+  },
+  "certified_with_terms": {
+   "found": 27,
+   "records": 5086
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "Isoniazid[mh]",
+    192
+   ],
+   [
+    "B",
+    "Rifabutin[mh]",
+    33
+   ],
+   [
+    "A",
+    "\"Behcet Syndrome\"[mh]",
+    8
+   ],
+   [
+    "A",
+    "Polymyositis[mh]",
+    2
+   ],
+   [
+    "A",
+    "Takayasu[tiab]",
+    11
+   ],
+   [
+    "A",
+    "\"giant cell arteritis\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "sjogren*[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"systemic sclerosis\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "rifabutin[tiab]",
+    4
+   ],
+   [
+    "A",
+    "scleroderma[tiab]",
+    1
+   ],
+   [
+    "B",
+    "pyrazinamide[tiab]",
+    24
+   ]
+  ]
+ },
+ {
+  "rank": 7,
+  "pmid": "36889791",
+  "in_gate": true,
+  "reference": 79,
+  "own_search_records": 10098,
+  "built": {
+   "found": 75,
+   "records": 5628
+  },
+  "built_with_terms": {
+   "found": 75,
+   "records": 6719
+  },
+  "certified": {
+   "found": 79,
+   "records": 50504
+  },
+  "certified_with_terms": {
+   "found": 79,
+   "records": 170653
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Tomography, X-Ray Computed\"[mh]",
+    830
+   ],
+   [
+    "A",
+    "\"Gamma Rays\"[mh]",
+    5
+   ],
+   [
+    "A",
+    "\"Cosmic Radiation\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"aortic aneurysm\"[tiab]",
+    8
+   ],
+   [
+    "A",
+    "iodine-131[tiab]",
+    3
+   ],
+   [
+    "A",
+    "neutron*[tiab]",
+    4
+   ],
+   [
+    "B",
+    "cardiomyopath*[tiab]",
+    20
+   ],
+   [
+    "B",
+    "cardiotoxicity[tiab]",
+    18
+   ],
+   [
+    "A",
+    "\"Radiation Dosage\"[mh]",
+    142
+   ],
+   [
+    "A",
+    "\"Radiation, Ionizing\"[mh]",
+    6
+   ],
+   [
+    "B",
+    "thromboembol*[tiab]",
+    37
+   ],
+   [
+    "B",
+    "aneurysm*[tiab]",
+    17
+   ]
+  ]
+ },
+ {
+  "rank": 8,
+  "pmid": "39724371",
+  "in_gate": true,
+  "reference": 86,
+  "own_search_records": 11624,
+  "built": {
+   "found": 85,
+   "records": 9884
+  },
+  "built_with_terms": {
+   "found": 86,
+   "records": 10518
+  },
+  "certified": {
+   "found": 85,
+   "records": 10410
+  },
+  "certified_with_terms": {
+   "found": 86,
+   "records": 11085
+  },
+  "gained": [
+   "20935337"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"high body mass index\"[tiab]",
+    4
+   ],
+   [
+    "B",
+    "rowing[tiab]",
+    1
+   ],
+   [
+    "B",
+    "elliptical[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"excess body weight\"[tiab]",
+    3
+   ],
+   [
+    "B",
+    "dancing[tiab]",
+    5
+   ],
+   [
+    "B",
+    "Bicycling[mh]",
+    7
+   ],
+   [
+    "B",
+    "swimming[tiab]",
+    4
+   ],
+   [
+    "A",
+    "\"excess weight\"[tiab]",
+    7
+   ],
+   [
+    "B",
+    "\"physical training\"[tiab]",
+    28
+   ],
+   [
+    "B",
+    "Walking[mh]",
+    16
+   ],
+   [
+    "B",
+    "\"Exercise Therapy\"[mh]",
+    157
+   ],
+   [
+    "B",
+    "\"Physical Fitness\"[mh]",
+    174
+   ],
+   [
+    "B",
+    "dose-response[tiab]",
+    226
+   ]
+  ]
+ },
+ {
+  "rank": 9,
+  "pmid": "40053352",
+  "in_gate": true,
+  "reference": 344,
+  "own_search_records": 19749,
+  "built": {
+   "found": 242,
+   "records": 9983
+  },
+  "built_with_terms": {
+   "found": 245,
+   "records": 11976
+  },
+  "certified": {
+   "found": 322,
+   "records": 16786
+  },
+  "certified_with_terms": {
+   "found": 325,
+   "records": 19907
+  },
+  "gained": [
+   "27037439",
+   "32928204",
+   "34196075"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Low Back Pain\"[mh]",
+    55
+   ],
+   [
+    "A",
+    "\"Migraine Disorders\"[mh]",
+    1394
+   ],
+   [
+    "B",
+    "\"Panic Disorder\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Phobic Disorders\"[mh]",
+    54
+   ],
+   [
+    "A",
+    "\"complex regional pain\"[tiab]",
+    72
+   ],
+   [
+    "A",
+    "\"chronic postsurgical pain\"[tiab]",
+    9
+   ],
+   [
+    "A",
+    "\"Cystitis, Interstitial\"[mh]",
+    19
+   ],
+   [
+    "A",
+    "\"Burning Mouth Syndrome\"[mh]",
+    89
+   ],
+   [
+    "A",
+    "Vulvodynia[mh]",
+    45
+   ],
+   [
+    "A",
+    "vulvodynia[tiab]",
+    12
+   ],
+   [
+    "A",
+    "\"interstitial cystitis\"[tiab]",
+    12
+   ],
+   [
+    "A",
+    "\"orofacial pain\"[tiab]",
+    28
+   ],
+   [
+    "A",
+    "\"osteoarthritis pain\"[tiab]",
+    25
+   ],
+   [
+    "A",
+    "\"Complex Regional Pain Syndromes\"[mh]",
+    13
+   ],
+   [
+    "A",
+    "\"burning mouth\"[tiab]",
+    23
+   ],
+   [
+    "A",
+    "\"Neck Pain\"[mh]",
+    45
+   ],
+   [
+    "A",
+    "\"chronic headache\"[tiab]",
+    66
+   ],
+   [
+    "A",
+    "\"postsurgical pain\"[tiab]",
+    31
+   ]
+  ]
+ },
+ {
+  "rank": 10,
+  "pmid": "35236664",
+  "in_gate": true,
+  "reference": 85,
+  "own_search_records": 3411,
+  "built": {
+   "found": 81,
+   "records": 15113
+  },
+  "built_with_terms": {
+   "found": 82,
+   "records": 18101
+  },
+  "certified": {
+   "found": 81,
+   "records": 20307
+  },
+  "certified_with_terms": {
+   "found": 82,
+   "records": 23754
+  },
+  "gained": [
+   "34132395"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Multiple Sclerosis\"[mh]",
+    26
+   ],
+   [
+    "B",
+    "ocrelizumab[tiab]",
+    2
+   ],
+   [
+    "B",
+    "adalimumab[tiab]",
+    3
+   ],
+   [
+    "B",
+    "\"Arthritis, Rheumatoid\"[mh]",
+    14
+   ],
+   [
+    "B",
+    "cyclosporin*[tiab]",
+    3
+   ],
+   [
+    "B",
+    "Lymphoma[mh]",
+    21
+   ],
+   [
+    "B",
+    "\"Multiple Myeloma\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "agammaglobulinemia[tiab]",
+    1
+   ],
+   [
+    "B",
+    "azathioprine[tiab]",
+    3
+   ],
+   [
+    "B",
+    "\"Immunosuppressive Agents\"[mh]",
+    26
+   ],
+   [
+    "B",
+    "CVID[tiab]",
+    1
+   ],
+   [
+    "B",
+    "baricitinib[tiab]",
+    1
+   ],
+   [
+    "B",
+    "\"JAK inhibitor*\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "infliximab[tiab]",
+    9
+   ],
+   [
+    "B",
+    "CAR-T[tiab]",
+    2
+   ],
+   [
+    "B",
+    "sirolimus[tiab]",
+    13
+   ],
+   [
+    "B",
+    "etanercept[tiab]",
+    5
+   ],
+   [
+    "B",
+    "\"Renal Dialysis\"[mh]",
+    25
+   ],
+   [
+    "B",
+    "Psoriasis[mh]",
+    4
+   ],
+   [
+    "B",
+    "\"checkpoint inhibitor*\"[tiab]",
+    6
+   ],
+   [
+    "B",
+    "Crohn*[tiab]",
+    13
+   ],
+   [
+    "B",
+    "\"Inflammatory Bowel Diseases\"[mh]",
+    6
+   ],
+   [
+    "B",
+    "\"Organ Transplantation\"[mh]",
+    16
+   ],
+   [
+    "B",
+    "immune-compromised[tiab]",
+    15
+   ],
+   [
+    "B",
+    "\"Renal Insufficiency, Chronic\"[mh]",
+    25
+   ],
+   [
+    "B",
+    "\"Rheumatic Diseases\"[mh]",
+    27
+   ],
+   [
+    "A",
+    "\"coronavirus vaccin*\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "asplenia[tiab]",
+    33
+   ],
+   [
+    "B",
+    "\"Antirheumatic Agents\"[mh]",
+    41
+   ],
+   [
+    "B",
+    "vasculitis[tiab]",
+    87
+   ],
+   [
+    "B",
+    "\"Immunosuppressive Agents\"[pa]",
+    50
+   ],
+   [
+    "B",
+    "\"Adrenal Cortex Hormones\"[mh]",
+    110
+   ],
+   [
+    "B",
+    "\"Immunosuppression Therapy\"[mh]",
+    94
+   ],
+   [
+    "B",
+    "\"Autoimmune Diseases\"[mh]",
+    752
+   ],
+   [
+    "A",
+    "Janssen[tiab]",
+    178
+   ],
+   [
+    "B",
+    "Neoplasms[mh]",
+    1012
+   ],
+   [
+    "A",
+    "\"Immunization, Secondary\"[mh]",
+    361
+   ]
+  ]
+ },
+ {
+  "rank": 11,
+  "pmid": "39379104",
+  "in_gate": true,
+  "reference": 126,
+  "own_search_records": 4294,
+  "built": {
+   "found": 103,
+   "records": 39303
+  },
+  "built_with_terms": {
+   "found": 104,
+   "records": 45782
+  },
+  "certified": {
+   "found": 119,
+   "records": 76828
+  },
+  "certified_with_terms": {
+   "found": 121,
+   "records": 98741
+  },
+  "gained": [
+   "36721728",
+   "36773799"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Patient Admission\"[mh]",
+    42
+   ],
+   [
+    "A",
+    "\"green hospital*\"[tiab]",
+    2
+   ],
+   [
+    "B",
+    "\"Extreme Heat\"[mh]",
+    5
+   ],
+   [
+    "B",
+    "Smoke[mh]",
+    189
+   ],
+   [
+    "B",
+    "\"tropical storm*\"[tiab]",
+    3
+   ],
+   [
+    "B",
+    "\"climate emergency\"[tiab]",
+    2
+   ],
+   [
+    "B",
+    "\"Extreme Weather\"[mh]",
+    6
+   ],
+   [
+    "B",
+    "\"climate crisis\"[tiab]",
+    10
+   ],
+   [
+    "B",
+    "\"water scarcity\"[tiab]",
+    35
+   ],
+   [
+    "A",
+    "\"Civil Defense\"[mh]",
+    6
+   ],
+   [
+    "A",
+    "Anesthesiology[mh]",
+    22
+   ],
+   [
+    "B",
+    "Cholera[mh]",
+    157
+   ],
+   [
+    "A",
+    "\"health care worker*\"[tiab]",
+    29
+   ],
+   [
+    "A",
+    "\"healthcare worker*\"[tiab]",
+    42
+   ],
+   [
+    "B",
+    "plasmodium[tiab]",
+    50
+   ],
+   [
+    "B",
+    "Malaria[mh]",
+    177
+   ],
+   [
+    "B",
+    "\"Particulate Matter\"[mh]",
+    277
+   ],
+   [
+    "B",
+    "\"high temperature*\"[tiab]",
+    540
+   ],
+   [
+    "B",
+    "cholera[tiab]",
+    95
+   ],
+   [
+    "B",
+    "Diarrhea[mh]",
+    301
+   ],
+   [
+    "B",
+    "smoke[tiab]",
+    2170
+   ],
+   [
+    "B",
+    "\"Hot Temperature\"[mh]",
+    682
+   ],
+   [
+    "A",
+    "surgery[tiab]",
+    1637
+   ]
+  ]
+ },
+ {
+  "rank": 12,
+  "pmid": "35140066",
+  "in_gate": true,
+  "reference": 40,
+  "own_search_records": 2595,
+  "built": {
+   "found": 37,
+   "records": 9162
+  },
+  "built_with_terms": {
+   "found": 39,
+   "records": 10023
+  },
+  "certified": {
+   "found": 37,
+   "records": 9162
+  },
+  "certified_with_terms": {
+   "found": 39,
+   "records": 10023
+  },
+  "gained": [
+   "20583678",
+   "33232381"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"feeling isolated\"[tiab]",
+    114
+   ],
+   [
+    "A",
+    "lonely[tiab]",
+    747
+   ]
+  ]
+ },
+ {
+  "rank": 13,
+  "pmid": "32404325",
+  "in_gate": true,
+  "reference": 14,
+  "own_search_records": 2075,
+  "built": {
+   "found": 13,
+   "records": 10870
+  },
+  "built_with_terms": {
+   "found": 13,
+   "records": 11313
+  },
+  "certified": {
+   "found": 14,
+   "records": 17483
+  },
+  "certified_with_terms": {
+   "found": 14,
+   "records": 18484
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"glucose intolerance in pregnancy\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"hyperglycaemia in pregnancy\"[tiab]",
+    4
+   ],
+   [
+    "A",
+    "\"pregnancy-induced diabetes\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"hyperglycemia in pregnancy\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"carbohydrate intolerance\"[tiab]",
+    70
+   ],
+   [
+    "A",
+    "\"diabetes in pregnancy\"[tiab]",
+    134
+   ],
+   [
+    "A",
+    "\"diabetic pregnancy\"[tiab]",
+    230
+   ]
+  ]
+ },
+ {
+  "rank": 14,
+  "pmid": "34765951",
+  "in_gate": true,
+  "reference": 24,
+  "own_search_records": 2183,
+  "built": {
+   "found": 21,
+   "records": 1550
+  },
+  "built_with_terms": {
+   "found": 22,
+   "records": 1670
+  },
+  "certified": {
+   "found": 21,
+   "records": 1550
+  },
+  "certified_with_terms": {
+   "found": 22,
+   "records": 1670
+  },
+  "gained": [
+   "28899222"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Diabetes Mellitus, Type 2\"[mh]",
+    40
+   ],
+   [
+    "B",
+    "\"Kidney Diseases\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Cardiovascular Diseases\"[mh]",
+    8
+   ],
+   [
+    "A",
+    "empagliflozin[tiab]",
+    24
+   ],
+   [
+    "B",
+    "\"Diabetes Mellitus\"[mh]",
+    47
+   ]
+  ]
+ },
+ {
+  "rank": 15,
+  "pmid": "39378035",
+  "in_gate": true,
+  "reference": 22,
+  "own_search_records": 1896,
+  "built": {
+   "found": 21,
+   "records": 4796
+  },
+  "built_with_terms": {
+   "found": 21,
+   "records": 5534
+  },
+  "certified": {
+   "found": 21,
+   "records": 4687
+  },
+  "certified_with_terms": {
+   "found": 21,
+   "records": 5396
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "exergam*[tiab]",
+    1
+   ],
+   [
+    "B",
+    "\"endurance training\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "melanoma*[tiab]",
+    2
+   ],
+   [
+    "A",
+    "adenocarcinoma*[tiab]",
+    2
+   ],
+   [
+    "B",
+    "Dancing[mh]",
+    3
+   ],
+   [
+    "B",
+    "Walking[mh]",
+    8
+   ],
+   [
+    "B",
+    "dancing[tiab]",
+    6
+   ],
+   [
+    "A",
+    "neoplasm*[tiab]",
+    8
+   ],
+   [
+    "A",
+    "Radiotherapy[mh]",
+    6
+   ],
+   [
+    "A",
+    "Antineoplastic Agents[mh]",
+    6
+   ],
+   [
+    "B",
+    "Sports[mh]",
+    45
+   ],
+   [
+    "B",
+    "Exercise Therapy[mh]",
+    57
+   ],
+   [
+    "A",
+    "malignan*[tiab]",
+    75
+   ],
+   [
+    "B",
+    "cycling[tiab]",
+    75
+   ],
+   [
+    "A",
+    "tumour*[tiab]",
+    118
+   ],
+   [
+    "B",
+    "running[tiab]",
+    126
+   ],
+   [
+    "B",
+    "\"training program*\"[tiab]",
+    198
+   ]
+  ]
+ },
+ {
+  "rank": 16,
+  "pmid": "40040862",
+  "in_gate": true,
+  "reference": 11,
+  "own_search_records": 342,
+  "built": {
+   "found": 11,
+   "records": 330
+  },
+  "built_with_terms": {
+   "found": 11,
+   "records": 391
+  },
+  "certified": {
+   "found": 11,
+   "records": 410
+  },
+  "certified_with_terms": {
+   "found": 11,
+   "records": 482
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "Osteonecrosis[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Fractures, Bone\"[mh]",
+    8
+   ],
+   [
+    "B",
+    "\"Exercise Therapy\"[mh]",
+    2
+   ],
+   [
+    "A",
+    "cART[tiab]",
+    3
+   ],
+   [
+    "B",
+    "fracture*[tiab]",
+    11
+   ],
+   [
+    "B",
+    "calcium[tiab]",
+    2
+   ],
+   [
+    "B",
+    "testosterone[tiab]",
+    3
+   ],
+   [
+    "B",
+    "Exercise[mh]",
+    1
+   ],
+   [
+    "B",
+    "Tenofovir[mh]",
+    21
+   ],
+   [
+    "B",
+    "dolutegravir[tiab]",
+    4
+   ],
+   [
+    "B",
+    "raltegravir[tiab]",
+    4
+   ],
+   [
+    "B",
+    "exercise[tiab]",
+    1
+   ]
+  ]
+ },
+ {
+  "rank": 17,
+  "pmid": "32437700",
+  "in_gate": true,
+  "reference": 8,
+  "own_search_records": 2963,
+  "built": {
+   "found": 8,
+   "records": 35275
+  },
+  "built_with_terms": {
+   "found": 8,
+   "records": 39928
+  },
+  "certified": {
+   "found": 8,
+   "records": 38190
+  },
+  "certified_with_terms": {
+   "found": 8,
+   "records": 43879
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "Macrolides[mh]",
+    38
+   ],
+   [
+    "A",
+    "Mycobacterium tuberculosis[mh]",
+    568
+   ],
+   [
+    "A",
+    "Coinfection[mh]",
+    740
+   ],
+   [
+    "B",
+    "antimicrobial*[tiab]",
+    1038
+   ],
+   [
+    "A",
+    "\"AIDS-Related Opportunistic Infections\"[mh]",
+    2269
+   ]
+  ]
+ },
+ {
+  "rank": 18,
+  "pmid": "38596615",
+  "in_gate": false,
+  "reference": 0,
+  "own_search_records": 788,
+  "built": {
+   "found": 0,
+   "records": 275
+  },
+  "built_with_terms": {
+   "found": 0,
+   "records": 320
+  },
+  "certified": {
+   "found": 0,
+   "records": 275
+  },
+  "certified_with_terms": {
+   "found": 0,
+   "records": 320
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Pneumonia, Mycoplasma\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "\"mycoplasma infection*\"[tiab]",
+    35
+   ],
+   [
+    "B",
+    "moxifloxacin[tiab]",
+    6
+   ]
+  ]
+ },
+ {
+  "rank": 19,
+  "pmid": "41171824",
+  "in_gate": true,
+  "reference": 24,
+  "own_search_records": 4963,
+  "built": {
+   "found": 24,
+   "records": 17399
+  },
+  "built_with_terms": {
+   "found": 24,
+   "records": 20623
+  },
+  "certified": {
+   "found": 24,
+   "records": 21686
+  },
+  "certified_with_terms": {
+   "found": 24,
+   "records": 25546
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "Anticonvulsants[mh]",
+    330
+   ],
+   [
+    "B",
+    "\"Prenatal Exposure Delayed Effects\"[mh]",
+    10
+   ],
+   [
+    "A",
+    "lacosamide[tiab]",
+    2
+   ],
+   [
+    "B",
+    "\"Maternal Exposure\"[mh]",
+    1
+   ],
+   [
+    "A",
+    "eslicarbazepine[tiab]",
+    2
+   ],
+   [
+    "A",
+    "fosphenytoin[tiab]",
+    2
+   ],
+   [
+    "A",
+    "tiagabine[tiab]",
+    1
+   ],
+   [
+    "A",
+    "vigabatrin[tiab]",
+    1
+   ],
+   [
+    "A",
+    "perampanel[tiab]",
+    1
+   ],
+   [
+    "B",
+    "puerperium[tiab]",
+    9
+   ],
+   [
+    "B",
+    "\"Abnormalities, Drug-Induced\"[mh]",
+    25
+   ],
+   [
+    "B",
+    "\"Pregnancy Complications\"[mh]",
+    106
+   ],
+   [
+    "B",
+    "Fetus[mh]",
+    90
+   ],
+   [
+    "A",
+    "acetazolamide[tiab]",
+    182
+   ],
+   [
+    "B",
+    "newborn*[tiab]",
+    1623
+   ],
+   [
+    "B",
+    "mother*[tiab]",
+    839
+   ]
+  ]
+ },
+ {
+  "rank": 20,
+  "pmid": "41210387",
+  "in_gate": true,
+  "reference": 13,
+  "own_search_records": 1034,
+  "built": {
+   "found": 11,
+   "records": 296
+  },
+  "built_with_terms": {
+   "found": 11,
+   "records": 355
+  },
+  "certified": {
+   "found": 11,
+   "records": 303
+  },
+  "certified_with_terms": {
+   "found": 11,
+   "records": 363
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Otitis Media with Effusion\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "Prisons[mh]",
+    7
+   ],
+   [
+    "B",
+    "\"Criminal Law\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "Prisoners[mh]",
+    3
+   ],
+   [
+    "B",
+    "\"Juvenile Delinquency\"[mh]",
+    4
+   ],
+   [
+    "B",
+    "\"Law Enforcement\"[mh]",
+    5
+   ],
+   [
+    "B",
+    "\"Criminal Behavior\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "\"Middle Ear Ventilation\"[mh]",
+    3
+   ],
+   [
+    "A",
+    "\"Refractive Errors\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "Eyeglasses[mh]",
+    3
+   ],
+   [
+    "A",
+    "Strabismus[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"Otitis Media\"[mh]",
+    15
+   ],
+   [
+    "A",
+    "\"Contact Lenses\"[mh]",
+    2
+   ],
+   [
+    "A",
+    "\"Visual Acuity\"[mh]",
+    5
+   ]
+  ]
+ },
+ {
+  "rank": 21,
+  "pmid": "37965432",
+  "in_gate": false,
+  "reference": 26,
+  "own_search_records": 168,
+  "built": {
+   "found": 24,
+   "records": 5145
+  },
+  "built_with_terms": {
+   "found": 26,
+   "records": 6072
+  },
+  "certified": {
+   "found": 24,
+   "records": 6373
+  },
+  "certified_with_terms": {
+   "found": 26,
+   "records": 7540
+  },
+  "gained": [
+   "31410066",
+   "36116604"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "dementia[mh]",
+    2
+   ],
+   [
+    "A",
+    "opioid*[tiab]",
+    152
+   ],
+   [
+    "A",
+    "anxiety[tiab]",
+    481
+   ],
+   [
+    "A",
+    "dementia[tiab]",
+    292
+   ]
+  ]
+ },
+ {
+  "rank": 22,
+  "pmid": "34233900",
+  "in_gate": true,
+  "reference": 14,
+  "own_search_records": 221,
+  "built": {
+   "found": 10,
+   "records": 151
+  },
+  "built_with_terms": {
+   "found": 11,
+   "records": 181
+  },
+  "certified": {
+   "found": 10,
+   "records": 151
+  },
+  "certified_with_terms": {
+   "found": 11,
+   "records": 181
+  },
+  "gained": [
+   "28418172"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "Clonidine[mh]",
+    3
+   ],
+   [
+    "B",
+    "myorelaxant*[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"lumbosacral pain\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "clonazepam[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"radicular pain\"[tiab]",
+    3
+   ],
+   [
+    "B",
+    "clonidine[tiab]",
+    3
+   ],
+   [
+    "A",
+    "\"Sprains and Strains\"[mh]",
+    7
+   ],
+   [
+    "B",
+    "Benzodiazepines[mh]",
+    8
+   ],
+   [
+    "B",
+    "antispasmodic*[tiab]",
+    2
+   ]
+  ]
+ },
+ {
+  "rank": 23,
+  "pmid": "31585960",
+  "in_gate": true,
+  "reference": 226,
+  "own_search_records": 17538,
+  "built": {
+   "found": 220,
+   "records": 18847
+  },
+  "built_with_terms": {
+   "found": 224,
+   "records": 21589
+  },
+  "certified": {
+   "found": 220,
+   "records": 18847
+  },
+  "certified_with_terms": {
+   "found": 224,
+   "records": 21589
+  },
+  "gained": [
+   "11488328",
+   "1641525",
+   "4060095",
+   "7894990"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Logistic Models\"[mh]",
+    567
+   ],
+   [
+    "B",
+    "Puhan[tiab]",
+    2
+   ],
+   [
+    "A",
+    "COAD[tiab]",
+    33
+   ],
+   [
+    "A",
+    "\"chronic airflow limitation\"[tiab]",
+    52
+   ],
+   [
+    "A",
+    "\"chronic airflow obstruction\"[tiab]",
+    50
+   ],
+   [
+    "A",
+    "ACOS[tiab]",
+    68
+   ],
+   [
+    "B",
+    "\"Decision Support Techniques\"[mh]",
+    149
+   ],
+   [
+    "B",
+    "discrimination[tiab]",
+    54
+   ],
+   [
+    "A",
+    "\"chronic bronchitis\"[tiab]",
+    596
+   ],
+   [
+    "B",
+    "validation[tiab]",
+    307
+   ],
+   [
+    "B",
+    "\"Models, Statistical\"[mh]",
+    400
+   ],
+   [
+    "B",
+    "\"Risk Assessment\"[mh]",
+    464
+   ]
+  ]
+ },
+ {
+  "rank": 24,
+  "pmid": "33428616",
+  "in_gate": true,
+  "reference": 110,
+  "own_search_records": 3024,
+  "built": {
+   "found": 109,
+   "records": 2604
+  },
+  "built_with_terms": {
+   "found": 110,
+   "records": 3087
+  },
+  "certified": {
+   "found": 109,
+   "records": 2604
+  },
+  "certified_with_terms": {
+   "found": 110,
+   "records": 3087
+  },
+  "gained": [
+   "23170828"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "vipassana[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"insight meditation\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"zen meditation\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"present-moment awareness\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"breathing space\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "MBCT[tiab]",
+    6
+   ],
+   [
+    "A",
+    "compassion-focused[tiab]",
+    9
+   ],
+   [
+    "A",
+    "\"body scan\"[tiab]",
+    41
+   ],
+   [
+    "A",
+    "Headspace[tiab]",
+    68
+   ],
+   [
+    "A",
+    "Meditation[mh]",
+    352
+   ]
+  ]
+ },
+ {
+  "rank": 25,
+  "pmid": "32544153",
+  "in_gate": true,
+  "reference": 39,
+  "own_search_records": 5586,
+  "built": {
+   "found": 38,
+   "records": 6753
+  },
+  "built_with_terms": {
+   "found": 39,
+   "records": 7962
+  },
+  "certified": {
+   "found": 38,
+   "records": 6755
+  },
+  "certified_with_terms": {
+   "found": 39,
+   "records": 7964
+  },
+  "gained": [
+   "22175038"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Drug Utilization Review\"[mh]",
+    67
+   ],
+   [
+    "C",
+    "Pakistan[mh]",
+    35
+   ],
+   [
+    "C",
+    "Bangladesh[mh]",
+    9
+   ],
+   [
+    "A",
+    "amoxycillin[tiab]",
+    4
+   ],
+   [
+    "C",
+    "\"Asia, Southeastern\"[mh]",
+    194
+   ],
+   [
+    "A",
+    "nitrofurantoin[tiab]",
+    7
+   ],
+   [
+    "C",
+    "Ecuador[mh]",
+    1
+   ],
+   [
+    "C",
+    "Cuba[mh]",
+    7
+   ],
+   [
+    "C",
+    "Guatemala[mh]",
+    2
+   ],
+   [
+    "C",
+    "Tajikistan[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Afghanistan[mh]",
+    1
+   ],
+   [
+    "A",
+    "cephalexin[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Nicaragua[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Uzbekistan[tiab]",
+    3
+   ],
+   [
+    "A",
+    "cefuroxime[tiab]",
+    6
+   ],
+   [
+    "A",
+    "norfloxacin[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Guatemala[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Burundi[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Mongolia[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Kyrgyzstan[tiab]",
+    1
+   ],
+   [
+    "A",
+    "cefixime[tiab]",
+    5
+   ],
+   [
+    "C",
+    "Kazakhstan[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Honduras[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Mozambique[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Myanmar[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Benin[tiab]",
+    2
+   ],
+   [
+    "A",
+    "cloxacillin[tiab]",
+    2
+   ],
+   [
+    "A",
+    "tinidazole[tiab]",
+    5
+   ],
+   [
+    "C",
+    "Zambia[tiab]",
+    2
+   ],
+   [
+    "A",
+    "clarithromycin[tiab]",
+    17
+   ],
+   [
+    "C",
+    "Cambodia[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Rwanda[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Bolivia[tiab]",
+    4
+   ],
+   [
+    "B",
+    "\"General Practitioners\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "Outpatients[mh]",
+    6
+   ],
+   [
+    "B",
+    "polyclinic*[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Mali[tiab]",
+    2
+   ],
+   [
+    "A",
+    "levofloxacin[tiab]",
+    21
+   ],
+   [
+    "C",
+    "Cuba[tiab]",
+    3
+   ],
+   [
+    "A",
+    "ofloxacin[tiab]",
+    44
+   ],
+   [
+    "C",
+    "Iraq[tiab]",
+    7
+   ],
+   [
+    "A",
+    "clindamycin[tiab]",
+    14
+   ],
+   [
+    "C",
+    "\"Sri Lanka\"[tiab]",
+    1
+   ],
+   [
+    "C",
+    "\"third world\"[tiab]",
+    4
+   ],
+   [
+    "A",
+    "ampicillin[tiab]",
+    30
+   ],
+   [
+    "B",
+    "\"Community Health Workers\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "ceftriaxone[tiab]",
+    21
+   ],
+   [
+    "A",
+    "erythromycin[tiab]",
+    13
+   ],
+   [
+    "C",
+    "Tunisia[tiab]",
+    9
+   ],
+   [
+    "C",
+    "Morocco[tiab]",
+    8
+   ],
+   [
+    "C",
+    "Peru[tiab]",
+    7
+   ],
+   [
+    "C",
+    "Ukraine[tiab]",
+    4
+   ],
+   [
+    "C",
+    "Colombia[tiab]",
+    10
+   ],
+   [
+    "C",
+    "Bosnia[tiab]",
+    12
+   ],
+   [
+    "C",
+    "\"Central America\"[mh]",
+    11
+   ],
+   [
+    "A",
+    "\"Antibiotic Prophylaxis\"[mh]",
+    30
+   ],
+   [
+    "C",
+    "sub-Saharan[tiab]",
+    14
+   ],
+   [
+    "A",
+    "chloramphenicol[tiab]",
+    36
+   ],
+   [
+    "A",
+    "aminoglycoside*[tiab]",
+    34
+   ],
+   [
+    "C",
+    "Argentina[tiab]",
+    11
+   ],
+   [
+    "C",
+    "Egypt[tiab]",
+    16
+   ],
+   [
+    "A",
+    "doxycycline[tiab]",
+    54
+   ],
+   [
+    "C",
+    "\"Latin America\"[mh]",
+    24
+   ],
+   [
+    "A",
+    "\"Inappropriate Prescribing\"[mh]",
+    67
+   ],
+   [
+    "C",
+    "Serbia[tiab]",
+    35
+   ],
+   [
+    "C",
+    "Niger[tiab]",
+    13
+   ],
+   [
+    "C",
+    "\"Caribbean Region\"[mh]",
+    54
+   ],
+   [
+    "C",
+    "Mexico[tiab]",
+    51
+   ],
+   [
+    "C",
+    "Brazil[tiab]",
+    63
+   ],
+   [
+    "C",
+    "\"South America\"[mh]",
+    77
+   ]
+  ]
+ },
+ {
+  "rank": 26,
+  "pmid": "35697365",
+  "in_gate": true,
+  "reference": 11,
+  "own_search_records": 11063,
+  "built": {
+   "found": 10,
+   "records": 1997
+  },
+  "built_with_terms": {
+   "found": 10,
+   "records": 2293
+  },
+  "certified": {
+   "found": 10,
+   "records": 1997
+  },
+  "certified_with_terms": {
+   "found": 10,
+   "records": 2293
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "NT-BNP[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"cardiac decompensation\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "Dyspnea[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"cardiac failure\"[tiab]",
+    9
+   ],
+   [
+    "B",
+    "\"N-terminal pro-brain natriuretic peptide\"[tiab]",
+    30
+   ],
+   [
+    "A",
+    "\"ventricular dysfunction\"[tiab]",
+    75
+   ],
+   [
+    "B",
+    "\"natriuretic peptides\"[tiab]",
+    65
+   ],
+   [
+    "B",
+    "\"Peptide Fragments\"[mh]",
+    66
+   ],
+   [
+    "B",
+    "\"Natriuretic Peptides\"[mh]",
+    47
+   ]
+  ]
+ },
+ {
+  "rank": 27,
+  "pmid": "41140449",
+  "in_gate": true,
+  "reference": 5,
+  "own_search_records": 24,
+  "built": {
+   "found": 5,
+   "records": 64
+  },
+  "built_with_terms": {
+   "found": 5,
+   "records": 75
+  },
+  "certified": {
+   "found": 5,
+   "records": 85
+  },
+  "certified_with_terms": {
+   "found": 5,
+   "records": 99
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Organ Transplantation\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Cholangiopancreatography, Endoscopic Retrograde\"[mh]",
+    5
+   ],
+   [
+    "C",
+    "\"Anti-Bacterial Agents\"[mh]",
+    4
+   ],
+   [
+    "C",
+    "vancomycin[tiab]",
+    1
+   ]
+  ]
+ },
+ {
+  "rank": 28,
+  "pmid": "41377907",
+  "in_gate": true,
+  "reference": 61,
+  "own_search_records": 1247,
+  "built": {
+   "found": 56,
+   "records": 6068
+  },
+  "built_with_terms": {
+   "found": 57,
+   "records": 7279
+  },
+  "certified": {
+   "found": 56,
+   "records": 6737
+  },
+  "certified_with_terms": {
+   "found": 57,
+   "records": 7989
+  },
+  "gained": [
+   "34879697"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Point-of-Care Testing\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Infant, Newborn\"[mh]",
+    41
+   ],
+   [
+    "B",
+    "\"Intensive Care Units, Pediatric\"[mh]",
+    1
+   ],
+   [
+    "C",
+    "\"Africa South of the Sahara\"[mh]",
+    828
+   ],
+   [
+    "C",
+    "Burundi[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Togo[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Mauritania[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Comoros[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Eswatini[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Eritrea[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Timor-Leste[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"prescriber education\"[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Lesotho[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Bhutan[tiab]",
+    6
+   ],
+   [
+    "C",
+    "Angola[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Vanuatu[tiab]",
+    3
+   ],
+   [
+    "A",
+    "\"antibiotic guideline*\"[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Kiribati[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Sierra Leone[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Cambodia[tiab]",
+    29
+   ],
+   [
+    "C",
+    "Gambia[tiab]",
+    4
+   ],
+   [
+    "B",
+    "Pediatrics[mh]",
+    4
+   ],
+   [
+    "C",
+    "\"Cote d'Ivoire\"[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Micronesia[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Madagascar[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Nepal[tiab]",
+    68
+   ],
+   [
+    "C",
+    "Zimbabwe[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Nigeria[tiab]",
+    5
+   ],
+   [
+    "C",
+    "Samoa[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Pakistan[tiab]",
+    27
+   ],
+   [
+    "C",
+    "Cameroon[tiab]",
+    4
+   ],
+   [
+    "C",
+    "Tajikistan[tiab]",
+    8
+   ],
+   [
+    "C",
+    "Niger[tiab]",
+    8
+   ],
+   [
+    "C",
+    "Morocco[tiab]",
+    18
+   ],
+   [
+    "C",
+    "Uzbekistan[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Mozambique[ad]",
+    4
+   ],
+   [
+    "C",
+    "Sudan[tiab]",
+    6
+   ],
+   [
+    "C",
+    "Tunisia[tiab]",
+    33
+   ],
+   [
+    "C",
+    "Syria[tiab]",
+    7
+   ],
+   [
+    "C",
+    "\"Solomon Islands\"[tiab]",
+    6
+   ],
+   [
+    "C",
+    "Honduras[tiab]",
+    5
+   ],
+   [
+    "C",
+    "Nicaragua[tiab]",
+    8
+   ],
+   [
+    "C",
+    "Guinea[tiab]",
+    6
+   ],
+   [
+    "A",
+    "\"Decision Support Systems, Clinical\"[mh]",
+    3
+   ],
+   [
+    "C",
+    "Philippines[tiab]",
+    12
+   ],
+   [
+    "A",
+    "\"clinical pathway*\"[tiab]",
+    6
+   ],
+   [
+    "B",
+    "baby[tiab]",
+    11
+   ],
+   [
+    "C",
+    "Mongolia[tiab]",
+    10
+   ]
+  ]
+ },
+ {
+  "rank": 29,
+  "pmid": "39993397",
+  "in_gate": true,
+  "reference": 39,
+  "own_search_records": 2005,
+  "built": {
+   "found": 39,
+   "records": 724
+  },
+  "built_with_terms": {
+   "found": 39,
+   "records": 739
+  },
+  "certified": {
+   "found": 39,
+   "records": 726
+  },
+  "certified_with_terms": {
+   "found": 39,
+   "records": 740
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "Tuberculosis[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"vitamin D2\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "sinusitis[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"Vitamin D Deficiency\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "bronchitis[tiab]",
+    3
+   ],
+   [
+    "B",
+    "flu[tiab]",
+    6
+   ]
+  ]
+ },
+ {
+  "rank": 30,
+  "pmid": "40929171",
+  "in_gate": true,
+  "reference": 89,
+  "own_search_records": 5929,
+  "built": {
+   "found": 81,
+   "records": 2437
+  },
+  "built_with_terms": {
+   "found": 82,
+   "records": 2921
+  },
+  "certified": {
+   "found": 81,
+   "records": 2917
+  },
+  "certified_with_terms": {
+   "found": 82,
+   "records": 3510
+  },
+  "gained": [
+   "33044380"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"EPH gestosis\"[tiab]",
+    8
+   ],
+   [
+    "A",
+    "toxaemia[tiab]",
+    24
+   ],
+   [
+    "B",
+    "\"language development\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "\"learning disabilit*\"[tiab]",
+    1
+   ],
+   [
+    "B",
+    "\"motor development\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "toxaemi*[tiab]",
+    2
+   ],
+   [
+    "B",
+    "\"Psychomotor Performance\"[mh]",
+    5
+   ],
+   [
+    "B",
+    "Intelligence[mh]",
+    15
+   ],
+   [
+    "B",
+    "Cognition[mh]",
+    16
+   ],
+   [
+    "A",
+    "gestosis[tiab]",
+    22
+   ],
+   [
+    "B",
+    "\"educational attainment\"[tiab]",
+    25
+   ],
+   [
+    "B",
+    "neurodevelopment*[tiab]",
+    73
+   ],
+   [
+    "B",
+    "\"Intellectual Disability\"[mh]",
+    77
+   ],
+   [
+    "A",
+    "toxemi*[tiab]",
+    113
+   ],
+   [
+    "A",
+    "\"hypertensive disorder*\"[tiab]",
+    101
+   ]
+  ]
+ },
+ {
+  "rank": 31,
+  "pmid": "42360746",
+  "in_gate": true,
+  "reference": 17,
+  "own_search_records": 552,
+  "built": {
+   "found": 17,
+   "records": 5486
+  },
+  "built_with_terms": {
+   "found": 17,
+   "records": 5679
+  },
+  "certified": {
+   "found": 17,
+   "records": 5486
+  },
+  "certified_with_terms": {
+   "found": 17,
+   "records": 5679
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"cystic lesion*\"[tiab]",
+    193
+   ]
+  ]
+ },
+ {
+  "rank": 32,
+  "pmid": "32142510",
+  "in_gate": true,
+  "reference": 33,
+  "own_search_records": 3178,
+  "built": {
+   "found": 27,
+   "records": 2684
+  },
+  "built_with_terms": {
+   "found": 30,
+   "records": 3184
+  },
+  "certified": {
+   "found": 27,
+   "records": 2684
+  },
+  "certified_with_terms": {
+   "found": 30,
+   "records": 3184
+  },
+  "gained": [
+   "23725526",
+   "28962046",
+   "30010698"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "Hordeum[mh]",
+    4
+   ],
+   [
+    "B",
+    "konjac[tiab]",
+    2
+   ],
+   [
+    "B",
+    "arabinoxylan[tiab]",
+    1
+   ],
+   [
+    "B",
+    "Pectins[mh]",
+    17
+   ],
+   [
+    "B",
+    "quinoa[tiab]",
+    2
+   ],
+   [
+    "B",
+    "glucomannan[tiab]",
+    4
+   ],
+   [
+    "B",
+    "Prebiotics[mh]",
+    10
+   ],
+   [
+    "B",
+    "rye[tiab]",
+    7
+   ],
+   [
+    "B",
+    "sorghum[tiab]",
+    7
+   ],
+   [
+    "B",
+    "barley[tiab]",
+    7
+   ],
+   [
+    "B",
+    "pectin[tiab]",
+    7
+   ],
+   [
+    "B",
+    "millet[tiab]",
+    5
+   ],
+   [
+    "B",
+    "beta-Glucans[mh]",
+    14
+   ],
+   [
+    "B",
+    "\"Edible Grain\"[mh]",
+    12
+   ],
+   [
+    "B",
+    "Triticum[mh]",
+    21
+   ],
+   [
+    "B",
+    "Inulin[mh]",
+    45
+   ],
+   [
+    "B",
+    "\"resistant starch\"[tiab]",
+    33
+   ],
+   [
+    "B",
+    "inulin[tiab]",
+    79
+   ],
+   [
+    "A",
+    "\"Diabetes Mellitus\"[mh]",
+    55
+   ],
+   [
+    "B",
+    "pulses[tiab]",
+    168
+   ]
+  ]
+ },
+ {
+  "rank": 33,
+  "pmid": "39374017",
+  "in_gate": true,
+  "reference": 12,
+  "own_search_records": 155,
+  "built": {
+   "found": 12,
+   "records": 630
+  },
+  "built_with_terms": {
+   "found": 12,
+   "records": 642
+  },
+  "certified": {
+   "found": 12,
+   "records": 630
+  },
+  "certified_with_terms": {
+   "found": 12,
+   "records": 642
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Receptors, Chimeric Antigen\"[mh]",
+    12
+   ]
+  ]
+ },
+ {
+  "rank": 34,
+  "pmid": "35360146",
+  "in_gate": true,
+  "reference": 237,
+  "own_search_records": 10368,
+  "built": {
+   "found": 235,
+   "records": 3538
+  },
+  "built_with_terms": {
+   "found": 235,
+   "records": 3836
+  },
+  "certified": {
+   "found": 235,
+   "records": 3538
+  },
+  "certified_with_terms": {
+   "found": 235,
+   "records": 3836
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Adjuvants, Immunologic\"[mh]",
+    13
+   ],
+   [
+    "A",
+    "Orthomyxoviridae[mh]",
+    3
+   ],
+   [
+    "B",
+    "\"Vaccines, Synthetic\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Vaccines, Inactivated\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "Immunization[mh]",
+    11
+   ],
+   [
+    "A",
+    "\"Influenza, Human\"[mh]",
+    40
+   ],
+   [
+    "B",
+    "adjuvant*[tiab]",
+    21
+   ],
+   [
+    "B",
+    "\"Adjuvants, Immunologic\"[pa]",
+    13
+   ],
+   [
+    "B",
+    "high-dose[tiab]",
+    25
+   ],
+   [
+    "A",
+    "flu[tiab]",
+    169
+   ]
+  ]
+ },
+ {
+  "rank": 35,
+  "pmid": "38659976",
+  "in_gate": true,
+  "reference": 26,
+  "own_search_records": 1223,
+  "built": {
+   "found": 23,
+   "records": 309
+  },
+  "built_with_terms": {
+   "found": 23,
+   "records": 363
+  },
+  "certified": {
+   "found": 24,
+   "records": 431
+  },
+  "certified_with_terms": {
+   "found": 24,
+   "records": 500
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Barrett Esophagus\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "GERD[tiab]",
+    4
+   ],
+   [
+    "B",
+    "sprue[tiab]",
+    4
+   ],
+   [
+    "A",
+    "\"Esophagitis, Peptic\"[mh]",
+    7
+   ],
+   [
+    "A",
+    "Barrett*[tiab]",
+    5
+   ],
+   [
+    "A",
+    "heartburn[tiab]",
+    8
+   ],
+   [
+    "A",
+    "regurgitation[tiab]",
+    22
+   ]
+  ]
+ },
+ {
+  "rank": 36,
+  "pmid": "38449838",
+  "in_gate": true,
+  "reference": 29,
+  "own_search_records": 496,
+  "built": {
+   "found": 29,
+   "records": 497
+  },
+  "built_with_terms": {
+   "found": 29,
+   "records": 501
+  },
+  "certified": {
+   "found": 29,
+   "records": 4544
+  },
+  "certified_with_terms": {
+   "found": 29,
+   "records": 4770
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "Epilepsy[mh]",
+    4
+   ]
+  ]
+ },
+ {
+  "rank": 37,
+  "pmid": "31834890",
+  "in_gate": true,
+  "reference": 11,
+  "own_search_records": 42,
+  "built": {
+   "found": 11,
+   "records": 93
+  },
+  "built_with_terms": {
+   "found": 11,
+   "records": 96
+  },
+  "certified": {
+   "found": 11,
+   "records": 93
+  },
+  "certified_with_terms": {
+   "found": 11,
+   "records": 96
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Glucosephosphate Dehydrogenase\"[mh]",
+    3
+   ]
+  ]
+ },
+ {
+  "rank": 38,
+  "pmid": "31013279",
+  "in_gate": true,
+  "reference": 143,
+  "own_search_records": 26302,
+  "built": {
+   "found": 121,
+   "records": 4314
+  },
+  "built_with_terms": {
+   "found": 123,
+   "records": 5053
+  },
+  "certified": {
+   "found": 133,
+   "records": 5121
+  },
+  "certified_with_terms": {
+   "found": 135,
+   "records": 5920
+  },
+  "gained": [
+   "12572966",
+   "24490881"
+  ],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Resuscitation Orders\"[mh]",
+    60
+   ],
+   [
+    "A",
+    "\"Palliative Medicine\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Medically Uninsured\"[mh]",
+    8
+   ],
+   [
+    "A",
+    "\"do not resuscitate\"[tiab]",
+    17
+   ],
+   [
+    "A",
+    "\"Right to Die\"[mh]",
+    97
+   ],
+   [
+    "B",
+    "\"social status\"[tiab]",
+    11
+   ],
+   [
+    "A",
+    "\"Terminally Ill\"[mh]",
+    118
+   ],
+   [
+    "A",
+    "Hospices[mh]",
+    40
+   ],
+   [
+    "B",
+    "poverty[tiab]",
+    38
+   ],
+   [
+    "A",
+    "decedent*[tiab]",
+    224
+   ],
+   [
+    "B",
+    "employment[tiab]",
+    125
+   ]
+  ]
+ },
+ {
+  "rank": 39,
+  "pmid": "39802306",
+  "in_gate": true,
+  "reference": 9,
+  "own_search_records": 1504,
+  "built": {
+   "found": 9,
+   "records": 5150
+  },
+  "built_with_terms": {
+   "found": 9,
+   "records": 6086
+  },
+  "certified": {
+   "found": 9,
+   "records": 5150
+  },
+  "certified_with_terms": {
+   "found": 9,
+   "records": 6086
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Infant, Low Birth Weight\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Puerperal Disorders\"[mh]",
+    29
+   ],
+   [
+    "B",
+    "\"Perinatal Care\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Delivery, Obstetric\"[mh]",
+    3
+   ],
+   [
+    "A",
+    "\"Cyclothymic Disorder\"[mh]",
+    4
+   ],
+   [
+    "B",
+    "\"Pregnancy Complications\"[mh]",
+    6
+   ],
+   [
+    "B",
+    "\"Infant, Newborn, Diseases\"[mh]",
+    16
+   ],
+   [
+    "A",
+    "mania[tiab]",
+    89
+   ],
+   [
+    "B",
+    "\"Infant, Newborn\"[mh]",
+    177
+   ],
+   [
+    "B",
+    "\"Congenital Abnormalities\"[mh]",
+    610
+   ]
+  ]
+ },
+ {
+  "rank": 40,
+  "pmid": "36763356",
+  "in_gate": true,
+  "reference": 11,
+  "own_search_records": 568,
+  "built": {
+   "found": 11,
+   "records": 12245
+  },
+  "built_with_terms": {
+   "found": 11,
+   "records": 14460
+  },
+  "certified": {
+   "found": 11,
+   "records": 13773
+  },
+  "certified_with_terms": {
+   "found": 11,
+   "records": 16340
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Heart Transplantation\"[mh]",
+    24
+   ],
+   [
+    "A",
+    "\"Heart Bypass, Right\"[mh]",
+    1
+   ],
+   [
+    "A",
+    "\"arterial switch\"[tiab]",
+    3
+   ],
+   [
+    "A",
+    "\"patent ductus arteriosus\"[tiab]",
+    44
+   ],
+   [
+    "A",
+    "\"transposition of the great arteries\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "heterotaxy[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"Mucocutaneous Lymph Node Syndrome\"[mh]",
+    10
+   ],
+   [
+    "A",
+    "Glenn[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"pulmonary atresia\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "Ebstein[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"tetralogy of Fallot\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "coarctation[tiab]",
+    3
+   ],
+   [
+    "A",
+    "Kawasaki[tiab]",
+    19
+   ],
+   [
+    "A",
+    "\"ductus arteriosus\"[tiab]",
+    9
+   ],
+   [
+    "A",
+    "\"Coronary Care Units\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "\"cardiorespiratory arrest\"[tiab]",
+    13
+   ],
+   [
+    "A",
+    "endocarditis[tiab]",
+    5
+   ],
+   [
+    "B",
+    "PALS[tiab]",
+    7
+   ],
+   [
+    "B",
+    "\"heart arrest\"[tiab]",
+    21
+   ],
+   [
+    "A",
+    "\"long QT\"[tiab]",
+    12
+   ],
+   [
+    "A",
+    "\"Hypertension, Pulmonary\"[mh]",
+    88
+   ],
+   [
+    "B",
+    "\"Extracorporeal Membrane Oxygenation\"[mh]",
+    259
+   ],
+   [
+    "A",
+    "\"Cardiac Surgical Procedures\"[mh]",
+    146
+   ],
+   [
+    "A",
+    "arrhythmia*[tiab]",
+    109
+   ],
+   [
+    "B",
+    "\"sudden cardiac death\"[tiab]",
+    793
+   ],
+   [
+    "B",
+    "\"ventricular fibrillation\"[tiab]",
+    638
+   ]
+  ]
+ },
+ {
+  "rank": 42,
+  "pmid": "40652949",
+  "in_gate": true,
+  "reference": 110,
+  "own_search_records": 2114,
+  "built": {
+   "found": 105,
+   "records": 3173
+  },
+  "built_with_terms": {
+   "found": 107,
+   "records": 3560
+  },
+  "certified": {
+   "found": 105,
+   "records": 3586
+  },
+  "certified_with_terms": {
+   "found": 107,
+   "records": 4011
+  },
+  "gained": [
+   "29944472",
+   "39637303"
+  ],
+  "terms_given_back": [
+   [
+    "B",
+    "Milk, Human[mh]",
+    2
+   ],
+   [
+    "C",
+    "\"viral rebound\"[tiab]",
+    2
+   ],
+   [
+    "B",
+    "HIV-exposed[tiab]",
+    97
+   ],
+   [
+    "B",
+    "Pregnancy Complications, Infectious[mh]",
+    286
+   ]
+  ]
+ },
+ {
+  "rank": 43,
+  "pmid": "42156120",
+  "in_gate": true,
+  "reference": 47,
+  "own_search_records": 2412,
+  "built": {
+   "found": 39,
+   "records": 4871
+  },
+  "built_with_terms": {
+   "found": 39,
+   "records": 5297
+  },
+  "certified": {
+   "found": 39,
+   "records": 5509
+  },
+  "certified_with_terms": {
+   "found": 39,
+   "records": 5942
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "concordance[tiab]",
+    93
+   ],
+   [
+    "A",
+    "\"replicat* trial*\"[tiab]",
+    333
+   ]
+  ]
+ },
+ {
+  "rank": 44,
+  "pmid": "40067303",
+  "in_gate": true,
+  "reference": 9,
+  "own_search_records": 105,
+  "built": {
+   "found": 9,
+   "records": 218
+  },
+  "built_with_terms": {
+   "found": 9,
+   "records": 237
+  },
+  "certified": {
+   "found": 9,
+   "records": 232
+  },
+  "certified_with_terms": {
+   "found": 9,
+   "records": 237
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Urinary Bladder Neoplasms\"[mh]",
+    9
+   ],
+   [
+    "A",
+    "\"Urologic Neoplasms\"[mh]",
+    5
+   ],
+   [
+    "A",
+    "bladder[tiab]",
+    5
+   ]
+  ]
+ },
+ {
+  "rank": 45,
+  "pmid": "42161415",
+  "in_gate": true,
+  "reference": 20,
+  "own_search_records": 1518,
+  "built": {
+   "found": 20,
+   "records": 2362
+  },
+  "built_with_terms": {
+   "found": 20,
+   "records": 2613
+  },
+  "certified": {
+   "found": 20,
+   "records": 2362
+  },
+  "certified_with_terms": {
+   "found": 20,
+   "records": 2613
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Calcium, Dietary\"[mh]",
+    5
+   ],
+   [
+    "A",
+    "hydroxyapatite[tiab]",
+    63
+   ],
+   [
+    "A",
+    "\"Dietary Supplements\"[mh]",
+    183
+   ]
+  ]
+ },
+ {
+  "rank": 46,
+  "pmid": "41509613",
+  "in_gate": true,
+  "reference": 7,
+  "own_search_records": 147,
+  "built": {
+   "found": 7,
+   "records": 1384
+  },
+  "built_with_terms": {
+   "found": 7,
+   "records": 1519
+  },
+  "certified": {
+   "found": 7,
+   "records": 1535
+  },
+  "certified_with_terms": {
+   "found": 7,
+   "records": 1694
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Brain Ischemia\"[mh]",
+    89
+   ],
+   [
+    "B",
+    "\"Oxygen Inhalation Therapy\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "\"cerebral isch*\"[tiab]",
+    42
+   ]
+  ]
+ },
+ {
+  "rank": 47,
+  "pmid": "40686690",
+  "in_gate": true,
+  "reference": 6,
+  "own_search_records": 954,
+  "built": {
+   "found": 6,
+   "records": 6496
+  },
+  "built_with_terms": {
+   "found": 6,
+   "records": 7795
+  },
+  "certified": {
+   "found": 6,
+   "records": 6496
+  },
+  "certified_with_terms": {
+   "found": 6,
+   "records": 7795
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Insulin-Secreting Cells/immunology\"[mh]",
+    7
+   ],
+   [
+    "B",
+    "\"Zinc Transporter 8\"[mh]",
+    4
+   ],
+   [
+    "B",
+    "\"Glutamate Decarboxylase/immunology\"[mh]",
+    21
+   ],
+   [
+    "A",
+    "Orthomyxoviridae[mh]",
+    3
+   ],
+   [
+    "B",
+    "\"Insulin Antibodies\"[mh]",
+    21
+   ],
+   [
+    "B",
+    "\"Islets of Langerhans/immunology\"[mh]",
+    19
+   ],
+   [
+    "A",
+    "Infections[mh:noexp]",
+    65
+   ],
+   [
+    "A",
+    "pneumonia[tiab]",
+    71
+   ],
+   [
+    "B",
+    "\"insulin-dependent diabetes\"[tiab]",
+    376
+   ],
+   [
+    "B",
+    "\"Diabetic Ketoacidosis\"[mh]",
+    429
+   ],
+   [
+    "A",
+    "cold[tiab]",
+    283
+   ]
+  ]
+ },
+ {
+  "rank": 48,
+  "pmid": "31981539",
+  "in_gate": true,
+  "reference": 10,
+  "own_search_records": 3165,
+  "built": {
+   "found": 7,
+   "records": 1532
+  },
+  "built_with_terms": {
+   "found": 7,
+   "records": 1833
+  },
+  "certified": {
+   "found": 7,
+   "records": 1560
+  },
+  "certified_with_terms": {
+   "found": 7,
+   "records": 1860
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "D",
+    "\"Middle East\"[mh]",
+    234
+   ],
+   [
+    "A",
+    "\"Psychological Distress\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Self-Help Groups\"[mh]",
+    1
+   ],
+   [
+    "A",
+    "Anxiety[mh]",
+    1
+   ],
+   [
+    "C",
+    "\"Battered Women\"[mh]",
+    2
+   ],
+   [
+    "B",
+    "\"Problem Solving\"[mh]",
+    5
+   ],
+   [
+    "D",
+    "\"Latin America\"[mh]",
+    3
+   ],
+   [
+    "B",
+    "Counseling[mh]",
+    9
+   ],
+   [
+    "C",
+    "\"Sex Offenses\"[mh]",
+    4
+   ],
+   [
+    "D",
+    "\"Central America\"[mh]",
+    18
+   ],
+   [
+    "C",
+    "\"sexual abuse\"[tiab]",
+    23
+   ]
+  ]
+ },
+ {
+  "rank": 49,
+  "pmid": "38152414",
+  "in_gate": true,
+  "reference": 10,
+  "own_search_records": 729,
+  "built": {
+   "found": 9,
+   "records": 2932
+  },
+  "built_with_terms": {
+   "found": 9,
+   "records": 3435
+  },
+  "certified": {
+   "found": 9,
+   "records": 2934
+  },
+  "certified_with_terms": {
+   "found": 9,
+   "records": 3438
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "B",
+    "\"Home Care Services\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Community Participation\"[mh]",
+    1
+   ],
+   [
+    "B",
+    "\"Health Promotion\"[mh]",
+    15
+   ],
+   [
+    "C",
+    "Senegal*[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Somalia*[tiab]",
+    3
+   ],
+   [
+    "C",
+    "Sudan*[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"intrauterine death\"[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Guinea-Bissau[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"born dead\"[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Lesotho[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Madagascar[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"dead born\"[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"intrauterine death*\"[tiab]",
+    1
+   ],
+   [
+    "C",
+    "Comoros[tiab]",
+    1
+   ],
+   [
+    "A",
+    "\"still born\"[tiab]",
+    2
+   ],
+   [
+    "B",
+    "Telemedicine[mh]",
+    2
+   ],
+   [
+    "C",
+    "Cameroon[tiab]",
+    2
+   ],
+   [
+    "C",
+    "Togo[tiab]",
+    2
+   ],
+   [
+    "B",
+    "\"Community Health Workers\"[mh]",
+    4
+   ],
+   [
+    "A",
+    "\"fetal demise\"[tiab]",
+    4
+   ],
+   [
+    "B",
+    "\"cash transfer*\"[tiab]",
+    2
+   ],
+   [
+    "A",
+    "\"still birth*\"[tiab]",
+    12
+   ],
+   [
+    "B",
+    "\"Health Education\"[mh]",
+    19
+   ],
+   [
+    "B",
+    "\"Rural Health Services\"[mh]",
+    16
+   ],
+   [
+    "A",
+    "\"Fetal Death\"[mh]",
+    19
+   ],
+   [
+    "C",
+    "Guinea[tiab]",
+    32
+   ],
+   [
+    "A",
+    "\"perinatal outcome*\"[tiab]",
+    42
+   ],
+   [
+    "B",
+    "\"health education\"[tiab]",
+    49
+   ],
+   [
+    "B",
+    "\"Community Health Services\"[mh]",
+    95
+   ],
+   [
+    "A",
+    "\"birth outcome*\"[tiab]",
+    170
+   ]
+  ]
+ },
+ {
+  "rank": 50,
+  "pmid": "38470417",
+  "in_gate": true,
+  "reference": 17,
+  "own_search_records": 6889,
+  "built": {
+   "found": 17,
+   "records": 8733
+  },
+  "built_with_terms": {
+   "found": 17,
+   "records": 9754
+  },
+  "certified": {
+   "found": 17,
+   "records": 8733
+  },
+  "certified_with_terms": {
+   "found": 17,
+   "records": 9754
+  },
+  "gained": [],
+  "terms_given_back": [
+   [
+    "A",
+    "\"Alcoholic Intoxication\"[mh]",
+    152
+   ],
+   [
+    "A",
+    "\"Alcohol-Induced Disorders\"[mh]",
+    34
+   ],
+   [
+    "B",
+    "\"Self-Injurious Behavior\"[mh:noexp]",
+    75
+   ],
+   [
+    "A",
+    "drunkenness[tiab]",
+    7
+   ],
+   [
+    "A",
+    "\"Alcohol-Related Disorders\"[mh]",
+    18
+   ],
+   [
+    "A",
+    "drunk*[tiab]",
+    30
+   ],
+   [
+    "B",
+    "self-poisoning[tiab]",
+    39
+   ],
+   [
+    "B",
+    "\"Self-Injurious Behavior\"[mh]",
+    99
+   ],
+   [
+    "A",
+    "Ethanol[mh]",
+    200
+   ],
+   [
+    "A",
+    "ethanol[tiab]",
+    171
+   ],
+   [
+    "A",
+    "AUDIT[tiab]",
+    196
+   ]
+  ]
+ }
+]
