@@ -81,7 +81,7 @@
   "run_stirl4.py": "093525916b334d9d65138b053829775fbd5fda41a6beb2a5a3730027db9f18f6",
   "capdate.py": "f3e31123ba50313322d2d560b193d7af06f76c9cc9451c657d3862ca63fea3cd",
   "capped_pubmed_mcp.py": "92e5cfc15efb02779ecb0bb9b3deca8413db027d599d7dcf24a16c20da97adb9",
-  "eutils.py": "ba0dfa03d326711ef38e6d124b39fbdeff6ea241a77eec5c075d878036c1048a",
+  "eutils.py": "1a7256422e037ecaa61536fd1f31baa4e77b1e30c86ba3b85c220077954a5025",
   "score_run.py": "89a65403d7f59f86c87f2f76d52dbc0d03d6b595fd209b424872100ea977fe51"
  },
  "_stage_sha256_note": "The builder's files as listed in eval/tools/step8_v8/SHA256SUMS of the kit: the pipeline script, the stage scripts, the modules they import, and the scorer.",

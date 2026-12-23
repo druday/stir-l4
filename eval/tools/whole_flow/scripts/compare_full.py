@@ -70,7 +70,7 @@ def frame_of(arm_dir, runs, cfg):
     if f:
         fr = json.load(open(f)) or {}; out["concepts"] = [c.get("name") for c in fr.get("concepts", [])]
         out["design"] = fr.get("design") if is_design(fr.get("design")) else None
-    for name in dict.fromkeys([cfg["step8_result"], "step8_v7.json", "step8_v8.json", "step8_v9.json"]):
+    for name in dict.fromkeys([cfg["step8_result"], "step8_v7.json", "step8_v8.json", "step8_v9.json", "step8_v10.json"]):
         if os.path.exists(f"{arm_dir}/{name}"):
             out["narrowing_added"] = sorted(f"{d.get('id')}:{d.get('kind')}" for d in json.load(open(f"{arm_dir}/{name}")).get("decisions", []) if d.get("added"))
             break
@@ -144,7 +144,8 @@ def settings(arm_dir, cfg):
     f = f"{arm_dir}/{cfg['step8_result']}"
     if not os.path.exists(f): return None
     d = json.load(open(f)); v8, v9 = d.get("v8") or {}, d.get("v9") or {}; near, sure = v9.get("r92_near_terms_kept") or {}, v9.get("r93_limits") or {}
-    return {"rules": v8.get("rules"), "fix_errors": v9.get("fix_errors"), "no_reviews": v9.get("no_reviews"), "near": near.get("share"), "near_limit": near.get("limit"), "limit_sure": sure.get("largest_loss")}
+    return {"rules": v8.get("rules"), "fix_errors": v9.get("fix_errors"), "no_reviews": v9.get("no_reviews"), "near": near.get("share"), "near_limit": near.get("limit"), "limit_sure": sure.get("largest_loss"),
+            "spelling": (d.get("v10") or {}).get("spelling"), "covered": (d.get("v10") or {}).get("covered")}
 
 
 def one_review(pmid, label, cfg, ev, rescore):

@@ -1,0 +1,27 @@
+#!/bin/bash
+# One arm of a whole-flow batch of training reviews, all given reviews in parallel.
+# Usage: batch.sh C|A|P|T WORKCOPY VERSION LABEL PMID...
+#   C = the whole conversation (strings B and C), A = the builder fed with the protocol summary (string A),
+#   P = the same model without STIR-L4, asked plainly, T = the same model without STIR-L4, asked to be thorough (LABEL: baseline_m55, baseline_thorough_m55)
+# Records to hide (companion papers of the same review) are read from docs/companions.json; a review that was not checked there is refused.
+K=$1; W=$2; VER=$3; L=$4; shift 4
+. "$W/env.sh"
+cd "$W/scripts" || exit 1
+one() {
+  B=$(python3 -c "
+import json, sys
+r = json.load(open('$STIRL4_PROJECT_EV/docs/companions.json'))['reviews'].get('$1')
+print('MISSING' if not r or not r.get('read') else ' '.join(r['hide']))")
+  if [ "$B" = MISSING ]; then echo "$1 $L: not started, companion papers were not checked"; return; fi
+  X=""; if [ -n "$B" ]; then X="--block-pmid $B"; fi
+  case $K in
+    C) python3 run_full.py "$1" --version "../stirl4_versions/$VER" --label "$L" $X > "../runs/$1/$L.log" 2>&1;;
+    A) python3 run_full.py "$1" --version "../stirl4_versions/$VER" --packet-arm "$L" $X > "../runs/$1/$L.log" 2>&1;;
+    P) python3 run_baseline.py "$1" --ask plain --label "$L" > "../runs/$1/$L.log" 2>&1;;      # reads the records to hide itself
+    T) python3 run_baseline.py "$1" --ask thorough --label "$L" > "../runs/$1/$L.log" 2>&1;;
+  esac
+  rc=$?
+  echo "$(date -u +%H:%M) $1 $L: exit $rc | hidden: ${B:-none} | $(tail -1 "../runs/$1/$L.log" | cut -c1-260)"
+}
+for p in "$@"; do one "$p" & done
+wait

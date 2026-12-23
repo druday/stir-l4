@@ -5,7 +5,8 @@
  "uses": {
   "wiring check only": "The review helped to build or test the frozen search builder. A whole-flow run on it checks that the scripts work and is never reported as a result.",
   "whole-flow batch 6": "The first whole-flow batch (reference batch). Scored and rated once, on one committed version.",
-  "whole-flow batch 7": "The second whole-flow batch. Scored and rated once, on version eval-c9."
+  "whole-flow batch 7": "The second whole-flow batch. Scored and rated once, on version eval-c9.",
+  "whole-flow batch 8": "The third whole-flow batch. Scored and rated once, on version eval-c10."
  },
  "panel_assignment": {
   "rule": "assignment rule v1",
@@ -220,6 +221,37 @@
      "pmid": "38449838",
      "training_rank": 36,
      "c2_variant": "A"
+    }
+   ]
+  },
+  {
+   "batch": 8,
+   "use": "whole-flow batch 8",
+   "reviews": [
+    {
+     "pmid": "31834890",
+     "training_rank": 37,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "31013279",
+     "training_rank": 38,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "39802306",
+     "training_rank": 39,
+     "c2_variant": "C"
+    },
+    {
+     "pmid": "36763356",
+     "training_rank": 40,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "37538540",
+     "training_rank": 41,
+     "c2_variant": "B"
     }
    ]
   }
