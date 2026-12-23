@@ -430,6 +430,68 @@
    "hide": [],
    "read": "Title search: seven other network meta-analyses on antiseizure medications, all by other groups. No protocol paper of this review found.",
    "checked": "2026-12-22"
+  },
+  "31834890": {
+   "numbers": [
+    "CRD42019110994"
+   ],
+   "cap": "2019-09-27",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or duplicate found; the other reviews on the subject are by other groups or later.",
+   "checked": "2026-12-22"
+  },
+  "31013279": {
+   "numbers": [
+    "CRD42017055686"
+   ],
+   "cap": "2019-02-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper found. A correction to this review (31318866, July 2019) is after the date limit.",
+   "checked": "2026-12-22"
+  },
+  "39802306": {
+   "numbers": [
+    "CRD42023369031"
+   ],
+   "cap": "2024-09-26",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or duplicate found; the other reviews on the subject are by other groups.",
+   "checked": "2026-12-22"
+  },
+  "36763356": {
+   "numbers": [
+    "CRD42020156247"
+   ],
+   "cap": "2021-09-30",
+   "records_with_the_number": [
+    {
+     "pmid": "39177428",
+     "entered_pubmed": "2024-08-23",
+     "title": "Extracorporeal Cardiopulmonary Resuscitation Use Among Children With Cardiac Disease in the ICU: A Meta-Analysis and Meta-Regression of Data Through March 2024.",
+     "types": [
+      "Journal Article",
+      "Meta-Analysis",
+      "Research Support, N.I.H., Extramural"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "Title search: no protocol paper found. A narrative review by the same authors (37336847, 2023) and their later review on one treatment (39177428, 2024) are after the date limit.",
+   "checked": "2026-12-22"
+  },
+  "37538540": {
+   "numbers": [
+    "CRD42022312995"
+   ],
+   "cap": "2022-10-24",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper found. Two earlier reviews by members of the same group (27603360, 2016, and 31592899, 2019), not this review. Left visible: earlier evidence that a real team would know.",
+   "checked": "2026-12-22"
   }
  }
 }
