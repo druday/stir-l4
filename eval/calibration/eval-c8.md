@@ -8,8 +8,12 @@ before any review of batch 6 was run with it. Results are added in a later commi
   frozen in eval-c7.
 - **Prompt text** (first change since eval-c4):
   - One paragraph at the head of Step 8. It says that the PubMed string is built by the Step 8 builder from the certified
-    question, that the assistant presents the builder's report once and does not rebuild it, and that rules (a) to (g)
-    apply to any change the team asks for.
+    question, and that the assistant presents the builder's report once and does not rebuild it. It then sets how the
+    assistant advises: it recommends one string, normally the report's, with a reason and the counts. It recommends a
+    change only when the certified text names something the string has no term for, or when a concept block requires
+    something the certified question does not require of every study. It changes a recommendation only on a new fact, such
+    as a test record lost. The member decides. Rules (a) to (g) are for building a string when no report arrives (see
+    "The Step 8 wording, changed before batch 6").
   - Three sentences are made to agree with the prompt's own rules and with the quiz key (see "What the first trial runs
     found"). A question about existing reviews asked before Step 3 is "unknown until it is retrieved", and the reply
     names the logged searches that will answer it. A decision reopened after registration is certified again "by a named
@@ -78,6 +82,37 @@ number. Records of the same review that lie inside the search period are hidden 
 always was. An earlier edition under another registration stays visible. For batch 6 nothing had to be hidden
 (`companions.json`). The same protocol paper was visible to the group 1 runs of 33591983 in v1.0 to eval-c4, which is a
 limit of those runs.
+
+The panel worked on the first of the two conversations. The second was not sent to the reviewers: the leak check found
+the review's registration number in it, taken from that same protocol paper.
+
+## The Step 8 wording, changed before batch 6
+
+The third trial also showed that the Step 8 conversation made the searches much larger. In 29183961 the certified search
+returned 6,821 records and the builder's 2,338, and both found 35 of the 35 reference reports. The assistant had offered
+a version without the study-design limit and had not said which one it recommended. The simulated information specialist
+took the wider one. The first wording of the Step 8 paragraph was part of the cause: it told the assistant to judge the
+builder's tested string by rules (a) to (g), which are written for building a string without tests and advise against
+such limits.
+
+The paragraph was rewritten and tested by replaying Step 8 alone. Each replay starts from the trial conversation up to
+the builder's report and runs until the search is certified. The models, the simulated team and the PubMed date limit
+were those of the trial.
+
+| Wording | 29183961: records in the certified search (reference reports, of 35) | 33591983: records (reference reports, of 16) |
+|---|---|---|
+| Builder's string, for comparison | 2,338 (35) | 2,833 (12) |
+| First wording, trial run | 6,821 (35) | 9,348 (16) |
+| First wording, replays | 2,852 (35), 3,536 (35) | 7,313 (15), 7,996 (14) |
+| Second wording, replays | 6,821 (35), 2,395 (35) | 6,870 (15), 8,952 (15) |
+| Third wording, replays (**adopted**) | 2,338, 2,338, 2,338, 2,391 (35 each) | 6,870 (15), 6,741 (15) |
+
+- The second wording failed in one replay: asked whether a limit was too narrow, the assistant withdrew its own
+  recommendation without new evidence. The third wording closes that gap.
+- In 33591983 the assistant now recommends, with the reason, dropping the population block. The certified question names
+  no population for its second part, so this is right, and the search stays large.
+- These are 14 replays on two reviews that helped to build earlier rules, and the wording was chosen on them. They are not
+  results. Batch 6 is the first independent test of the wording.
 
 ## Checks before the first run
 
