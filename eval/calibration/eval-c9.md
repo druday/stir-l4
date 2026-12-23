@@ -170,3 +170,93 @@ has the figures without such lines.
 
 Whole conversations cover 24 training reviews (ranks 27 to 50), not 25. The rule that is checked after batch 10 reads
 "over the 24 reviews".
+
+
+## Batch 7: results (training reviews 32 to 36)
+
+The definitions are those of eval-c8. "Typical size" is the geometric mean of our number of records against the review's
+own search. A, B and C: string built from the protocol summary, string built from the conversation, certified string.
+
+| Review | A | B | C | Size of C | Exchanges |
+|---|---|---|---|---|---|
+| 32142510 dietary fibre in diabetes | 27/33, 1,641 records | 27/33, 1,737 | 28/33, 2,451 | 0.77x of 3,178 | 30 |
+| 39374017 heart events after CAR-T cells | 12/12, 2,313 | 12/12, 215 | 12/12, 216 | 1.39x of 155 | 23 |
+| 35360146 influenza vaccines | 235/237, 3,004 | 233/237, 12,162 | 233/237, 14,247 | 1.37x of 10,368 | 24 |
+| 38659976 coeliac disease and reflux | 22/26, 254 | 22/26, 386 | 22/26, 386 | 0.32x of 1,223 | 29 |
+| 38449838 add-on drugs for epilepsy | 29/29, 861 | 29/29, 2,794 | 29/29, 2,794 | 5.63x of 496 | 21 |
+| All five | 325/337 (96.4%), 8,073 | 323/337 (95.8%), 17,294 | **324/337 (96.1%), 20,094** | typical 1.21x | |
+
+- **The gate is passed:** 96.1% over all reviews, lowest review 85%. All five conversations reached a certified search
+  without a flag.
+- C is 0.3 points below A. Whether the conversation costs coverage is judged after batch 10 (margin 5 points).
+- The benchmarks of 39374017 and 38449838 are not firm: the search printed in the paper, run in PubMed, gives 1,720 and
+  2,760 records, and the papers report 155 and 496.
+
+**The same model without STIR-L4 did slightly better on these five reviews.**
+
+| Search | Reference reports found | Mean | Lowest | Included reports found | Typical size | Records | PubMed calls |
+|---|---|---|---|---|---|---|---|
+| STIR-L4, certified (C) | 324/337 (96.1%) | 93.6% | 85% | 331/353 | 1.21x | 20,094 | |
+| STIR-L4 builder, protocol summary (A) | 325/337 (96.4%) | 93.1% | 82% | 329/353 | 0.96x | 8,073 | |
+| Model alone, asked plainly | 329/337 (97.6%) | 95.2% | 88% | 333/353 | 0.75x | 5,549 | 1 to 2 |
+| Model alone, asked to be thorough | 332/337 (98.5%) | 96.5% | 88% | 337/353 | 2.14x | 18,970 | 1 to 7 |
+
+This is the first comparison on reviews that no rule of version 9 had seen. On the 31 reviews before, on which the rules
+were made, the builder found 96.7%, the thorough model 88.4% and the plain model 76.1%. Five reviews are too few to say
+which is better: the differences here are 1 to 8 reports of 337. Batches 8 to 10 bring 14 more reviews.
+
+**Where reports were lost.** Again when terms were trimmed. In 32142510 the readers' joined terms find 33 of 33 reports
+and the built string 27. One is lost to the limit on reviews. Each of the other five was found by a term that all seven
+readers had proposed: the heading "Diabetes Mellitus" (two reports), "fiber" (two) and "inulin" (one). Trimming removed these
+terms because no test record needed them. The team put "fiber" back itself. In 38659976 the four missed reports name the
+oesophagus or heartburn in title, abstract or headings, but not reflux. In 35360146 the outcome part (effect or harm)
+shuts out four trials.
+
+**What the conversation did to the size.** In 35360146 the certified question says "no limit on design", so B has no trial
+filter, and the team took out the limit on reviews: 14,247 records against 3,004 for A, with two reports fewer. In 38449838
+B has 2,794 records against 861 for A, with the same reports: the single call that proposes limits named add-on treatment for A
+and not for B, although the certified question names it, and the drug part of B is wider. In 39374017 the conversation helped:
+216 records against 2,313, with the same reports.
+
+**The rules fixed before the batch.**
+
+| Rule | Built string B, used / without the rule | String A, used / without the rule | Decision |
+|---|---|---|---|
+| Limit on reviews | 323 / 324 reports; typical 1.10x / 1.38x | 325 / 326; 0.96x / 1.31x | stays (one report lost, 0.3%) |
+| Rule on near terms | 323 / 319; 1.10x / 0.79x | 325 / 324; 0.96x / 0.92x | stays |
+| Rule on limits | 323 / 323; 1.10x / 0.97x | 325 / 322; 0.96x / 0.88x | stays |
+
+Version 8, from the same readers, would have found 320 (B) and 322 (A).
+
+**The instruction edits, counted by code.**
+
+| | Batch 6 (eval-c8) | Batch 7 (eval-c9) |
+|---|---|---|
+| Certified lines printed again in the text of the reply | 21 of 39 | 10 of 40 (8 of them in 39374017) |
+| Certified lines printed again only inside a log record to save | 1 of 39 | 8 of 40 (all in 35360146) |
+| Certified question says which documents count, or that this is open | 0 of 5 | 5 of 5 |
+| Certified question names the designs, or says that they are open | 5 of 5 | 5 of 5 |
+| First Step 8 reply relates the number of records to the Feasibility decision or the team's capacity | 0 of 5 | 4 of 5 |
+
+The first edit helped less than it seems from the text alone: with the log records, 18 of 40 certified lines came once
+more (22 of 39 before). In both reviews the assistant followed a rule for chats that cannot
+write files: one rule gives the full line once, the other gives the text of each log record.
+
+**What the three AI reviewers said.** All 15 answers were valid. Medians, 1 to 5 (5 is good):
+
+| Review | Question | Search complete | Search explained | Low burden | Steps followed | Clarity | Would trust | Would use |
+|---|---|---|---|---|---|---|---|---|
+| 32142510 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | with changes |
+| 39374017 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 35360146 | 2 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 38659976 | 2 | 4 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 38449838 | 2 | 4 | 3 | 3 | 3 | 3 | 3 | with changes |
+
+Points raised on at least two reviews:
+
+1. Step 6 certifies a question whose eligibility parts stay open, without saying what screeners cannot decide then (4
+   reviews, 7 of 15 reviewers).
+2. Certified lines, strings, tables and keys are repeated, and replies are too long (5 reviews, 10 reviewers).
+3. The test of a limit is reported for a part of the test records without saying so (3 reviews).
+4. The assistant asks again for something the team said it cannot give (2 reviews).
+5. The records of a block or a limit differ between replies without a reason (2 reviews).

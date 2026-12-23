@@ -380,6 +380,56 @@
    "hide": [],
    "read": "The one record with the number (40219913, 2025) is after the date limit. Title search: other groups' protocols only.",
    "checked": "2026-12-22"
+  },
+  "32142510": {
+   "numbers": [
+    "CRD42018089162"
+   ],
+   "cap": "2019-01-18",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found. The other fibre and diabetes reviews are by other groups.",
+   "checked": "2026-12-22"
+  },
+  "39374017": {
+   "numbers": [
+    "CRD42024496470"
+   ],
+   "cap": "2024-02-26",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: one other review (36439485, 2022, other authors). No protocol paper of this review found.",
+   "checked": "2026-12-22"
+  },
+  "35360146": {
+   "numbers": [
+    "CRD42018091895"
+   ],
+   "cap": "2020-12-15",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: six protocols of reviews on influenza vaccines, all by other groups and on other questions. No protocol paper of this review found.",
+   "checked": "2026-12-22"
+  },
+  "38659976": {
+   "numbers": [
+    "CRD42021267818"
+   ],
+   "cap": "2024-03-07",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "38449838": {
+   "numbers": [
+    "CRD42023485130"
+   ],
+   "cap": "2024-01-17",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: seven other network meta-analyses on antiseizure medications, all by other groups. No protocol paper of this review found.",
+   "checked": "2026-12-22"
   }
  }
 }
