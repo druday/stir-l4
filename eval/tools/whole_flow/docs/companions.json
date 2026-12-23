@@ -555,6 +555,79 @@
    "hide": [],
    "read": "Title search: no protocol paper of this review found. A review on a narrower question by another group (41206375, Kassar and others, entered 2025-11-09) lies inside the date limit and stays visible: it is not a document of this review, and a real team would know it. A trial protocol on another condition (33499916, 2021) is not a document of this review.",
    "checked": "2026-12-23"
+  },
+  "40686690": {
+   "numbers": [
+    "CRD42020193860"
+   ],
+   "cap": "2025-01-06",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record carries the registration number. Title search: 27737646 is the protocol of another study (vitamin D trial in Dhaka). Nothing to hide.",
+   "checked": "2026-12-23"
+  },
+  "31981539": {
+   "numbers": [
+    "CRD42017078611"
+   ],
+   "cap": "2019-08-16",
+   "records_with_the_number": [
+    {
+     "pmid": "37279220",
+     "entered_pubmed": "2023-06-06",
+     "title": "Immediate Implant Placement With or Without Immediate Provisionalization in the Maxillary Esthetic Zone: A Systematic Review and Meta-analysis.",
+     "types": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "The one record with the registration number (37279220, dental implants) is another review that carries the number, and it entered PubMed after the date limit. Title search: 42934722 is the protocol of a trial, of 2026. Nothing to hide.",
+   "checked": "2026-12-23"
+  },
+  "38152414": {
+   "numbers": [
+    "CRD42021296623"
+   ],
+   "cap": "2023-07-07",
+   "records_with_the_number": [
+    {
+     "pmid": "37593225",
+     "entered_pubmed": "2023-08-18",
+     "title": "Types, reporting and acceptability of community-based interventions for stillbirth prevention in sub-Saharan Africa (SSA): a systematic review.",
+     "types": [
+      "Journal Article"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "The record with the registration number (37593225, a companion review of the same team on types and acceptability of interventions) entered PubMed on 2023-08-18, after the date limit of 2023-07-07. Title search: 35446902 is the protocol of a trial on anaemia. Nothing to hide.",
+   "checked": "2026-12-23"
+  },
+  "38470417": {
+   "numbers": [
+    "CRD42022320918"
+   ],
+   "cap": "2022-04-27",
+   "records_with_the_number": [
+    {
+     "pmid": "36564843",
+     "entered_pubmed": "2022-12-23",
+     "title": "Alcohol use and the gender-specific risk of suicidal behavior: a systematic review and meta-analysis protocol.",
+     "types": [
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "The record with the registration number (36564843, the protocol paper of this review) entered PubMed on 2022-12-23, after the date limit of 2022-04-27. Title search: nothing else found. Nothing to hide.",
+   "checked": "2026-12-23"
   }
  }
 }

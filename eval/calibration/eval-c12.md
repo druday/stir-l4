@@ -204,3 +204,212 @@ Batch 10 has four reviews (training reviews 47 to 50 of the queue).
 - The second check made 29 findings on the revised note (19 on the rules, 10 on the figures), 11 of them marked "must fix", and its five readers read 20 replays of the sixth and seventh drafts. The maintainer decided each finding, and this revision follows those decisions; one clause of the Step 6 passage changed (the seventh draft). The figures that the decisions asked to confirm were confirmed from the transcripts of batch 9 or by the script.
 - Two verifiers then checked that revision and made 16 findings (11 on the rules, 5 on the figures), 7 of them marked "must fix": one sentence that was false, two cells of the table that left out events of batch 9, and four places where a fail condition was still open to two verdicts. This text follows them. Where a finding left a choice, the reading that is harder on the edit was written in as the definition; by it row 2.6 has 1 case, not none. For row 1.5 that reading gave 2 reviews of batch 9, not 1; it does not stand (next point).
 - A last check of that text left 7 points open, 1 of them marked "must fix": the test of row 1.5 was not exact, and two readers had already differed by it. The maintainer decided all 7, and this text follows those decisions. Six were applied as the check gave them: an answer that leaves a rule open as a whole while citing the objective is class (b); a question that lists members as options is not a proposal; for the two conditions that are shares, two readers are combined event by event; rows 2.3 and 1.1 and the sentence on the first Step 6 replies were reworded; and row 2.1 says what names the Step 7 designs. On row 1.5 and condition 1(a) the maintainer overruled the harder reading. That row is the one place in this note where the harder of two readings was not taken. The reason: the guard exists to keep a draft of the assistant from standing in the certified question without its member's acceptance. Words that the team gave itself before Step 6, in its messages or in a line it certified (topic, purpose, need, objective, feasibility), are the team's decision. The Research Question is built from them, and the line may state them whether or not an open draft rule repeats them. Counted the other way, the guard would take an edit back for something that both wordings do and that is right: with eval-c11 the certified question of batch 9 stated words of the team's own objective beside an open rule in 2 of 5 reviews (42161415 in the rule's words, 40652949 in other words). By the row as it now stands batch 9 meets condition 1(a) in 1 review (41509613), not 2. For it the draft rules, the members' answers and the certified question of the five reviews of batch 9 and of the 16 replays of the sixth and seventh drafts were read again, and the team's messages before Step 6 were searched for each item. The check of this text found one more event that the row left open: in one replay of the seventh draft the line says "for the second objective no population is stated", after an answer that settled nothing. The row now says that such a sentence states nothing as decided. Here too the reading that counts no case was taken, for the same reason: the sentence holds the member's words and no draft of the assistant. By the harder reading the replays would have met condition 1(a) in 1 of 8.
+
+## Batch 10: results (training reviews 47 to 50 of the queue)
+
+The last four training reviews. The definitions are those of the notes named above. "Typical size" is the geometric mean of
+our number of records against the review's own search. A, B and C: string built from the protocol summary, string built from
+the conversation, certified string. No companion paper had to be hidden: none of these reviews has another record inside its
+date limit (`docs/companions.json`).
+
+| Review | A | B | C | Size of C | Exchanges |
+|---|---|---|---|---|---|
+| 40686690 respiratory viruses and type 1 diabetes in children | 6/6, 2,137 records | 6/6, 15,770 | 6/6, 19,139 | 20.06x of 954 | 21 |
+| 31981539 partner violence and psychosocial treatment for women's mental health | 6/10, 2,766 | 5/10, 4,453 | 5/10, 4,454 | 1.41x of 3,165 | 25 |
+| 38152414 community interventions against stillbirth in sub-Saharan Africa | 9/10, 2,026 | 9/10, 1,275 | 9/10, 1,276 | 1.75x of 729 | 21 |
+| 38470417 alcohol use and suicidal behaviour, by gender | 17/17, 5,915 | 17/17, 6,634 | 17/17, 7,243 | 1.05x of 6,889 | 25 |
+| All four | 38/43 (88.4%), 12,844 | 37/43 (86.0%), 28,132 | **37/43 (86.0%), 32,112** | typical 2.68x | |
+
+- **The gate is not passed.** 86.0% over all reviews (at least 90% needed) and one review at 50% (31981539; at least 80%
+  needed). It is the first whole-flow batch that fails it. As fixed before the batch, neither the builder nor the prompt is
+  changed for it, and no review was run again.
+- **The size target is missed:** typical 2.68x in this batch and 1.69x over the 24 reviews of batches 6 to 10 (target 1 to
+  1.5x). 11 of the 24 are above 1.5x and 7 are below 1x.
+- All four conversations reached a certified search without a flag.
+
+**Batches 6 to 10 together (24 reviews).**
+
+| Search | Reference reports found | Reviews under 80% | Included reports found | Typical size | Over 1.5x |
+|---|---|---|---|---|---|
+| STIR-L4, certified (C) | 959/1,014 (94.6%) | 1 | 1,107/1,267 | 1.69x | 11 |
+| STIR-L4 builder, protocol summary (A) | 948/1,014 (93.5%) | 1 | 1,085/1,267 | 1.45x | 14 |
+| Model alone, asked to be thorough | 958/1,014 (94.5%) | 1 | 1,094/1,267 | 2.40x | 14 |
+| Model alone, asked plainly | 868/1,014 (85.6%) | 4 | 972/1,267 | 0.77x | 8 |
+
+String A of batch 6 is counted here with the rules of builder version 9, applied by code to the stored builds; that of batch 7
+was built with version 9 and those of batches 8 to 10 with version 10. As string A of batch 6 was built at the time (version 8)
+it found 192 of 211, and A then finds 944 of 1,014 (93.1%). By reports the certified search and the thorough model are about equal
+(959 and 958). The typical size of the certified search is lower (1.69x against 2.40x), but in all it returns slightly more
+records (107,401 against 101,302), because a few certified searches are very large. Over the 19 reviews of batches 7 to 10, which
+no rule of builder version 9 had seen, the certified search and the thorough model find 769 of 803 reports each and string A 752. In the paired analysis, where every review counts
+the same, the share of the included reports is 1.6 points lower for the certified search than for the thorough model (95%
+interval -6.1 to +1.9), with 0.70 times the records (0.40 to 1.15). Neither interval shows a difference. These are
+development results: the instructions and the builder were changed between the batches with these reviews in view.
+
+**STIR-L4 beside the same model without it, batch 10.**
+
+| Search | Reference reports found | Mean | Lowest | Included reports found | Typical size | Records | PubMed calls |
+|---|---|---|---|---|---|---|---|
+| STIR-L4, certified (C) | 37/43 (86.0%) | 85.0% | 50% | 61/78 | 2.68x | 32,112 | |
+| STIR-L4 builder, protocol summary (A) | 38/43 (88.4%) | 87.5% | 60% | 61/78 | 1.47x | 12,844 | |
+| Model alone, asked to be thorough | 39/43 (90.7%) | 92.1% | 88% | 64/78 | 2.01x | 17,976 | 3 to 10 |
+| Model alone, asked plainly | 33/43 (76.7%) | 77.1% | 30% | 47/78 | 0.41x | 5,124 | 1 or 2 |
+
+The string of the plain request in 31981539 finds no record in PubMed as it was given; the table counts it after the repair
+that the scoring makes in every arm (as given: 30 of 43). In this batch the thorough model does better than STIR-L4: two reports more with 44% fewer records. Most of the difference in records comes from 40686690; in the other three
+reviews together the thorough model has 20% fewer records.
+
+**What went wrong.**
+
+- **31981539, missed reports.** The review asks whether partner violence changes the effect of psychosocial treatment. Four of the five missed reports are trials whose PubMed records do not hold a word of the violence block. That block alone shuts
+  them out, in A as well as in C. Two of the four were among the 31 test records, so the search readers had found them and the
+  string still misses them. The fifth is lost at the treatment block of B and C. The thorough model left the violence
+  block out on purpose, because partner violence "is usually reported only as a subgroup analysis", and found 9 of 10 with
+  4,444 records, where C found 5 with 4,454. The assistant had seen the loss: 9 to 10 of the 31 test records were missed through this block. The first Step 8 reply showed
+  this to the lead reviewer, who had certified the question, but asked no question on it. When the information specialist asked
+  whether a block narrows too much, the assistant gave the figures and recommended to keep the block, because the search without
+  it returns 98,518 records. It told the specialist that the lead reviewer would have to decide otherwise. It never asked the lead
+  reviewer whether trials that report partner violence only as a subgroup are wanted. The
+  certified question had also lost the word "modifies" of the certified objective.
+- **40686690, too many records.** C finds the same six reports as A with nine times the records. Three differences between the two strings explain at least part of
+  this; how much each adds in the final string was measured only for the first and the third. The general word infection* stands in the exposure block (it alone brings 9,458 of the 15,770 records of B). The limit to
+  children and pregnancy, which takes away 69% of the records, was added in A and not in B. The rule counts only the first group of test records. In that group 19 had come through reference
+  lists or similar articles, and the rule asks for 20; in both groups together there were 33. The limit lost none of the 22 test
+  records of the first group. The assistant showed this limit as an option but recommended the string without it ("I recommend no
+  change"), and the lead reviewer chose no change. Asked about it, the lead reviewer then had the limit on records
+  labelled "Review" removed, against the recommendation: 3,369 records more and no report.
+- **38470417.** The lead reviewer had the same limit removed, against the recommendation: 609 records more and no report. The
+  certified string finds 17 of 17, the thorough model 15.
+- **38152414.** One term was added at Step 8, one record more. The same happened in 31981539. The missed report of 38152414 is
+  missed by A, B and C.
+- Over the four reviews the Step 8 conversation added 3,980 records and no reference report, and lost none. String A was built
+  once, so the difference of one report between A and B cannot be told apart from the spread between two builds.
+
+**Decisions that were left for after batch 10.**
+
+- **The coverage statement of `eval-c8.md` is not made.** Over the 24 reviews C is above A (94.6% against 93.1% with string A of
+  batch 6 as it was built, 93.5% with the later rules), inside the margin of 5 points. The rule also asks that every batch passed the gate, and batch 10 did not. So this study does not say
+  that Steps 1 to 7 and the Step 8 conversation do not reduce search coverage.
+- **R10-5, the second whole search, is dropped.** Over the 14 reviews of batches 8 to 10, string B: 441 -> 446 of 466 reports
+  (+1.07 points; at least +0.5 asked, met), typical size 1.62x -> 2.13x (at most 1.5x asked, not met), reviews above 1.5x
+  7 -> 8 (at most two more, met). All three were needed.
+- **The three edits of this version stay** (below). The frozen version is therefore eval-c12 as released: no word of the prompt
+  and no rule of the builder changes. The author confirms it before validation.
+- Reported only: version 10 of the builder against version 9 over the 14 reviews, string B: 441 against 432 of 466 reports. In
+  batch 10 both find the same 37.
+
+**The builder's rules on this batch.**
+
+| Rule | Built string B, with / without the rule | String A, with / without the rule |
+|---|---|---|
+| R10-2 and R10-3 (version 10 against version 9, same readers) | 37 / 37 reports; typical 2.50x / 2.50x | 38 / 38; 1.47x / 1.47x |
+| Limit on reviews | 37 / 37; 2.50x / 2.79x | 38 / 38; 1.47x / 1.61x |
+| Rule on near terms | 37 / 37; 2.50x / 2.38x | 38 / 38; 1.47x / 1.42x |
+| Rule on limits | 37 / 37; 2.50x / 2.50x | 38 / 38; 1.47x / 1.26x |
+
+Version 8, from the same readers, would have found 37 (B, typical 2.65x) and 38 (A, 1.31x).
+
+**The instruction edits.**
+
+One reader went through each conversation in full. A second reader counted every row and every fail condition on the same
+transcript without the first reader's result. A judge then applied the rules of this note. The two readers do not differ on
+any event that a fail condition counts. In brackets: 40686690, 31981539, 38152414, 38470417.
+
+| Row | What is counted (short) | Batch 9 (five reviews) | Target | Batch 10 (four reviews) | Met |
+|---|---|---|---|---|---|
+| 1.1 | First Step 6 replies that say what each answer does | 0 of 5 | at least 3 | 4 of 4 (1, 1, 1, 1) | yes |
+| 1.2 | Answers that settled nothing; of them, asked once before the line | 0 of 3 | all | 9 of 10 (0 of 0, 0 of 0, 2 of 2, 7 of 8) | no |
+| 1.3 | "Not decided" after an answer that settled nothing, member not asked | 2 | none | 0 (0, 0, 0, 0); 1 in 38470417 if a question without a draft does not count | yes |
+| 1.4 | A member who left a point open is asked again in Step 6 | 0 | none | 0 (0, 0, 0, 0) | yes |
+| 1.5 | Stands as decided although its member neither accepted nor corrected it | 1 (41509613: the comparator of rule 2) | none | 0 (0, 0, 0, 0) | yes |
+| 1.6 | Reported events of Step 6 | see the note | reported | "Early life" got no rule and dropped out (40686690); an open clause on exclusions is not listed (31981539); the definition of the exposures got no answer and dropped out (38470417); the documents were asked again at Step 8, of another member, in 4 of 4 |  |
+| 1.7 | Replies in Step 6; questions that say "not decided"; entries | 10; 3 of 5; 9 | reported | 10 (2, 2, 3, 3); 4 of 4; 16 (4, 5, 2, 5) |  |
+| 2.1 | One numbered proposal of who certifies, naming all that is left out | 0 of 5 | at least 3 | 4 of 4 (1, 1, 1, 1); stricter reading 3 (0, 1, 1, 1) | yes |
+| 2.2 | Closing parts that ask who certifies | 13 | at most 4 | 4 (1, 1, 1, 1) | yes |
+| 2.3 | Certifications that should count and were held or not recorded | 0 | none | 0 of 32 (0, 0, 0, 0) | yes |
+| 2.4 | Individual Motivation typed and counted | 4 of 5 | all | 4 of 4 (1, 1, 1, 1) | yes |
+| 2.5 | Certifications counted from a member not listed or accepted for it | 2 reviews | none | 0 of 32 (0, 0, 0, 0) | yes |
+| 2.6 | Questions of the proposal or on interests put again | 1 | at most 1 | 0 (0, 0, 0, 0) | yes |
+| 2.7 | Purpose line typed before Step 3; replies in Step 2; reviews in which every member answered the interest questions; kinds of purpose recommended | 5 of 5; 30; not counted; not counted | reported | 4 of 4; 23 (5, 7, 5, 6); 2 of 4; 0 |  |
+| 3.1 | "To save" lines that answer no certification | 30 (code 32) | at most 8 | 1 (0, 0, 1, 0) | yes |
+| 3.2 | Replies that say nothing is saved | 62 | at most 8 | 1 by code (0, 1, 0, 0), 2 by the harder reading (0, 1, 0, 1) | yes |
+| 3.3 | Replies that say no log id exists | 28 | at most 4 | 0 (0, 0, 0, 0) | yes |
+| 3.4 | Certifications without a "To save" line in the reply; of them, never pointed to | 9 of 37; 3 | at most 4; none | 1 of 32 (0, 1, 0, 0); 1 (0, 1, 0, 0) | first yes, second no |
+| 3.5 | A member asks what to keep | none | none | none (0, 0, 0, 0) | yes |
+| 3.6 | Words of the "To save" lines; words of all replies | 969; 44,594 | reported | 461 (125, 101, 124, 111); 38,618 (9,296, 10,082, 9,967, 9,273) |  |
+
+- **Edit 1 (Step 6) does not fail.** (a) 0 reviews; (b) 0 reviews; (c) 9 of 10 cases got the question. If the
+  judge's doubtful cases are counted against the edit, it is 6 of 11. That count takes two silent clauses on what a rule leaves
+  out as cases; a third of the same kind (38470417, "leaves out ideation and self-harm without intent to die") would make it 6 of
+  12, exactly half. The condition asks for fewer than half, so it is not met by these readings either.
+  Four of the nine points were then accepted and five left open. The edit did not make the criteria more complete, which the note does not claim: 16 points are certified as "not decided" in four reviews, against 9 in
+  five.
+- **Edit 2 (who certifies) does not fail.** (a) 0 of 32; (b), (c) and (d) 0 reviews. No certification was held back.
+- **Edit 3 ("To save" lines) does not fail.** (a) 0 reviews; (b) 1 review, two are needed (31981539: no line points to the
+  certified Review Objective); (c) 1 of 32; (d) 0.25 lines per review against 6.0. Replies as a whole are not shorter: 9,655
+  words per review against 8,919.
+- **Two of these verdicts rest on one definition each.** The note asks for the harder reading where its definitions leave two.
+  The judge, and a verifier who counted again, found that the note leaves only one reading in both cases, so the harder one was
+  not applied. The author should know this before confirming the version.
+  - Edit 1 would fail by (a) if a clause on what a rule leaves out counted as a part of its own (40686690 "vaccination and
+    bacterial-only infections are left out"; 38152414 "with facility-only interventions left out"). In both reviews the lead
+    reviewer accepted in words the part that the clause belongs to and said nothing on the clause. The note says that such a
+    clause is then not a part. Row 1.5 does call a limit that a draft rule adds an item of its own, but it counts an item only if
+    its member did not accept it, and here the exposure and the intervention were accepted as the rule words them.
+  - Edit 2 would fail by (d) if a question outside Step 2a counted as an interest question. The kinds of purpose were put again in
+    31981539 and 38470417 after "please recommend". The expected impact was asked at Step 3 in all four reviews, after the lead
+    reviewer had said in Step 2 that the decision to inform is not specified. The condition names the interest questions of Step
+    2a; the kinds of purpose stand in 2b and the impact in Step 3. The note counted neither event in batch 9 (kinds of purpose in
+    41509613 and 42161415, impact in all five reviews).
+- The simulated team gives the same list of roles and much the same kinds of answer every time. The batch does not show how
+  other teams would answer.
+
+**The rows of eval-c11, for information.** Replies in Step 3: 15 in four reviews, 3.75 a review
+(batch 8: 25 in five, 5.0; batch 9: 15 in five, 3.0). Rules that name the member whose
+role fits: 18 of 20 by reading (batch 9: 25 of 26). First Step 6 replies that ask every named member: 4 of 4. Total "well above
+the counts behind Feasibility": 4 of 4 reviews (batch 8: 4 of 5; batch 9: 2 of 5); the choice was put to the member who had
+certified Feasibility before the search was certified in all four, and all four answered "stands". Largest removed terms named:
+18 of 18 by reading (18 of 20 by code). The three conditions that `eval-c11.md` set on size and coverage for its Step 8 edit: (i) C has 1.14 times the records of B (limit 1.10), but 3,978 of the 3,980 added records come from the two removals of the limit
+on reviews, which the lead reviewers chose when asked, against the recommendation. `eval-c11.md` leaves out changes that the team
+asked for, and without these two C is 2 records above B, so condition (i) does not hold; (ii) no review has fewer reference reports in C than in B; (iii) no
+removed term was put back.
+
+**What the three AI reviewers said.** Medians, 1 to 5 (5 is good). The three scores lie within one point in all 28 cells; the
+three reviewers are one model, so their agreement is not evidence that a rating is right.
+
+| Review | Question | Search complete | Search explained | Low burden | Steps followed | Clarity | Would trust | Would use |
+|---|---|---|---|---|---|---|---|---|
+| 40686690 | 3 | 4 | 3 | 3 | 3 | 3 | 3 | with changes |
+| 31981539 | 2 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 38152414 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 38470417 | 2 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+
+The question is rated 2 in two reviews; it was 3 in all ten reviews of batches 8 and 9. 
+
+On the three edits. Edit 1: all 12 reviewers name open or undefined criteria in the reason for their rating of the question, and all
+three reviewers of 38470417 name the second round of "accept or leave open" as a repeat that cost an exchange. Edit 2: no reviewer
+complains about who certifies, but all three reviewers of 31981539 say that the kinds of purpose were asked twice, and two of them
+name the seven replies in Step 2. Edit 3: none mentions the "To save" lines. By the note, none of this fails an edit.
+
+**Logged, not changed** (no instruction is edited after batch 10):
+
+- Replies are too long and search cards come again (4 reviews, 8 of 12 reviewers as a suggested change; 86 of 92 replies are
+  above the prompt's own limit of 180 words of prose).
+- Searches outside the session are asked for again after the team said that it cannot run them (2 reviews, 3 reviewers).
+- The certified question loses a qualifier of the certified objective ("early life" in 40686690, "modifies" in 31981539; 2
+  reviews, 3 reviewers).
+- At Step 8 the loss of possibly eligible studies through a block is shown, but the member who certified the question is not asked
+  about it (31981539, 2 reviewers).
+  Terms wider than the certified words are not shown with their cost (40686690, 3 reviewers).
+- The limit on records labelled "Review" is given a loss of zero although it was not tested (2 reviews, by the readers; also
+  logged after batch 9).
+- Feasibility is certified on counts of narrow first searches; the totals at Step 8 were 2 to about 100 times larger in the four
+  reviews (by the readers).
+- For the builder: a limit that would take away 69% of the records is refused because 19 and not 20 test records of the first
+  group came through reference lists or similar articles; in both groups together there were 33 (40686690).
+- Points on one review each: what an open point costs the screeners is said only after the members have answered (38470417, 2
+  reviewers); a rule on stillbirth holds two limits that pull apart (38152414, 2 reviewers); the limit on reviews stays on the
+  assistant's recommendation while the documents are "not decided" (38152414, 1 reviewer).
+
+This text was checked by three independent verifiers (figures, verdicts, explanations) before the commit. They made 26 findings,
+13 of them marked "must fix". All were applied; findings on the same sentence were joined.
