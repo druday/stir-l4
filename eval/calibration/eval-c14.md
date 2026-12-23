@@ -42,3 +42,16 @@ Question 2 of the quiz gets the words "and what is recorded", because its key as
 All 50 training reviews, one new conversation each, label full_eval-c14_e3. The version does not change while they run. A run that gives no protocol is looked at, its cause is repaired and the run is repeated; every repeat is reported. The run stops for all if a hidden paper or a registered detail reaches an arm.
 
 Each protocol is compared with the registered one by the form in docs/epoch3_plan.md. The registered version is the one in force at the review's last search; where no version is that old, the first one. Two records count with the version before that one, because the later version was written after the work was done: 41509613 (version 1.1; version 2.0 says that it answers peer review) and 42156120 (version 1.0; version 2.0 is in the past tense). The summaries given to STIR-L4 stay as they were in epochs 1 and 2. For 35140066, 41509613 and 42156120 they come from a later version of the record and hold more than the plan did; these three are marked. (Added on 23 December 2026, before any protocol was written.) A person reviews ten protocols drawn at random before any existed. Epoch 3 uses the same reviews again. It is development, and no evidence that STIR-L4 works.
+
+## Additions after the check of the tools, before the tests (23 December 2026)
+
+Three checkers read the prompt, the team instructions and the scripts. No review had been run. Their findings led to these additions:
+
+- **Step 6.** A rule marked "recommended" is not repeated in the question itself, which says "see rule <n>" instead. The prompt says plainly that such a rule is applied at screening and is not given to the search builder.
+- **Step 8.** A recommended rule does not answer the builder's question for the team.
+- **Step 10.** When open points of the question are settled there, the completed question is certified again. The search is not built again.
+- **Step 11.** When the team asks for the complete protocol, the reply holds that document only.
+- **Team instructions, both arms.** Silence of the summary is no reason to reject a rule. A rejection names the words that speak against it, or why the reason does not hold. The protocol is certified only after its complete text was shown.
+- **Failed calls.** After the search is certified, a call that fails for a technical reason is made again, at most twice.
+
+One technical trial of the Step 6 replay used review 38659976, which is also one of the eight test reviews. It showed that the team rejected rules because the summary was silent, and this led to the clearer words above. The test on that review is therefore not independent of the wording.
