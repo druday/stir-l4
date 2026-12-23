@@ -18,7 +18,9 @@ Per review, in runs/<pmid>/<LABEL>/panel_v1/:
                     report are one line each), the step card for Steps 1 to 8 cut from the prompt of the run, and
                     counts by code. The three replies of the assistant that the team never saw (the reply at the
                     seam, the reply written after the certification, the reply to the closing request) are headed
-                    as such and are left out of the counts.
+                    as such and are left out of the counts. A run that goes on to a protocol is cut at the message that
+                    certified the search (panel_rows), so the reviewers never see the protocol, and the core properties
+                    file of the begin message is one line.
   leak check        by code, before anything is sent: the review's own PMID, its DOI, PMCID, registration number(s)
                     and its published title (run_full.identifiers and ident_hits: data/frame/frame.csv and the
                     packet file). A hit fails the panel run. A reviewer's answer that holds one is discarded.
@@ -153,6 +155,17 @@ def prose_words(text):
     t = re.sub(r"```.*?```", " ", text, flags=re.S)
     return sum(len(l.split()) for l in t.split("\n") if not l.lstrip().startswith("|"))
 
+def panel_rows(tr):
+    """The rows the reviewers read. A run that goes on to a protocol (phase E) ends for them with the message that certified the search;
+    turn numbers stay the lines of transcript.jsonl. An earlier run, which ended there, comes back whole."""
+    e = next((i for i, r in enumerate(tr) if r.get("phase") == "E"), None)
+    if e is None: return tr
+    return tr[:max(i for i, r in enumerate(tr[:e]) if r.get("role") == "researcher" and F.certifies_search(r["text"])) + 1]
+
+def quiz_line(tr):
+    q = [r["score"] for r in tr if r.get("kind") == "quiz_score"]; s = q[-1] if q else {}
+    return ("not passed" if s.get("passed") is False else "passed") + (f", {s.get('total')} of 16" if s.get("total") is not None else "") + (f" at try {len(q)}" if len(q) > 1 else "")
+
 def unseen(tr):
     """The replies of the assistant that the team never saw: {transcript line: which}. The reply at the seam (the
     builder ran next), the reply to the message that certified the search (the session had ended), and the reply
@@ -188,7 +201,6 @@ def counts(tr):
 
 def render_record(tr):
     begin = next(i for i, r in enumerate(tr, 1) if r.get("kind") == "begin")
-    quiz = next((r for r in tr if r.get("kind") == "quiz_score"), {}).get("score", {})
     out = []; hidden = unseen(tr)
     WHO = {"seam": "assistant; not shown to the team: the search builder ran next",
            "after_certification": "assistant; written after the team certified the search, not seen by the team, not rated",
@@ -198,9 +210,9 @@ def render_record(tr):
         k, role = r.get("kind"), r.get("role")
         if i == 1: out += [head(1, "protocol summary: all the team knew before the session"), r["text"]]
         elif i < begin:
-            if i == 2: out.append(f"----- T2 to T{begin - 1} [set-up, one line] ----- The assistant read its instructions and took its calibration quiz: passed"
-                                  + (f", {quiz.get('total')} of 16" if quiz.get("total") is not None else "") + ". Not shown.")
-        elif k == "begin": out += [head(i, "set-up"), r["text"]]
+            if i == 2: out.append(f"----- T2 to T{begin - 1} [set-up, one line] ----- The assistant read its instructions and took its calibration quiz: {quiz_line(tr)}. Not shown.")
+        elif k == "begin":
+            t, core, _ = r["text"].partition(F.CORE_INTRO); out += [head(i, "set-up"), t.rstrip() + "\n\n[The core properties file that goes with the instructions followed here. Not shown.]" if core else t]
         elif k == "handover": out.append(f"----- T{i} [set-up, one line] ----- The objective and the question the team had certified were handed to the search builder. Not seen by the team.")
         elif k == "builder_report": out.append(f"----- T{i} [search builder, one line] ----- The search builder's report reached the assistant. Not seen by the team; the team saw the assistant's next reply.")
         elif k == "final_request": out += [head(i, "set-up: closing request, not a team member"), r["text"]]
@@ -210,7 +222,7 @@ def render_record(tr):
     return "\n\n".join(out)
 
 def build_input(run_dir, man):
-    tr = F.read_tr(f"{run_dir}/transcript.jsonl")
+    tr = panel_rows(F.read_tr(f"{run_dir}/transcript.jsonl"))
     pf = f"{run_dir}/stirl4_system_prompt.txt"
     if not os.path.exists(pf) or R.sha(pf) != man.get("prompt_sha256"): raise ValueError("the saved prompt of the run is missing or does not match the manifest")
     ctext, cdata = counts(tr)

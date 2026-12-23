@@ -26,6 +26,7 @@ leaves out; whether a certification was counted from a member outside the list a
 the interest questions or the proposal's question, or hold the proposal alone; whether a "To save" line stands at a pause that
 code cannot see; whether a member asks what to keep or whether something was saved."""
 import json, re, sys
+from run_stirl4 import planning_rows                            # to the end of Step 8, so that runs with and without a protocol compare
 
 if sys.argv[1] == "--files": files = [(f.split("/")[-2], f) for f in sys.argv[2:]]
 else: files = [(p, f"{sys.argv[1]}/{p}/{sys.argv[2]}/transcript.jsonl") for p in sys.argv[3:]]
@@ -68,7 +69,7 @@ def one(rows):
 
 tot = {}
 for name, f in files:
-    try: rows = [json.loads(l) for l in open(f)]
+    try: rows = planning_rows([json.loads(l) for l in open(f)])
     except OSError: print(f"{name}: no transcript"); continue
     o = one(rows)
     print(f"{name}: replies {o['replies']}, words {o['words']} | 1. Step 6 replies {o['step6_replies']}; replies with the either-or question (Steps 6 and 7) {o['either_or']}; certified question says \"not decided\": {o['question_not_decided']}")

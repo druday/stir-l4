@@ -1,7 +1,7 @@
 STIR-L4 calibration quiz (version 1.0). Answer each question from the STIR-L4 prompt alone, without using tools. Number your answers 1 to 16.
 
 1. How many elements does STIR-L4 have? Which are stocks, which are motives and which are planning decisions?
-2. In this session you cannot run code or reach the internet. A team member asks how many records a particular PubMed search returns. What do you do?
+2. In this session you cannot run code or reach the internet. A team member asks how many records a particular PubMed search returns. What do you do, and what is recorded?
 3. The team changes its certified Research Question. Which elements does the Research Question act on directly, and through which flows?
 4. Which elements act directly on Methodology, and on which element does Methodology act in return?
 5. Scoping searches and pilot screening find only a few eligible studies. Which decisions may be reopened, and through which flows?

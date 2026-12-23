@@ -359,7 +359,7 @@ def flow_builders(pmid):
 SEAT = {"C1": "Senior physician of the specialty", "L": "Senior health sciences librarian"}
 SEAT_C2 = {"A": "Second physician of the specialty", "B": "Nurse researcher in the specialty", "C": "Informatics nurse leader"}
 FLOW_KEYS = ("started", "ended", "stopped", "failed", "failure_state", "flags", "quiz", "pubmed_cap", "exchanges_to_seam", "step8_exchanges", "stirl4_commit",
-             "researcher_prompt", "models_set", "string_check", "certified_by")
+             "researcher_prompt", "models_set", "string_check", "certified_by", "protocol_certified", "protocol_exchanges", "protocol")
 def flow_summary(pmid, label):
     """What the review list needs: how the run ended, coverage of strings A, B and C (counts only) and the panel's medians."""
     d = f"{EV}/runs/{pmid}/{label}"; man = jload(f"{d}/manifest.json") or {}

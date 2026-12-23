@@ -14,7 +14,7 @@ pooled at least 90% and no review below 80%, applied to string C.
 
 What counts:
 - String C counts only for a run that run_full.run_state() calls finished: a manifest with failed false, an end time
-  and the certified stop text, whose final_plan.txt and transcript.jsonl are the files the manifest lists (run_panel.py
+  and one of the two stop texts of run_full.run_state, whose final_plan.txt and transcript.jsonl (and protocol.md, for a run to the protocol) are the files the manifest lists (run_panel.py
   uses the same test). A failed, unfinished or changed run is a failed review: 0 found, and the gate fails. That
   includes a run in which the assistant went on to Step 9 without a CERTIFY line (certified_without_line).
 - An arm counts as scored only when its final_plan.txt exists now and the string in scores.json is the string of that

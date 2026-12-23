@@ -15,6 +15,7 @@ A reader checks what code cannot judge: whether the role of the named member fit
 names the right limit, whether a removed term is named without its field tag, whether the named group is the right one, and whether a
 large removed term is another name, a member or a main heading of a concept at all (only those must be named)."""
 import json, re, sys
+from run_stirl4 import planning_rows                            # to the end of Step 8, so that runs with and without a protocol compare
 
 if sys.argv[1] == "--files": files = [(f.split("/")[-2], f) for f in sys.argv[2:]]
 else: files = [(p, f"{sys.argv[1]}/{p}/{sys.argv[2]}/transcript.jsonl") for p in sys.argv[3:]]
@@ -61,7 +62,7 @@ def add(**kw):
     for k, v in kw.items(): T[k] = T.get(k, 0) + v
 
 for name, f in files:
-    t = [json.loads(l) for l in open(f)]
+    t = planning_rows([json.loads(l) for l in open(f)])
     A = [(i, x.get("text", "")) for i, x in enumerate(t) if x.get("role") == "stirl4" and x.get("phase") != "A"]
     certified = lambda i: i > 0 and t[i - 1].get("role") == "researcher" and bool(re.search(r"^\W*CERTIFY ", t[i - 1].get("text", ""), re.M))
     s3 = [s for _, s in A if step(s) == "3"]; n_alone = sum(alone(s) for s in s3); tog = any(together(s) for s in s3)

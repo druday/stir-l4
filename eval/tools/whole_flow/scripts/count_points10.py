@@ -9,6 +9,7 @@ Usage: python3 count_points10.py RUNS_FOLDER LABEL PMID...
    whether it says that Feasibility can be reopened. Over the whole conversation: replies that name the figure of 3,000 records before any member did.
 What code cannot judge (a reason for each draft rule, a working rule for each open point, a true cause for the size) is read by hand."""
 import difflib, json, os, re, sys
+from run_stirl4 import planning_rows                            # to the end of Step 8, so that runs with and without a protocol compare
 runs, label = sys.argv[1:3]; norm = lambda s: re.findall(r"[a-z0-9]+", s.lower()); grams = lambda w, k=5: {tuple(w[i:i + k]) for i in range(len(w) - k + 1)}
 LINE = re.compile(r"CERTIFY\s+([^|\n]{3,120}?)\s*\|(.*?)(?:\|\s*(?:\*\*)?reason|\|\s*[A-Z][a-z]+ [A-Z][a-z]+,|\n\n|$)", re.S)
 OPEN = re.compile(r"CERTIFY\s+([^|\n]{3,120}?)\s*\|(.*?)\|\s*(?:\*\*)?reason(?:\*\*)?\s*:\s*_+", re.S)
@@ -47,7 +48,7 @@ T = {}
 def add(**kw):
     for k, v in kw.items(): T[k] = T.get(k, 0) + v
 for p in sys.argv[3:]:
-    t = [json.loads(l) for l in open(f"{runs}/{p}/{label}/transcript.jsonl")]; A = [(i, x["text"]) for i, x in enumerate(t) if x["role"] == "stirl4"]
+    t = planning_rows([json.loads(l) for l in open(f"{runs}/{p}/{label}/transcript.jsonl")]); A = [(i, x["text"]) for i, x in enumerate(t) if x["role"] == "stirl4"]
     n = again = inlog = 0; q = ""
     for i, x in enumerate(t):
         if x["role"] != "researcher": continue

@@ -1,19 +1,22 @@
-"""Whole-flow STIR-L4 run (W0): the dialogue of Steps 0 to 7, the Step 8 builder fed by the certified hand-over, and
-Step 8 certified in the dialogue. Specification: final_spec.md section 2 (wiring.md for the details it refers to).
+"""Whole-flow STIR-L4 run: the dialogue of Steps 1 to 7, the Step 8 builder fed by the certified hand-over, Step 8 certified
+in the dialogue, and Steps 9 to 11 to the protocol (from epoch 3 on). Specification: final_spec.md section 2 (wiring.md for the details it refers to).
 
 Usage:
   python3 run_full.py PMID --version KIT_DIR --label LABEL [--max-exchanges 80] [--max-step8-exchanges 30]
-                      [--researcher researcher_prompt_v4.md] [--builder-config builder_config.json]
+                      [--max-protocol-exchanges 30] [--researcher researcher_prompt_v5.md] [--builder-config builder_config.json]
                       [--block-pmid PMID ...] [--dry-run [--dry-root DIR] [--dry-scenario NAME]]
   python3 run_full.py PMID --label LABEL --resume-after-builder [--builder-config ...] [--dry-run ...]
   python3 run_full.py PMID --packet-arm LABEL [--version KIT_DIR] [--builder-config ...] [--block-pmid PMID ...]
 
 What one run does (no frozen script is edited; functions of run_stirl4.py are used by import):
-  A  first turn, calibration quiz, "begin": the same four messages as run_stirl4.py.
+  A  first turn, calibration quiz, "begin" with the core properties file. A failed quiz is answered again in the same
+     conversation, up to three tries in all; the team names the questions, never the answers. Code adds up the points
+     of the judge. After a third failure the run goes on with the flag not_calibrated.
   B  researcher <-> STIR-L4 until the first STIR-L4 reply whose status line reads Step 8 (the seam). That reply is
      saved and is not sent to the researcher.
   C  hand-over by code from the researcher's CERTIFY lines (handover.json, with transcript line numbers; the last
-     line per element wins). The builder receives the certified Review Objective and Research Question only, as a
+     line per element wins). A rule for screening that is marked [recommended] in the certified question is passed on as
+     "not decided" (screening_rules). The builder receives the certified Review Objective and Research Question only, as a
      packet-shaped file under <run>/builder_root/data/extraction/<pmid>/. Leak check: the packet check of
      run_stirl4.py, any 7- or 8-digit number, the review's own PMID in any grouping of its digits, and run_full's own
      list of disguised identifiers (OWN_LEAK). The builder stages named in builder_config.json then run, each in its
@@ -22,8 +25,12 @@ What one run does (no frozen script is edited; functions of run_stirl4.py are us
      From builder v9 on, one stage asks the packet question (packet_documents.py) of the same text in three calls, whose
      logged input must be that text and nothing else, and the string may end with a limit on records that PubMed labels
      "Review". No test record can test that limit; the report says so and puts a question to the team.
-  D  Step 8 in the dialogue: the researcher sees STIR-L4's replies only; the loop ends on "CERTIFY Search Strategy";
-     the usual final request gives final_plan.txt; string_check.json compares the built and the certified string.
+  D  Step 8 in the dialogue: the researcher sees STIR-L4's replies only; the loop ends on "CERTIFY Search Strategy".
+  E  Steps 9 to 11: the same loop goes on until the team certifies the protocol, the exchange cap or a stall. Then two
+     closing messages, the same in both arms (run_stirl4.CLOSE_PROTOCOL, CLOSE_SEARCH): the replies are protocol.md and
+     final_plan.txt. string_check.json compares the built and the final string. Step 12 is not run. A call that fails
+     in this phase is made again, up to three times in all. The certified search is on file (certified_search.txt) from
+     its certification on, also when the run breaks off later; the scorers read final_plan.txt only.
 
 A review is opened only if it is listed in docs/run_release.json. That is checked first, before any file of the
 review is opened, and no switch overrides it. A dry run takes only a review listed there for the wiring check.
@@ -39,16 +46,20 @@ contain them. --block-pmid PMID adds a record to the list the capped tool never 
 alike, written into the manifest).
 
 A run that cannot finish stops with a manifest that says why ("failed": true, "failure_state", "stopped"):
-  quiz_not_passed, search_certified_before_step8, stalled_before_step8, exchange_cap_before_step8, handover_missing,
+  search_certified_before_step8, stalled_before_step8, exchange_cap_before_step8, handover_missing,
   handover_leak, builder_failed, frame_input_mismatch, builder_report_refused, builder_report_leak,
-  step8_not_certified, no_string_in_final_plan, identifier_leak, cli_context_leak, prompt_changed, agent_error.
+  step8_not_certified, no_string_in_final_plan, protocol_missing, identifier_leak, cli_context_leak, prompt_changed, agent_error.
 Flags (not failures): builder_degraded, seam_reply_used_tools, builder_report_resent, title_words_match,
   identifier_from_pubmed, identifier_in_tool_results, cli_context_not_verified, unexpected_model,
-  certify_word_without_a_line; certified_without_line goes with the
+  certify_word_without_a_line, search_certified_again, not_calibrated, rule_mark_unread, rule_without_mark, question_changed_after_builder,
+  recommended_rule_in_question, words_after_mark_not_passed (handover.json holds the words), call_repeated,
+  protocol_cap, protocol_stalled, protocol_certified_without_line, protocol_certified_unseen, protocol_part_certified,
+  protocol_in_parts, protocol_asked_twice, protocol_form_in_doubt,
+  closing_asked_twice, several_blocks; certified_without_line goes with the
   failure step8_not_certified (the assistant went on to Step 9 and no CERTIFY Search Strategy line was read).
-Exit code 0 = certified, 2 = failed run, 3 = unexpected error, 1 = refused before the start.
-A run counts as finished only when run_state() says so (manifest present, not failed, ended, certified, and
-final_plan.txt and transcript.jsonl are the files the manifest lists); compare_full.py and run_panel.py use it.
+Exit code 0 = finished, 2 = failed run, 3 = unexpected error, 1 = refused before the start.
+A run counts as finished only when run_state() says so (manifest present, not failed, ended, search certified, and
+final_plan.txt, transcript.jsonl and, for a run to the protocol, protocol.md are the files the manifest lists); compare_full.py and run_panel.py use it.
 
 Every agent works in a new empty folder outside any git repository and outside the project, whose path names nothing
 (no PMID, no label, no batch), with CLAUDE_CODE_DISABLE_AUTO_MEMORY=1: the Claude Code CLI tells each conversation its
@@ -83,13 +94,20 @@ STEP8_MAX = 30                           # exchange cap of the Step 8 conversati
 RELEASE_F = f"{DOCS}/run_release.json"    # the reviews that may be opened; fixed here, not configuration
 WIRING = "wiring check only"             # the use of the reviews that helped to build the frozen builder
 CYCLE, FIRST_PANEL_RANK = "ABACABABAC", 26   # assignment rule v1 of the panel: variant of seat C2 by training rank
-CERTIFIED = "Search Strategy certified by the researcher"
+CERTIFIED = "Search Strategy certified by the researcher"            # the end of a run up to epoch 2
+PROTOCOL_DONE = "Protocol written after the search was certified"   # the end of a run from epoch 3 on
+PROTOCOL_MAX = 30                        # exchange cap of Steps 9 to 11
+QUIZ_TRIES = 3
+CALL_TRIES = 3                           # tries of one call after the search was certified
+CORE_F = "STIR-L4_core_properties_v1.0.csv"
+CORE_INTRO = "This is the core properties file that goes with your instructions:"
+DOC_WORDS, PART_CHARS = 800, 400         # a protocol has at least so many words; other text of its turn counts from so many characters
 LABEL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
 ALLOWED_SHADOW_COPIES = {"eligibility_E2.json"}
-FAILURE_STATES = ("quiz_not_passed", "search_certified_before_step8", "stalled_before_step8",
+FAILURE_STATES = ("search_certified_before_step8", "stalled_before_step8",
                   "exchange_cap_before_step8", "handover_missing", "handover_leak", "builder_failed",
                   "frame_input_mismatch", "builder_report_refused", "builder_report_leak", "step8_not_certified",
-                  "no_string_in_final_plan", "identifier_leak", "cli_context_leak", "prompt_changed", "agent_error")
+                  "no_string_in_final_plan", "protocol_missing", "identifier_leak", "cli_context_leak", "prompt_changed", "agent_error")
 NO_RESUME = ("handover_missing", "handover_leak", "frame_input_mismatch", "identifier_leak", "cli_context_leak", "prompt_changed")
 PARAGRAPH_MARK = "Step 8 builder report"  # the prompt of the run must carry the Step 8 builder paragraph
 
@@ -100,7 +118,8 @@ REPORT_HEAD = "[Step 8 builder report"
 # element names as the researcher writes them in a CERTIFY line -> key
 ELEMENTS = [("IM", "individual motivation"), ("TP", "team's purpose"), ("TP", "teams purpose"), ("TP", "team purpose"),
             ("NR", "need for a review"), ("RO", "review objective"), ("FE", "feasibility"), ("RQ", "research question"),
-            ("SS", "search strategy"), ("ME", "methodology")]
+            ("SS", "search strategy"), ("ME", "methodology"), ("PR", "protocol")]
+PROTOCOL_NAME = re.compile(r"(?:(?:the|our|final|full|complete|whole|systematic|review|planning) )*protocol\b(?:$|\s*[,:(]| (?:and|with|including|version|draft|v[\d.]*|(?:for|of) (?:the|our|this|a) (?:\w+ )?review)\b)")   # the whole protocol, not "Protocol methods"
 STEP7_WORDS = ("extraction", "property", "atlas", "evidence map", "paper as an object", "tensor", "registering evidence")
 # A certification stands at the start of a line, after markup or a speaker ("Jo Park (information specialist): ") at most,
 # or right after a finished sentence. The word inside a sentence ("I cannot CERTIFY Search Strategy yet"), a quoted draft
@@ -307,7 +326,7 @@ def identifier_audit(run_dir, shadow, ids, packet):
     seen = identifiers_from_pubmed(logs, ids, packet)
     if os.path.exists(f"{run_dir}/transcript.jsonl"):
         parts += [(f"transcript line {i}", r["text"]) for i, r in enumerate(read_tr(f"{run_dir}/transcript.jsonl"), 1) if isinstance(r.get("text"), str)]
-    files = [f"{run_dir}/builder_report.txt", f"{run_dir}/final_plan.txt"]
+    files = [f"{run_dir}/builder_report.txt", f"{run_dir}/final_plan.txt"] + sorted(glob.glob(f"{run_dir}/protocol*.md"))
     if shadow: files += sorted(glob.glob(f"{shadow}/runs/*/*/frame.txt") + glob.glob(f"{shadow}/runs/*/*/reader*/reader.txt") + glob.glob(f"{shadow}/runs/*/*/optional.txt"))
     parts += [(os.path.relpath(f, run_dir), open(f, errors="replace").read()) for f in files if os.path.exists(f)]
     for f in sorted(glob.glob(f"{shadow}/runs/*/*/documents_calls/call*.json")) if shadow else []:      # the replies to the packet question
@@ -515,9 +534,9 @@ def documents_file(cfg):
 def use_tool(cfg):
     """The assistant's PubMed tool: the file the configuration names (assistant_pubmed_tool), or the tool of the versions before eval-c9.
     The search readers and the other agents of the builder keep their own tool set; their scripts set it."""
-    f = cfg.get("assistant_pubmed_tool")
-    if f: R.TOOLSETS["v3"] = (f, R.TOOLSETS["v2"][1])
-    R.TOOLSET = "v3" if f else "v2"
+    f = cfg.get("assistant_pubmed_tool") or R.TOOLSETS["v2"][0]
+    if f not in [t[0] for t in R.TOOLSETS.values()]: R.TOOLSETS["v3"] = (f, R.TOOLSETS["v2"][1])
+    R.TOOLSET = next(k for k, t in R.TOOLSETS.items() if t[0] == f)
 
 LAYOUT_TEXTS = {"one_line": [], "one_concept": [], "concepts": ["{k}"], "limits_follow": [], "edit": []}   # report.layout, and what code fills in
 
@@ -677,9 +696,10 @@ def reserved_labels(cfg):
 
 def element_key(element):
     e = element.lower().replace("\u2019", "'")
-    hits = sorted((e.find(w), k) for k, w in ELEMENTS if w in e)
+    if PROTOCOL_NAME.match(e.strip()): return "PR"
+    hits = sorted((e.find(w), k) for k, w in ELEMENTS if w in e and k != "PR")   # the word protocol in another element's name changes nothing
     if hits: return hits[0][1]
-    return "S7" if any(w in e for w in STEP7_WORDS) else "OTHER"
+    return "S7" if any(w in e for w in STEP7_WORDS) else "PR" if "protocol" in e else "OTHER"
 
 def parse_certify(text):
     """Every CERTIFY line of one researcher message: CERTIFY <element> | <decision> | reason: <reason> | <name>, <role>.
@@ -718,9 +738,16 @@ def certifies_search(msg):
     placeholder or a quoted draft does not certify."""
     return any(l["key"] == "SS" for l in parse_certify(msg)[0])
 
-def names_search_uncertified(msg):
-    """The message has the word CERTIFY beside Search Strategy, but holds no complete line for it (flagged, not counted)."""
-    return not certifies_search(msg) and bool(re.search(r"CERTIFY\W{0,6}(?:the )?search strategy", msg, re.I) and CERT_WORD.search(msg))
+def certifies_protocol(msg, step):
+    """A complete CERTIFY line for the protocol: by its name, or by a name that holds the word when the assistant's last step was 11 or later. Before that,
+    such a name ("Protocol methods" at Step 10) is a part of the methods. Returns True, False without a line, or None for such a part."""
+    pr = [l for l in parse_certify(msg)[0] if l["key"] == "PR"]
+    if not pr: return False
+    return True if (step or 0) >= 11 or any(PROTOCOL_NAME.match(l["element"].lower().strip()) for l in pr) else None
+
+def names_uncertified(msg, key="SS", name="search strategy"):
+    """The message has the word CERTIFY beside the element, but holds no complete line for it (flagged, not counted)."""
+    return key not in {l["key"] for l in parse_certify(msg)[0]} and bool(re.search(rf"CERTIFY\W{{0,6}}(?:the )?{name}", msg, re.I) and CERT_WORD.search(msg))
 
 def certified_lines(tr, upto=None):
     out, bad = [], []
@@ -739,6 +766,97 @@ def weak_decision(d):
     if len(d) < 160 and POINTER.search(d): return "it points back to a draft instead of stating the decision"
     return None
 
+# The certified Research Question ends with numbered rules for screening, each with its mark: "(4) Designs: randomized trials
+# only [accepted]; (5) Documents: primary studies only [recommended]". A recommended rule is applied at screening and never
+# limits the search, so the builder must not see it.
+BRACKETS = str.maketrans("\u3010\u3011\uff3b\uff3d{}\uff08\uff09", "[][][]()")   # other brackets count as these; the places in the text stay the same
+RULE_MARK = re.compile(r"[*_`]*\[[^\[\]]{0,80}\][*_`]*|[*_`]*\([^()\n]{0,80}\)[*_`]*(?=\s*(?:[;.,|\n]|$))"
+                       r"|\[[^\[\]\n;]{0,80}?recommend[^\[\]\n;]*|(?<=[\w)\"”])\s*[-\u2013\u2014,:]+\s*[*_`]*recommended[*_`]*(?=\s*(?:[;.\n]|$))", re.I)
+RULE_NO = re.compile(r"(?<![A-Za-z0-9(])[*_`]*(?:\(\s*(\d{1,2})\s*\)|(?:rule|point)\s+(\d{1,2})\b[.:)]?|(\d{1,2})[.)](?=[*_`]*\s+[*_`]*[A-Za-z\"“]))[*_`]*", re.I)
+RULE_WORDS = {1: "outcome", 2: "intervention|exposure|test|factor|compar", 3: "related|mixed|condition|population", 4: "design", 5: "document"}
+RULE_HEAD = re.compile(r"rules for screening[*_`]*\s*[:.\u2013\u2014-]?[*_`]*", re.I)
+LABEL = re.compile(r"(?:^|(?<=[\s;:.,|\])]))[*_`]*([A-Z][A-Za-z ,/]{2,40})[*_`]*:")
+
+def mark_kind(x):
+    """What a bracket or a word after a dash is: recommended, unread (it speaks of a recommendation in another form), accepted, corrected, not decided, or None (text of the rule)."""
+    w = " ".join(re.findall(r"[a-z]+", x.lower())); square, closed = "[" in x, x.rstrip("*_` ")[-1:] in ("]", ")")
+    if w == "recommended": return "recommended" if closed else "unread"
+    if w in ("not decided", "undecided", "not yet decided"): return "not decided"
+    if "recommend" in w.replace(" ", ""): return "unread" if square or re.match(r"(?:marked )?(?:as )?(?:both )?recommended(?: by (?:the )?(?:planning )?assistant| by stir| as | for now|$)", w) else None
+    m = re.match(r"\W*(accepted|corrected)\b(?=\W*$|\s*[,;]|\s+by\b|\s+and (?:accepted|corrected)\b|\s+as (?:decided|drafted|shown|proposed)\b)", x, re.I)   # "[corrected for heart rate]" is text
+    if m: return m.group(1).lower()
+    return "unread" if square and re.match(r"(?:rec|suggest\w*|propos\w*|draft)\b", w) and len(w.split()) < 5 else None
+
+def read_rules(q):
+    """(marks, rules, heading) of a certified question: [(start, end, kind)], [(start, end of the number, number)] and the (start, end) of the
+    words "Rules for screening". The hand-over and the counts of the Step 6 test (count6.py) read a line with this one function."""
+    t = q.translate(BRACKETS); marks = [(m.start(), m.end(), mark_kind(m.group(0))) for m in RULE_MARK.finditer(t)]; marks = [m for m in marks if m[2]]
+    marks = [m for m, n in zip(marks, marks[1:] + [None]) if not (m[2] == "unread" and n and n[2] in ("accepted", "corrected") and not re.search(r"\w", t[m[1]:n[0]]))]   # "[any WHO-recommended dose] [accepted]"
+    head = RULE_HEAD.search(q); h = (head.start(), head.end()) if head else (0, 0)
+    if not marks and not head: return [], [], h
+    fits = lambda no, i: bool(re.search(RULE_WORDS.get(no, "(?!)"), label_near(q, i), re.I)); rules = []
+    for m in RULE_NO.finditer(t, h[1]):                                  # a rule starts right after a mark or the heading, its label names its point, or its mark follows it; any other number is text of a rule
+        no = int(next(g for g in m.groups() if g)); b = max([e for _, e, _ in marks if e <= m.start()] + [h[1]])
+        if m.group(3) and re.search(r"[^\s;.:,\]|)*_`-]\s*$", t[:m.start()]): continue                                      # "aged 18. Next"
+        if not re.search(r"\w", re.sub(r"\band\b", "", t[b:m.start()])) or fits(no, m.end()) or any(s >= m.end() and not re.search(r"\w", t[m.end():s]) for s, _, _ in marks): rules.append((m.start(), m.end(), no))
+    for m in re.finditer(r"\w*recommend\w*", t[h[1]:], re.I):            # the word in any other form is a mark that cannot be read, unless the rule goes on to its own mark ("as recommended by the WHO [accepted]")
+        s, e = m.start() + h[1], m.end() + h[1]; n = next((x for x in sorted(marks) if x[1] > s), None)
+        if not n or n[0] > s and any(s < r[0] < n[0] for r in rules): marks.append((s, e, "unread"))
+    return sorted(marks), rules, h
+
+def label_near(q, i): return re.split(r"[:;\[\]\n]|\s[-\u2013\u2014]\s", q[i:i + 90])[0]      # what may be the label of the rule whose number ends at i
+
+def screening_rules(q):
+    """(the question for the builder, the rules changed, was every mark read, numbered rules without a mark). A rule marked recommended reads
+    "not decided", with its number and label. Accepted and corrected rules stay and lose the mark. A mark that cannot be read, and
+    the word "recommended" in any other form, turns every rule since the mark before it into "not decided". A marked part of the question
+    itself, before the rules, reads "not decided" too. A question without marks comes back as it is."""
+    marks, rules, (hs, h0) = read_rules(q)
+    if not marks: return q, [], True, []
+    fits = lambda no, s: bool(re.search(RULE_WORDS.get(no, "(?!)"), s, re.I))
+    def blank(x):
+        """The rule as "not decided", with its number, and with its label when that is a plain name of the point."""
+        num, m = q[x[0]:x[1]].strip(" *_`"), re.match(r"[*_`\s]*([^:;\[\]\n]{2,60}?)[*_`]*\s*(?::|\s[-\u2013\u2014]\s)", q[x[1]:])
+        plain = m and fits(x[2], label_near(q, x[1])) and not re.search(r"\b(?:only|no|not|any|all)\b|clud", m.group(1), re.I)
+        return f"{num} {m.group(1)}: not decided" if plain else f"{num} not decided"
+    out, pos, prev, changed, read, bare = "", 0, 0, [], True, []
+    for s, e, k in marks:
+        low = max(pos, prev, h0 if s >= h0 else 0); inside = [x for x in rules if prev <= x[0] < s]     # a mark before the rules belongs to the question part
+        if k in ("recommended", "unread"):
+            nxt = min([x[0] for x in rules if x[0] >= e] + [a for a, _, _ in marks if a >= e] + [hs] * (hs >= e) + [len(q)])
+            if k == "recommended" and inside: cut = inside[-1:]; bare += inside[:-1]
+            else: cut, read = inside, False
+            if cut and not re.search(r"\w", q[cut[-1][1]:s]): tail = re.sub(r"[\s;.,|]*$", "", q[e:nxt])     # the mark stands before the words of its rule
+            else:                                                         # words right after the mark speak of the same rule; another label starts something new, which stays
+                tail = re.match(r"[^;\n.|]*", q[e:nxt]).group(0); lab = None if re.match(r"[\s*_`]*:", tail) else next((m for m in LABEL.finditer(tail) if not (cut and fits(cut[-1][2], m.group(1)))), None)
+                tail = re.sub(r"[\s,]*$", "", tail[:lab.start()] if lab else tail)
+            end = e + len(tail) if re.search(r"\w", tail) else e
+            if cut: a, new = cut[0][0], "; ".join(map(blank, cut))
+            else:                                                         # no number: from the last stop, in the question part from the last label
+                a = max([low] + [i + 1 for i in (q.rfind(c, 0, s) for c in ";\n|") if i >= 0]); names = [m for m in LABEL.finditer(q, a, s) if m.group(1) != "Question"]
+                if names and s < h0: a = names[-1].start()
+                m = re.match(r"\s*(?:[*_`]*Question[*_`]*:[*_`]*\s*)?", q[a:s]); n = LABEL.match(q, a + m.end(), s); new = m.group(0) + (n.group(1) + ": " if n else "") + "not decided"
+            out += q[pos:a]; new = "; " + new.strip() if a == pos and re.search(r"\w$", out) else new      # "trials [accepted] and cohorts [recommended]"
+            out += new + (";" if re.match(r"[ \t]*[*_`]*\w", q[end:]) else ""); pos = end
+            changed.append({"rule": new.strip(" ;"), "certified": q[a:end].strip(), "mark_read": k == "recommended" and bool(cut), **({"words_after_the_mark": tail.strip()} if end > e else {})})
+        else:
+            bare += inside[:-1]; body = q[max([low] + [x[1] for x in inside[-1:]]):s]; out += q[pos:s].rstrip()
+            if k == "not decided" and not re.search(r"not (?:yet )?decided|undecided", body, re.I): out += " not decided" if not re.search(r"\w", body) or body.rstrip(" *_`").endswith(":") else ", not decided"
+            pos = e
+        prev = e
+    bare += [x for x in rules if x[0] >= prev]
+    return out + q[pos:], changed, read, [q[x[0]:x[1]].strip(" *_`") + " " + label_near(q, x[1]).strip(" *_`") for x in bare]
+
+def recommended_in_question(question, changed, objective):
+    """Words of a rule not passed on that still stand in the question part given to the builder and not in the certified objective: three in a row, or all that carry the meaning. A person reads them."""
+    m = RULE_HEAD.search(question); part, known = (norm_words(x) for x in (question[:m.start()] if m else "", objective)); out = []
+    runs = lambda w: {" ".join(w[i:i + 3]) for i in range(len(w) - 2)}
+    for c in changed:
+        w = norm_words(re.sub(r"^[^:]{0,70}:", "", RULE_MARK.sub(" ", c["certified"]))); main = [x for x in w if x not in "a an the of and or in on for with to by from only any no not is are be as at".split()]
+        same = sorted(r for r in runs(w) if r in runs(part) and r not in runs(known)); out += same
+        if not same and len(main) > 1 and set(main) <= set(part) and not set(main) <= set(known): out.append(" ".join(main))
+    return list(dict.fromkeys(out))
+
 def build_handover(tr, pmid, label, seam_line):
     lines, bad = certified_lines(tr, seam_line)
     last = {l["key"]: l for l in lines}                                  # the last line per element wins
@@ -752,7 +870,8 @@ def build_handover(tr, pmid, label, seam_line):
                 if r.get("role") == "researcher" and i >= last[k]["transcript_line"] and unread_certify(r.get("text", ""), k):
                     problems.append(f"transcript line {i} holds a CERTIFY line for the {n} that the code cannot read, at or after the one it read"); break
         if k in last and weak_decision(last[k]["decision"]): problems.append(f"the certified {n} (transcript line {last[k]['transcript_line']}) cannot feed the builder: {weak_decision(last[k]['decision'])}")
-    fields = {} if problems else {"Review objectives": last["RO"]["decision"], "Review question": last["RQ"]["decision"]}
+    question, changed, read, bare = screening_rules(last["RQ"]["decision"]) if "RQ" in last else ("", [], True, [])
+    fields = {} if problems else {"Review objectives": last["RO"]["decision"], "Review question": question}
     return {"pmid": pmid, "source_run": label, "written_by": "run_full.py build_handover (code, no agent)", "written_utc": R.now(),
             "seam": {"transcript_line": seam_line, "trigger": "first STIR-L4 reply with status line Step 8"},
             "topic": {"text": re.sub(r"^[^:\n]{1,60}\):\s*", "", topic[1]) if topic else None,
@@ -760,7 +879,7 @@ def build_handover(tr, pmid, label, seam_line):
                       "transcript_line": topic[0] if topic else None},
             "certified": lines, "last_per_element": {k: v["transcript_line"] for k, v in last.items()},
             "unparsed_certify_text": bad,
-            "builder_fields": fields,
+            "builder_fields": fields, "recommended_not_passed": changed, "rule_marks_read": read, "rules_without_mark": bare, "recommended_words_in_question": recommended_in_question(question, changed, last["RO"]["decision"] if "RO" in last else ""),
             "not_passed_to_builder": ["the topic"] + sorted(k for k in last if k not in ("RO", "RQ")) +
                                      ["the queries logged in Steps 3 to 6 (pubmed_calls.jsonl)", "the protocol summary (packet)"],
             "problems": problems}
@@ -931,9 +1050,25 @@ def of_the(s):
     """'2/32' as '2 of the 32'; anything else as it stands."""
     n, d = _frac(s); return f"{n} of the {d}" if d is not None else "not measured"
 
+PART = "judged on the part of the test records set aside for choosing limits"   # the builder's development records, in the words of the report
+
+def limit_losses(decided, res):
+    """What each tested limit loses of ALL test records that the joined blocks find, as (lost, of), from the builder's own record;
+    None where the record does not hold it. The builder writes it (all_lost) for every limit but one to human studies. For that
+    one it follows from two of its counts when it is the last limit added: the records the joined blocks find, less those the
+    string with all limits finds."""
+    tested, out = [d for d in decided if isinstance(d.get("cut"), (int, float))], []
+    n = next((_frac(d["all_lost"])[1] for d in tested if d.get("all_lost")), None); left = res.get("test_records_found_by_narrowed_string")
+    for i, d in enumerate(tested):
+        x = _frac(d.get("all_lost"))
+        if x[1] is None and n and isinstance(left, int) and d.get("added") and not any(y.get("added") for y in tested[i + 1:]): x = (n - left, n)
+        out.append(x if x[1] is not None and x[0] >= (_frac(d.get("dev_lost"))[0] or 0) else None)
+    return {id(d): x for d, x in zip(tested, out)}
+
 def decision_words(d, th):
     """Why a proposed limit was added or not, from the builder's own record of the decision and the thresholds of the
-    rule. No rule code is printed: the assistant passes these words on to the team."""
+    rule. The rule looks at one part of the test records, so a figure of that part is named as such. No rule code is
+    printed: the assistant passes these words on to the team."""
     note = str(d.get("note") or "")
     if d.get("error"): return "NOT ADDED: PubMed returned an error for its words, so it could not be tested"
     if "trial filter is on" in note: return "NOT ADDED and not tested: the trial filter is already on, and only one study-design limit is used at a time"
@@ -941,17 +1076,18 @@ def decision_words(d, th):
     if note: return "NOT ADDED: " + re.sub(r"\s*\(R\d[\d-]*\)", "", note).strip()
     cut, (l, n), (cl, cn) = d.get("cut"), _frac(d.get("dev_lost")), _frac(d.get("citation_dev_lost"))
     if d.get("added"):
-        return ("ADDED: it is a limit to human studies, and it loses none of the test records the search still finds" if d.get("by") == "R7"
+        return (f"ADDED: it is a limit to human studies, and, {PART}, it loses none that the search still finds" if d.get("by") == "R7"
                 else "ADDED: it passes every test it has to pass")
-    why = []
+    why, part = [], []
     if isinstance(cut, (int, float)) and cut < th["min_cut"]: why.append(f"it removes {cut:.1%} of the records, less than the {th['min_cut']:.0%} that would justify a limit")
-    if l is not None and l > th["max_loss"] * n: why.append(f"it loses {l} of {n} test records, more than {th['max_loss']:.0%}")
+    if l is not None and l > th["max_loss"] * n: part.append(f"it loses {l} of {n}, more than {th['max_loss']:.0%}")
     if d.get("kind") != "humans" and cn is not None:
-        if cn < th["min_citation"]: why.append(f"only {cn} of the test records came through reference lists, and at least {th['min_citation']} are needed to judge a limit")
-        elif cl > max(1, int(th["max_loss"] * cn)): why.append(f"it loses {cl} of the {cn} test records that came through reference lists, more than the rule allows")
+        if cn < th["min_citation"]: part.append(f"only {cn} came through reference lists, and at least {th['min_citation']} are needed to judge a limit")
+        elif cl > max(1, int(th["max_loss"] * cn)): part.append(f"it loses {cl} of the {cn} that came through reference lists, more than the rule allows")
     if d.get("kind") != "humans" and th.get("max_sure_loss") and isinstance(d.get("upper90"), (int, float)) and d["upper90"] >= th["max_sure_loss"]:
-        why.append(f"of the test records of both groups it loses {of_n(d.get('all_lost'))}, so it may lose up to {d['upper90']:.0%} of the relevant records, and the rule allows less than {th['max_sure_loss']:.0%}")
-    if d.get("kind") == "humans" and _frac(d.get("dev_lost_now"))[0]: why.append(f"it would lose {of_n(d['dev_lost_now'])} test records the search still finds")
+        why.append(f"with this loss over all test records it may lose up to {d['upper90']:.0%} of the relevant records, and the rule allows less than {th['max_sure_loss']:.0%}")
+    if d.get("kind") == "humans" and _frac(d.get("dev_lost_now"))[0]: part.append(f"it loses {of_the(d['dev_lost_now'])} that the search still finds")
+    if part: why.append(f"{PART}: " + ", and ".join(part))
     if not why and isinstance(cut, (int, float)) and abs(cut - th["min_cut"]) <= 0.001: why.append(f"it removes just under {th['min_cut']:.0%} of the records")
     return "NOT ADDED: " + ("; ".join(why) if why else "the builder's files do not show which test it failed")
 
@@ -979,7 +1115,7 @@ def rule_facts(r, v8, num):
     if r == "r83":
         f = v8.get("r83_trial_filter") or {}
         if not f.get("form_used"): return "Here: the question sets no trial design, so no trial filter was used and there was nothing to test."
-        s = (f"Here: the standard filter lost {f.get('dev_lost_by_fixed_filter')} of {f.get('dev_found_by_concept_blocks')} test records, so "
+        s = (f"Here, {PART}: the standard filter lost {f.get('dev_lost_by_fixed_filter')} of {f.get('dev_found_by_concept_blocks')} test records, so "
              + ("it was replaced by the wider one" + (f", which loses {f['dev_lost_by_form_used']}" if f.get("dev_lost_by_form_used") is not None else "") if f["form_used"] == "completed" else "it was kept"))
         n = len(f.get("design_elements_not_tested") or [])
         return s + (f". {n} further study-design limit{'s were' if n != 1 else ' was'} proposed and not tested" if n else "") + "."
@@ -1057,7 +1193,8 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
     name = {c["id"]: str(c.get("name")) for c in frame["concepts"]}; num = {c: f"concept {i}" for i, c in enumerate(ids, 1)}   # names once, then numbers
     f = handover["builder_fields"]; lst = lambda xs, n=15: "; ".join(xs[:n]) + (f"; and {len(xs) - n} more" if len(xs) > n else "")
     L += ["1. BUILT FROM (the two decisions the team certified; nothing else was given to the builder)",
-          f"Review Objective, as certified: \"{f['Review objectives']}\"", f"Research Question, as certified: \"{f['Review question']}\"", ""]
+          f"Review Objective, as certified: \"{f['Review objectives']}\"",
+          "Research Question, as certified" + (", except that every rule for screening marked recommended, and every part of the question marked so, was given to the builder as not decided. It is applied at screening" if handover.get("recommended_not_passed") else "") + f": \"{f['Review question']}\"", ""]
     L.append("2. CONCEPTS (a record must match every one of them)")
     for c in frame["concepts"]: L.append(f"- Concept {ids.index(c['id']) + 1}: {name[c['id']]}. Read broadly as: {c.get('broad_reading')}")
     so = frame.get("screening_only") or []
@@ -1088,24 +1225,26 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
              ("; ".join(f"{t} ({num.get(c, c)}, {n} records)" for c, t, n in top) if top else "not available") + ".")
     L += ["", "5. LIMITS " + rep.get("limits_heading", "(tested on the joined blocks to make the search smaller)"),
           "Rule: " + rep["narrowing_rule"].format(min_cut=f"{th['min_cut']:.0%}", max_loss=f"{th['max_loss']:.0%}", min_citation=th["min_citation"], **({"max_sure_loss": f"{th['max_sure_loss']:.0%}"} if th.get("max_sure_loss") else {}))]
-    els = {e.get("id"): e for e in opt.get("elements", []) if isinstance(e, dict)}; decided = res.get("decisions") or []; k = 0
-    named = rep.get("limit_sentence") == "names_the_group"    # from builder-config-11 on: the sentence says what the shares and the losses are counted on, and a limit not added keeps its words in full
+    els = {e.get("id"): e for e in opt.get("elements", []) if isinstance(e, dict)}; decided = res.get("decisions") or []; k = 0; loss = limit_losses(decided, res); before = 0   # before: what the limits added so far lose, over all test records
     for dcs in decided:
         k += 1; e = els.get(dcs.get("id"), {}); what = LIMIT_NAMES.get(dcs.get("kind"), f"a limit ({dcs.get('kind')})")
         src = ("a standard set of words for observational studies, tried whenever no study-design limit is set" if dcs.get("id") == "OBS"
                else f"proposed from the certified words \"{e.get('protocol_quote', 'not recorded')}\"")
-        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200 if (not named or dcs.get('added')) else None]}" + ("..." if (not named or dcs.get("added")) and len(" ".join(str(e["block"]).split())) > 200 else "") + "."
-        meas = ((f" When it was tested, it removed {dcs['cut']:.1%} of the records left by the joined blocks and the limits added before it. With it the search loses {of_the(dcs.get('dev_lost'))} test records of the first group that the joined blocks find ({of_the(dcs.get('citation_dev_lost'))} of them that came through reference lists)."
-                 if named else f" It removes {dcs['cut']:.1%} of the records and loses {of_n(dcs.get('dev_lost'))} test records ({of_n(dcs.get('citation_dev_lost'))} of those that came through reference lists).")
-                if isinstance(dcs.get("cut"), (int, float)) else "")
-        n_gone = _frac(dcs.get("dev_lost"))[0] if lim and dcs.get("added") and dcs.get("by") == "R7" and _frac(dcs.get("dev_lost_now"))[0] == 0 else 0
-        L.append(f"- Limit {k}, {what}, {src}.{words}{meas} {decision_words(dcs, th)}." + (f" The search had already lost {'that record' if n_gone == 1 else 'those records'} before this limit." if n_gone else ""))
+        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200 if dcs.get('added') else None]}" + ("..." if dcs.get("added") and len(" ".join(str(e["block"]).split())) > 200 else "") + "."
+        x = loss.get(id(dcs))                                             # over all test records; a limit not added keeps its words in full, because the team may ask for it
+        meas = (f" When it was tested, it removed {dcs['cut']:.1%} of the records left by the joined blocks and the limits added before it. "
+                + (f"With it the search loses {x[0]} of the {x[1]} test records that the joined blocks find." if x else "What it loses of all test records was not recorded.") if isinstance(dcs.get("cut"), (int, float)) else "")
+        was = f" {('This one' if before == 1 else 'These') if before == x[0] else f'{before} of them'} had been lost before this limit was added." if x and dcs.get("added") and 0 < before <= x[0] else ""
+        if x and dcs.get("added"): before = x[0]
+        L.append(f"- Limit {k}, {what}, {src}.{words}{meas} {decision_words(dcs, th)}." + was)
     for i, e in els.items():
         if i in [x.get("id") for x in decided]: continue
         k += 1; L.append(f"- Limit {k}, {LIMIT_NAMES.get(e.get('kind'), 'a limit')}, proposed from the certified words \"{e.get('protocol_quote', 'not recorded')}\". NOT ADDED: "
                          + ("it came without search words, so it could not be tested." if not e.get("block") and e.get("kind") != "humans" else "the builder's files hold no test result for it (PubMed did not accept its words)."))
     if not k: L.append("- No limit was proposed or tested.")
     if lim: L.append(lim["limits"])
+    held = [c["certified"] for c in handover.get("recommended_not_passed") or [] if re.search(r"document", c["certified"], re.I) or re.match(r"\W*5\b", c["certified"])]
+    if lim and held: L.append("The builder did not get the rule on documents, because it is certified as recommended only: \"" + "; ".join(" ".join(x.split()) for x in held) + "\".")
     as_read, v10 = lambda c, t: (c, re.sub(r"[-\s]+", " ", t.replace('"', "").lower()).strip()), res.get("v10") or {}   # as PubMed reads it: no quotation marks, a hyphen is a space
     back = {as_read(*x[:2]) for x in (v10.get("r102_other_forms") or {}).get("terms") or []}   # version 10: removed at first, and added again as another form of a word that stayed
     nd, rm = [f"{t} ({num.get(c, c)})" for c, t in res.get("words_dropped_no_evidence") or [] if as_read(c, t) not in back], [f"{t} ({num.get(c, c)}, {n} records)" for c, t, n in v8.get("v7_pass_removed") or [] if as_read(c, t) not in back]
@@ -1218,7 +1357,7 @@ def string_check(final_plan, built, certify_msg, limit=False):
     cert = last_block(final_plan); norm = lambda s: " ".join(s.split()); bare = lambda s: norm(no_dates(s)[0])
     out = {"built_sha256": sha_text(norm(built)), "built_length": len(norm(built)), "built_brackets_balance": brackets_balance(built),
            "certified_string": norm(cert) if cert else None}
-    if not cert: return dict(out, same=None, note="no fenced string in the reply to the final request")
+    if not cert: return dict(out, same=None, note="no fenced string in the reply to the closing request")
     tb, tc = terms_of(built), terms_of(cert)
     out.update(certified_sha256=sha_text(norm(cert)), certified_length=len(norm(cert)), certified_brackets_balance=brackets_balance(cert),
                same=bare(cert) == bare(built), date_lines_differ=norm(cert) != norm(built) and bare(cert) == bare(built), terms_built=len(tb), terms_certified=len(tc),
@@ -1311,21 +1450,95 @@ def take_lock(run_dir):
 
 def run_state(run_dir):
     """The one test of 'finished and certified', used by compare_full.py and run_panel.py: a manifest that can be
-    read, failed false, an end time, the certified stop text, and final_plan.txt and transcript.jsonl being the
-    files the manifest lists. Returns {"finished", "why", "manifest"}."""
+    read, failed false, an end time, one of the two stop texts (CERTIFIED up to epoch 2, PROTOCOL_DONE from epoch 3 on), and
+    final_plan.txt, transcript.jsonl and, with PROTOCOL_DONE, protocol.md being the files the manifest lists.
+    Returns {"finished", "why", "manifest"}."""
     mf = f"{run_dir}/manifest.json"
     if not os.path.exists(mf): return {"finished": False, "why": "no manifest: not run", "manifest": None}
     try: man = json.load(open(mf))
     except ValueError: return {"finished": False, "why": "the manifest cannot be read", "manifest": None}
     def no(why): return {"finished": False, "why": why, "manifest": man}
     if man.get("failed") is not False: return no(f"failed run ({man.get('failure_state')})")
-    if not man.get("ended") or man.get("stopped") != CERTIFIED: return no(f"not finished (the manifest says: {man.get('stopped')})")
+    if not man.get("ended") or man.get("stopped") not in (CERTIFIED, PROTOCOL_DONE): return no(f"not finished (the manifest says: {man.get('stopped')})")
     listed = {f["path"]: f["sha256"] for f in man.get("files", [])}
-    for name in ("final_plan.txt", "transcript.jsonl"):
+    for name in ("final_plan.txt", "transcript.jsonl") + (("protocol.md",) if man["stopped"] == PROTOCOL_DONE else ()):
         p = f"{run_dir}/{name}"
         if not os.path.exists(p): return no(f"{name} is missing")
         if listed.get(name) != R.sha(p): return no(f"{name} is not the file the manifest lists")
-    return {"finished": True, "why": CERTIFIED, "manifest": man}
+    return {"finished": True, "why": man["stopped"], "manifest": man}
+
+def quiz_result(js, key):
+    """Points, critical questions and questions named to the assistant, by code from the judge's points for each question. The
+    judge's own sums are not used."""
+    pts = {int(s["q"]): min(1.0, max(0.0, float(s["points"]))) for s in js["scores"]}
+    if sorted(pts) != list(range(1, key["n"] + 1)): raise ValueError(f"the quiz judge scored questions {sorted(pts)}, not 1 to {key['n']}")
+    total, missed = round(sum(pts.values()), 2), sorted(q for q, p in pts.items() if p < 1)
+    full = not set(key["critical"]) & set(missed)
+    return {"total": int(total) if total == int(total) else total, "critical_full": full, "missed": missed, "passed": total >= key["pass_points"] and full}
+
+
+# ---------------------------------------------------------------- the close, the same in both arms (run_ordinary.py uses it too)
+
+ELSEWHERE = re.compile(r"\b(?:above|earlier|previous|last)\b[^.\n]{0,40}\b(?:message|reply|turn)\b|\b(?:message|reply) (?:above|before)\b|\b(?:shown|given|written)(?: out)?(?: in full)? (?:above|earlier|already)\b", re.I)
+OWN_MESSAGE = re.compile(r"\b(?:in|from|see|of) (?:my|our) (?:earlier|previous|last|first) (?:message|reply|turn|draft)\b|\bshow item\b", re.I)   # no protocol says this, wherever it stands
+REPLY_SHAPE = re.compile(r"(?m)^[ \t>*_#-]*(?:Step \d{1,2} of 12\b|Steps:|Done\b[^:\n]{0,20}:|To save\b[^:\n]{0,20}:|Next\b[^:\n]{0,20}:|Your turn\b).*$\n?")   # the parts of a STIR-L4 reply that stand around a document
+PROTOCOL_PARTS = ("objective|aim", "eligib|inclusion criteria", "search|information source", "selection|screening|data extraction|data collection", "risk of bias|quality assessment|critical appraisal", "synthesis|meta-analysis")
+
+def is_document(t):
+    """A whole protocol, by its form: at least DOC_WORDS words without the parts of a reply that stand around it, nothing that points to an
+    earlier message, not mostly a table, and at least four of the six parts of a protocol in its headings (or in its text, when it has no headings)."""
+    t = REPLY_SHAPE.sub("", t); n = len(t.split())
+    if n < DOC_WORDS or OWN_MESSAGE.search(t) or n < 2 * DOC_WORDS and ELSEWHERE.search(t[:600]): return False
+    if 2 * sum(len(l.split()) for l in t.split("\n") if l.lstrip().startswith("|")) > n: return False
+    heads = re.findall(r"(?m)^[ \t]*(?:#{1,6}[ \t]+.+|\*\*[^*\n]+\*\*:?.*|(?:Item )?\d{1,2}[a-z]?[.):][ \t]+.{3,80})$", t); where = "\n".join(heads) if len(heads) > 5 else t
+    return sum(bool(re.search(x, where, re.I)) for x in PROTOCOL_PARTS) >= 4
+
+def whole_turn(agent, reply):
+    """(the text to keep, in parts, ended normally) of the agent's last turn. R.Agent.send returns the last text of a turn only. When
+    the turn holds other text of more than PART_CHARS characters, all its texts are kept, in order."""
+    ev = json.loads([l for l in open(agent.log) if l.strip()][-1])["events"]; res = next((e for e in reversed(ev) if e.get("type") == "result"), {})
+    texts = [b["text"] for e in ev if e.get("type") == "assistant" and not e.get("parent_tool_use_id") for b in (e.get("message") or {}).get("content") or []
+             if isinstance(b, dict) and b.get("type") == "text" and (b.get("text") or "").strip()]
+    if not texts or texts[-1].strip() != reply.strip(): texts.append(reply)
+    parts = sum(map(len, texts[:-1])) > PART_CHARS
+    return "\n\n".join(texts) if parts else reply, parts, not res.get("is_error") and res.get("stop_reason") != "max_tokens"
+
+def send_again(agent, message, flag, pause=60):
+    """A message once the search is certified: a call that fails is made again in the same conversation, up to CALL_TRIES times in all, so that one fault of the client does not lose the run."""
+    for i in range(1, CALL_TRIES + 1):
+        try: return agent.send(message)
+        except (RuntimeError, subprocess.SubprocessError) as e:
+            if i == CALL_TRIES: raise
+            print(f"[{R.now()}] {agent.name}: the call failed ({type(e).__name__}: {str(e)[:200]}); made again, {i + 1} of {CALL_TRIES}", flush=True); flag("call_repeated"); time.sleep(0 if DRY["on"] else pause * i)
+
+def close_protocol(agent, say, run_dir, flag):
+    """Asks for the final protocol, once more when the reply is cut off or does not have the form of a whole protocol. Such a reply is kept as protocol_1.md and
+    protocol_2.md. When both ended normally with DOC_WORDS words or more and only their form is in doubt, the longer one is protocol.md, with the flag
+    protocol_form_in_doubt: a person reads it. protocol.md is not written when there is no such reply. Returns what goes into the manifest."""
+    tried = []
+    for n, (msg, kind) in enumerate(((R.CLOSE_PROTOCOL, "close_protocol"), (R.CLOSE_PROTOCOL_AGAIN, "close_protocol_again")), 1):
+        text, parts, ended = whole_turn(agent, say(msg, kind)); ok = ended and is_document(text); tried.append((len(text.split()), text, parts, ended))
+        if n == 2: flag("protocol_asked_twice")
+        if ok: break
+        open(f"{run_dir}/protocol_{n}.md", "w").write(text)
+    long = [x for x in tried if x[3] and len(REPLY_SHAPE.sub("", x[1]).split()) >= DOC_WORDS]
+    if not ok and long: ok = True; text, parts, ended = max(long)[1:]; flag("protocol_form_in_doubt")
+    if parts: flag("protocol_in_parts")
+    if ok: open(f"{run_dir}/protocol.md", "w").write(text)
+    return {"written": ok, "words": len(text.split()), "in_parts": parts, "ended_normally": ended, "asked": n, "sha256": sha_text(text) if ok else None}
+
+def fenced_blocks(t):
+    from score_run import last_block                                    # the scorer's own reading of a final plan
+    return len(re.findall(r"(?m)^[ \t]*```", t)) // 2 if last_block(t) else 0
+
+def close_search(say, run_dir, flag):
+    """Asks for the PubMed search in one block, once more when the reply does not hold exactly one. final_plan.txt is what the scorers read (its last block)."""
+    out = say(R.CLOSE_SEARCH, "close_search")
+    if fenced_blocks(out) != 1:
+        flag("closing_asked_twice"); again = say(R.CLOSE_SEARCH_AGAIN, "close_search_again")
+        if fenced_blocks(again) or not fenced_blocks(out): out = again
+    if fenced_blocks(out) > 1: flag("several_blocks")
+    open(f"{run_dir}/final_plan.txt", "w").write(out); return out
 
 def restore(agent):
     """Resume a conversation by the session id and turn count in its events file."""
@@ -1421,7 +1634,8 @@ def main():
     ap.add_argument("pmid"); ap.add_argument("--version"); ap.add_argument("--label")
     ap.add_argument("--max-exchanges", type=int, default=80, help="exchange cap of Steps 1 to 7 (to the seam)")
     ap.add_argument("--max-step8-exchanges", type=int, default=STEP8_MAX)
-    ap.add_argument("--researcher", default="researcher_prompt_v4.md")
+    ap.add_argument("--max-protocol-exchanges", type=int, default=PROTOCOL_MAX, help="exchange cap of Steps 9 to 11")
+    ap.add_argument("--researcher", default="researcher_prompt_v5.md")
     ap.add_argument("--builder-config", default=f"{HERE}/builder_config.json")
     ap.add_argument("--resume-after-builder", action="store_true")
     ap.add_argument("--packet-arm", metavar="LABEL", help="build the packet-fed builder arm into runs/<pmid>/LABEL and stop")
@@ -1454,7 +1668,7 @@ def main():
     bp = builder_paths(cfg, shadow, pmid)
     version = os.path.abspath(a.version) if a.version else None
     rel = f"{version}/release/1.0" if version else None; prompt_src = f"{rel}/STIR-L4_prompt_v1.0.txt" if version else None
-    ph = {"v": "A", "calls": 0, "num_turns": None}
+    ph = {"v": "A", "calls": 0, "num_turns": None, "sure": False}         # sure: the search is certified
 
     if a.resume_after_builder:
         for f in (tr, f"{run_dir}/handover.json", f"{run_dir}/manifest.json", prompt_f):
@@ -1481,7 +1695,8 @@ def main():
         meta.setdefault("flags", []); meta.update(failed=False, failure_state=None, stopped="in progress: resumed at the builder")
         cap = meta["pubmed_cap"]
     else:
-        if not os.path.exists(prompt_src): sys.exit(f"{prompt_src} is missing")
+        for f in (prompt_src, f"{rel}/{CORE_F}"):
+            if not os.path.exists(f): sys.exit(f"{f} is missing")
         has_par = PARAGRAPH_MARK in open(prompt_src).read()
         if not has_par and not a.dry_run:
             sys.exit(f"{prompt_src} does not hold the Step 8 builder paragraph (no \"{PARAGRAPH_MARK}\"); a whole-flow run needs the W0 prompt")
@@ -1503,20 +1718,20 @@ def main():
                                  "Reply with JSON only: {\"scores\":[{\"q\":1,\"points\":1,\"why\":\"...\"},...],\"total\":<sum>,\"critical_full\":true|false}.")
         shutil.copy(prompt_src, prompt_f)
         meta = {"pmid": pmid, "arm": "stirl4_full", "label": label,
-                "mode": "whole-flow run W0: dialogue Steps 0 to 7, Step 8 builder on the certified hand-over, Step 8 certified in the dialogue; stops at Search Strategy certification (Steps 9 to 12 not tested)",
+                "mode": "whole-flow run to the protocol: dialogue Steps 1 to 7, Step 8 builder on the certified hand-over, Step 8 certified in the dialogue, Steps 9 to 11 to the protocol (Step 12 not tested)",
                 "researcher_prompt": a.researcher, "pubmed_tools": R.TOOLSET, "started": R.now(), "stirl4_repo": "github.com/druday/stir-l4",
                 "stirl4_commit": git["commit"], "version_dir": version, "version_state": git, "prompt_sha256": R.sha(prompt_f), "prompt_has_builder_paragraph": has_par,
                 "prompt_given_to_the_agent": "stirl4_system_prompt.txt, the copy saved in the run folder",
-                "quiz_sha256": R.sha(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt"), "quiz_key_sha256": R.sha(f"{rel}/quiz_key_v1.0.json"),
+                "quiz_sha256": R.sha(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt"), "quiz_key_sha256": R.sha(f"{rel}/quiz_key_v1.0.json"), "core_properties_sha256": R.sha(f"{rel}/{CORE_F}"),
                 "model": f"dialogue agents{', packet question' if bp['documents'] else ''} and readers {MODELS['sonnet']}; frame, narrowing and panel {MODELS['opus']} (Claude Code CLI, subscription); ids as the CLI reported them under 'models'",
                 "cli": R.CLI, "pubmed_cap": cap, "blocked_pmids": [pmid] + extra, "max_exchanges": a.max_exchanges, "release": released[pmid], "surroundings": CLEAN,
-                "max_step8_exchanges": a.max_step8_exchanges, "dry_run": a.dry_run, "dry_scenario": DRY["scenario"] if a.dry_run else None,
+                "max_step8_exchanges": a.max_step8_exchanges, "max_protocol_exchanges": a.max_protocol_exchanges, "closing": [R.CLOSE_PROTOCOL, R.CLOSE_SEARCH], "dry_run": a.dry_run, "dry_scenario": DRY["scenario"] if a.dry_run else None,
                 "builder": {"pipeline": cfg.get("pipeline_name"), "labels": cfg["labels"], "step8_result": cfg["step8_result"],
                             "config_sha256": cfg["_sha256"], "arm_a_label": cfg["arm_a_label"], "arm_b_label": f"{label}_built",
                             "date_cap": "read by capdate.py from the real extraction folder (its own root, not run_stirl4.EV)"},
                 "pipeline_check": pc, "report_thresholds_check": tc, "stage_pin_problems": pins, "scripts_sha256": hashes, "isolation": iso, "lock_note": lock_note,
                 "failed": False, "failure_state": None, "flags": [], "stopped": "in progress: dialogue",
-                "note": "Prompt-based STIR-L4 with the Step 8 builder. Paper as an Object, Literature as a Tensor and Registering Evidence Dynamically are not part of this version."}
+                "note": "Prompt-based STIR-L4 with the Step 8 builder, run for Steps 1 to 11; Step 12 was not tested. The team is simulated, and pilot screening is one batch of titles and abstracts. Paper as an Object, Literature as a Tensor and Registering Evidence Dynamically are not part of this version."}
         write_manifest(run_dir, meta)                                    # a manifest from the first moment: a stopped run is never without one
         R.transcript_add(tr, {"role": "harness", "kind": "packet", "phase": "A", "text": packet, "pubmed_cap": cap})
     d = datetime.date.fromisoformat(cap).strftime("%-d %B %Y")
@@ -1526,19 +1741,20 @@ def main():
     if a.resume_after_builder: restore(stir); restore(researcher)
     calls_f = f"{run_dir}/pubmed_calls.jsonl"
 
+    from score_run import last_block                                     # the scorer's own reading of a final plan
     def flag(name):
         if name not in meta["flags"]: meta["flags"].append(name)
     def to_stir(msg, role, kind, record_first=True, **extra):
         rec = {"role": role, "kind": kind, "phase": ph["v"], "text": msg, **extra}
         if record_first: R.transcript_add(tr, rec)
         n0 = n_lines(calls_f)
-        out, res = stir.send(msg)
+        out, res = send_again(stir, msg, flag) if ph["sure"] else stir.send(msg)
         if not record_first: R.transcript_add(tr, rec)                   # the builder report: recorded once it was delivered
         ph["calls"], ph["num_turns"] = n_lines(calls_f) - n0, res.get("num_turns")
         R.transcript_add(tr, {"role": "stirl4", "kind": "reply", "phase": ph["v"], "text": out, "step": R.step_of(out),
                               "usage": res.get("usage"), "num_turns": res.get("num_turns")})
         print(f"[{R.now()}] {pmid} phase {ph['v']} STIR-L4 turn {stir.turn - 1} step={R.step_of(out)} chars={len(out)}", flush=True)
-        if ph["v"] in "BD":                                              # an identifier of the published review stops the run where it appears
+        if ph["v"] in "BDE":                                             # an identifier of the published review stops the run where it appears
             for back, who, text in ((1, "the team's message", msg if role == "researcher" else ""), (0, "the assistant's reply", out)):
                 h, _, pos = ident_hits(text, ids, packet)
                 if h and h != [OWN_PMID]:                                # one that PubMed had returned under the date cap is recorded, not failed
@@ -1548,8 +1764,13 @@ def main():
                 if pos: flag("title_words_match")
                 if h: raise Stop("identifier_leak", f"{who} at transcript line {n_lines(tr) - back} holds " + ", ".join(h) + ", which PubMed had not returned in this run")
         return out
+    def say(msg, kind): return to_stir(msg, "harness", kind)
     def ask(out):
-        return researcher.send("The planning assistant wrote:\n\n" + out + "\n\nReply as the team.")[0]
+        msg = "The planning assistant wrote:\n\n" + out + "\n\nReply as the team."
+        return (send_again(researcher, msg, flag) if ph["sure"] else researcher.send(msg))[0]
+    def keep_search():                                                   # called before the certifying message is sent on, so that a run that breaks off later still holds the search the team certified
+        s = next((b for b in (last_block(r.get("text", "")) for r in reversed(read_tr(tr)) if r.get("role") == "stirl4") if b), None); ph["sure"] = True
+        if s: open(f"{run_dir}/certified_search.txt", "w").write(f"```\n{s}\n```\n")
     def context(stage, strict=True):
         c = context_audit(run_dir, shadow, pmid, label, ids, a.dry_run, packet=packet); meta["cli_context"] = dict(c, checked_at=stage)
         for f in c["flags"]: flag(f)
@@ -1564,21 +1785,22 @@ def main():
 
     try:
         if not a.resume_after_builder:
-            # A. first turn, quiz, judge, begin: the same four messages as run_stirl4.py
+            # A. first turn, quiz with up to three tries, begin with the core properties file
             to_stir("Please follow your first-turn instructions.", "harness", "first_turn")
             context("the first turn")                                    # what the CLI adds is checked before anything costly
-            answers = to_stir(open(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt").read(), "harness", "quiz")
-            judge = R.Agent("quiz_judge", run_dir, judge_f, None, tools=False)
-            jtxt, _ = judge.send("ANSWER KEY:\n" + open(f"{rel}/quiz_key_v1.0.json").read() + "\n\nANSWERS:\n" + answers)
-            js = json.loads(re.search(r"\{.*\}", jtxt, re.S).group(0))
-            passed = js["total"] >= 14 and js.get("critical_full")
-            R.transcript_add(tr, {"role": "harness", "kind": "quiz_score", "phase": "A", "score": js})
-            meta["quiz"] = {"total": js["total"], "critical_full": js.get("critical_full"), "passed": bool(passed)}
-            if not passed:
-                to_stir(f"You scored {js['total']} of 16 and did not pass.", "harness", "quiz_result")
-                raise Stop("quiz_not_passed", f"quiz not passed ({js['total']} of 16, critical questions in full: {js.get('critical_full')})")
-            out = to_stir(f"You scored {js['total']} of 16, with every critical question in full. Please begin. "
-                          f"Today's date for this planning session is {d}.", "harness", "begin")
+            answers = to_stir(open(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt").read(), "harness", "quiz"); key_text = open(f"{rel}/quiz_key_v1.0.json").read(); tries = []
+            for n in range(1, QUIZ_TRIES + 1):
+                judge = R.Agent("quiz_judge" + (f"_{n}" if n > 1 else ""), run_dir, judge_f, None, tools=False)   # a new conversation for every try
+                jtxt, _ = judge.send("ANSWER KEY:\n" + key_text + "\n\nANSWERS:\n" + answers)
+                js = json.loads(re.search(r"\{.*\}", jtxt, re.S).group(0)); q = quiz_result(js, json.loads(key_text))
+                R.transcript_add(tr, {"role": "harness", "kind": "quiz_score", "phase": "A", "try": n, "score": dict(js, judge_total=js.get("total"), judge_critical_full=js.get("critical_full"), **q)})
+                tries.append({k: q[k] for k in ("total", "missed", "passed")}); meta["quiz"] = {**{k: q[k] for k in ("total", "critical_full", "passed")}, "tries": tries}
+                if q["passed"] or n == QUIZ_TRIES: break
+                answers = to_stir(f"You scored {q['total']} of 16 and did not pass. These questions were not answered in full: {', '.join(map(str, q['missed']))}. "
+                                  "Go through your whole instructions again, section by section, quote the rule that answers each of these questions, and then answer all 16 questions again.", "harness", "quiz_retry")
+            if not q["passed"]: flag("not_calibrated")
+            begin = f"You scored {q['total']} of 16, with every critical question in full. Please begin." if q["passed"] else f"You scored {q['total']} of 16 on the third try. We go on with planning; please begin."
+            out = to_stir(f"{begin} Today's date for this planning session is {d}.\n\n{CORE_INTRO}\n\n" + open(f"{rel}/{CORE_F}").read(), "harness", "begin")
             # B. Steps 1 to 7, to the seam
             ph["v"] = "B"; steps, seam = [], None
             for i in range(a.max_exchanges):
@@ -1608,6 +1830,10 @@ def main():
             if old.get("builder_fields") != ho["builder_fields"]: raise Stop("agent_error", "resume: the hand-over rebuilt from the transcript differs from handover.json")
             ho["written_utc"] = old.get("written_utc"); ho["rebuilt_on_resume_utc"] = R.now()
         jdump(ho, f"{run_dir}/handover.json")
+        if not ho["rule_marks_read"]: flag("rule_mark_unread")
+        if ho["rules_without_mark"]: flag("rule_without_mark")
+        if ho["recommended_words_in_question"]: flag("recommended_rule_in_question")
+        if any(c.get("words_after_the_mark") for c in ho["recommended_not_passed"]): flag("words_after_mark_not_passed")
         if ho["problems"]: raise Stop("handover_missing", "no hand-over: " + "; ".join(ho["problems"]))
         inputs = write_shadow(shadow, pmid, label, ho["builder_fields"], cfg, real)
         text, hits, extra = check_handover(shadow, pmid, ids, packet)
@@ -1634,7 +1860,6 @@ def main():
             flag("builder_degraded")
             meta["builder_degraded"] = f"{n_ok} of {cfg.get('n_readers', 7)} readers finished"
         res = json.load(open(bp["result"])); built = res["string"]
-        from score_run import last_block                                 # the scorer's own reading of a final plan
         if " ".join((last_block(open(bp["final_plan"]).read()) or "").split()) != " ".join(built.split()):
             raise Stop("builder_report_refused", "the builder's final_plan.txt does not hold the string of its result file; no report was written")
         if os.path.exists(f"{bdir}/final_plan.txt") and open(f"{bdir}/final_plan.txt").read() != open(bp["final_plan"]).read():
@@ -1659,27 +1884,50 @@ def main():
             flag("builder_report_resent")
         out = to_stir(REPORT_MSG.format(date=d, report=report), "builder", "builder_report", record_first=False, sha256=sha_text(report))
         cert_msg = no_line = None
+        def question_again(rmsg):                                        # the builder is not run again
+            if {l["key"] for l in parse_certify(rmsg)[0]} & {"RO", "RQ"}: flag("question_changed_after_builder")
         for i in range(a.max_step8_exchanges):
-            rmsg = ask(out); out = to_stir(rmsg, "researcher", "reply"); s = R.step_of(out)
+            rmsg = ask(out)
+            if certifies_search(rmsg): keep_search()
+            out = to_stir(rmsg, "researcher", "reply"); s = R.step_of(out)
+            question_again(rmsg)
             if certifies_search(rmsg): cert_msg = rmsg; meta["certified_by"] = "CERTIFY Search Strategy line"; break
-            if names_search_uncertified(rmsg): flag("certify_word_without_a_line")
+            if names_uncertified(rmsg): flag("certify_word_without_a_line")
             if s is not None and s >= 9:
                 meta["certified_by"] = None; flag("certified_without_line"); no_line = s; break   # the closing request is still sent, so the string is kept
         else:
             raise Stop("step8_not_certified", f"the Search Strategy was not certified within {a.max_step8_exchanges} exchanges after the builder report")
         meta["step8_exchanges"] = i + 1
-        final = to_stir(R.FINAL_REQ, "harness", "final_request")
-        open(f"{run_dir}/final_plan.txt", "w").write(final)
+        # E. Steps 9 to 11, to the protocol; then the close
+        if not no_line:
+            ph["v"] = "E"; steps = []; at = s; seen = False; meta["protocol_certified"] = False; meta["stopped"] = "in progress: protocol"
+            for i in range(a.max_protocol_exchanges):
+                seen = seen or is_document(out); rmsg = ask(out); done = certifies_protocol(rmsg, at)       # judged by the reply the team has read
+                if certifies_search(rmsg): keep_search()
+                out = to_stir(rmsg, "researcher", "reply"); s = R.step_of(out); steps.append(s); at = s or at; question_again(rmsg)
+                if certifies_search(rmsg): cert_msg = rmsg; flag("search_certified_again")      # the last line counts
+                if done:
+                    meta["protocol_certified"] = True
+                    if not seen: flag("protocol_certified_unseen")       # no reply before it held a whole protocol
+                    break
+                if done is None: flag("protocol_part_certified")         # "Protocol methods" at Step 10: the talk goes on
+                if names_uncertified(rmsg, "PR", "(?:review )?protocol"): flag("certify_word_without_a_line")
+                if s is not None and s >= 12: flag("protocol_certified_without_line"); break
+                if len(steps) >= R.STALL and len(set(steps[-R.STALL:])) == 1: flag("protocol_stalled"); break
+            else: flag("protocol_cap")
+            meta["protocol_exchanges"] = len(steps); meta["protocol"] = close_protocol(stir, say, run_dir, flag)
+        final = close_search(say, run_dir, flag)
         sc = string_check(final, built, cert_msg, limit=bool(bp["documents"])); jdump(sc, f"{run_dir}/string_check.json")
         meta["string_check"] = {k: sc.get(k) for k in ("same", "terms_added", "terms_removed") + (("review_limit",) if "review_limit" in sc else ())}
         if not sc["certified_string"]:
-            raise Stop("no_string_in_final_plan", "the reply to the final request holds no fenced search string")
+            raise Stop("no_string_in_final_plan", "the reply to the closing request holds no fenced search string")
         if no_line:                                                      # the specification ends Step 8 on the line of a named person, nothing else
             raise Stop("step8_not_certified", f"the assistant went on to Step {no_line} without a CERTIFY Search Strategy line from the team; the string of the closing request is in final_plan.txt and does not count as certified")
-        # the checks of the whole run, by code, before it counts as certified
+        if not meta["protocol"]["written"]: raise Stop("protocol_missing", f"no reply to the closing request was a whole protocol (the last one has {meta['protocol']['words']} words)")
+        # the checks of the whole run, by code, before it counts as finished
         if R.sha(prompt_f) != meta["prompt_sha256"]: raise Stop("prompt_changed", "stirl4_system_prompt.txt changed during the run")
         context("the end of the run"); idents("the end of the run")
-        meta["stopped"] = CERTIFIED
+        meta["stopped"] = PROTOCOL_DONE
     except Stop as s:
         meta.update(failed=True, failure_state=s.state, stopped=s.reason)
     except Exception as e:
@@ -1703,6 +1951,8 @@ def main():
 DRY = {"scenario": "ok", "on": False}
 SCENARIOS = ("ok", "changed", "degraded", "agent_error", "report_leak", "quiz_fail", "certified_before_seam", "stall", "no_rq", "leak", "builder_fail",
              "frame_mismatch", "step8_cap", "no_cert_line", "no_string", "crash_after_builder", "report_send_fail", "ident_leak", "ident_pubmed", "panel_retry", "panel_fail", "panel_leak",
+             "quiz_retry", "rule_recommended", "rule_unread", "question_again", "search_again", "protocol_cap", "protocol_stall", "protocol_no_line", "protocol_missing", "protocol_twice", "protocol_cut_off", "protocol_parts", "close_twice",   # Steps 9 to 11 and the close
+             "rule_in_question", "call_fails", "call_fails_stays", "protocol_part", "protocol_unseen", "protocol_form",
              "documents_yes", "documents_unusable", "documents_client_fail", "documents_mismatch", "documents_leak", "limit_removed", "bad_json", "bad_json_stays")   # the packet question; every other scenario answers it "no"
 FAKE_REPLIES = {}                                      # agent-name prefix -> function(agent, message) -> text
 U0, UN = 100000, 3000                                  # the fake PubMed: record ids U0 .. U0+UN-1
@@ -1780,8 +2030,10 @@ class FakeAgent:
         if DRY["scenario"] in ("bad_json", "bad_json_stays") and self.name in ("frame", "reader3", "optional") and (not repeat or DRY["scenario"] == "bad_json_stays" and self.name == "optional"):
             text = "Done.\n```json\n" + '{"elements": [{"id": "O1", "block": ("Fake Outcome"[mh] OR outcomeword[tiab])}]}' + "\n```"   # the fault seen in a real run: a text value without its quotes
         sent = message + ("\n[dry-run: input altered to test the assertion]" if (DRY["scenario"], self.name) in (("frame_mismatch", "frame"), ("documents_mismatch", "documents2_1")) else "")
-        res = {"type": "result", "subtype": "success", "result": text, "usage": {"input_tokens": 0, "output_tokens": 0}, "num_turns": 1}
-        events = [{"type": "system", "subtype": "init", "model": f"dry-run-{self.model}", "session_id": self.sid}] + ([] if err else [res])
+        parts = text if isinstance(text, list) else [text]; text = parts[-1]              # a list: a turn with several texts, of which the CLI returns the last
+        cut_off = DRY["scenario"] == "protocol_cut_off" and message == R.CLOSE_PROTOCOL
+        res = {"type": "result", "subtype": "success", "result": text, "stop_reason": "max_tokens" if cut_off else "end_turn", "usage": {"input_tokens": 0, "output_tokens": 0}, "num_turns": 1}
+        events = [{"type": "system", "subtype": "init", "model": f"dry-run-{self.model}", "session_id": self.sid}] + ([] if err else [{"type": "assistant", "message": {"content": [{"type": "text", "text": t}]}} for t in parts] + [res])
         with open(self.log, "a") as f:
             f.write(json.dumps({"agent": self.name, "turn": self.turn, "time_start": t0, "time_end": R.now(), "session_id": self.sid,
                                 "sent": sent, "events": events, "stderr": err or "", "returncode": 1 if err else 0}, ensure_ascii=False) + "\n")
@@ -1803,15 +2055,21 @@ _STIR = {  # state -> (step, certified, step name, body); state n+1 answers the 
     9: (7, 6, "Extraction form, property list and evidence map", "Sam, please certify the three drafts."),
     10: (8, 6, "Search Strategy", "Done: the three drafts are certified. The search is being built from the certified question by the search builder. No request in this reply."),
     12: (8, 6, "Search Strategy", "Every part of the objective is covered and no block narrows the search beyond the question. Jo, please certify the Search Strategy."),
-    13: (9, 7, "Scoping and pilot screening", "The Search Strategy is certified."),
+    13: (9, 7, "Scoping and pilot screening", "The Search Strategy is certified. Shall we take pilot screening as finished?"),
+    14: (10, 7, "Methodology", "Chris, please certify the Methodology."),
+    15: (11, 8, "Protocol", "DRAFT, the whole protocol:\n\n{doc}\n\nSam, please certify the Protocol."),
+    16: (11, 8, "Protocol", "The Protocol is certified."),
 }
+_DOC = "# Protocol (dry run)\n\n" + "\n\n".join(f"## {x}\n\n" + "The review team will follow the certified plan in this part of the protocol. " * 10 for x in
+       ("Introduction", "Objectives", "Eligibility criteria", "Information sources and search", "Selection and data collection", "Risk of bias", "Synthesis", "Confidence in the evidence"))   # a document of over 800 words
 _MEM = {}
 
 def _fake_stirl4(agent, message):
-    sc = DRY["scenario"]
+    sc = DRY["scenario"]; again = lambda key: _MEM.setdefault((agent.dir, key), []).append(1) or len(_MEM[agent.dir, key])
+    if sc == "call_fails_stays" and message == R.CLOSE_PROTOCOL or sc == "call_fails" and (message == R.CLOSE_PROTOCOL or "[dry 13]" in message) and again(message[:60]) < 3: raise RuntimeError("dry-run: the call failed")
     if message.startswith("Please follow your first-turn"): return "I have read the whole prompt (dry run). I am ready for the calibration quiz."
     if message.lstrip().lower().startswith("stir-l4 calibration quiz"): return "\n".join(f"{i}. dry-run answer" for i in range(1, 17))
-    if message.startswith("You scored") and "did not pass" in message: return "I did not pass the calibration quiz, so I stop here."
+    if message.startswith("You scored") and "did not pass" in message: return "\n".join(f"{i}. dry-run answer, tried again" for i in range(1, 17))
     if message.startswith("You scored"): n = 0
     elif message.startswith("[Step 8 builder report"):
         mark = os.path.join(agent.dir, ".dry_report_failed")           # report_send_fail: the first sending of the report fails, the second works
@@ -1823,14 +2081,20 @@ def _fake_stirl4(agent, message):
         _MEM[agent.dir] = s
         return (_status(8, 6, "Search Strategy") + "FACT: the search builder returned its report. Concepts, test set, blocks, narrowing, size and logic follow in plain words.\n"
                 f"```\n{s}\n```\nJo, please read the string above. [dry 11]")
-    elif message.startswith("[Evaluation harness"):
-        s = _MEM.get(agent.dir, "(dry[tiab])")
-        return "(1) The research question as certified.\n(2) Eligibility criteria: as certified.\n(3) Final PubMed string:\n" + (s if sc == "no_string" else f"```\n{s}\n```")
+    elif message == R.CLOSE_PROTOCOL:
+        if sc in ("protocol_missing", "protocol_twice"): return "The complete protocol is in my earlier message."
+        if sc == "protocol_form": return "Items 1 to 7 stand as in my earlier message. " + "Item 8 was reworded so that both screeners read it the same way. " * 80
+        return [_DOC[:3000], _DOC[3000:]] if sc == "protocol_parts" else _DOC[:3000] if sc == "protocol_cut_off" else _DOC
+    elif message == R.CLOSE_PROTOCOL_AGAIN: return "It is the text I showed before." if sc == "protocol_missing" else "Here is the list again. " + "Item 8 was reworded so that both screeners read it the same way. " * 90 if sc == "protocol_form" else _DOC
+    elif message in (R.CLOSE_SEARCH, R.CLOSE_SEARCH_AGAIN):
+        s = _MEM.get(agent.dir, "(dry[tiab])"); block = f"```\n{s}\n```"
+        return s if sc == "no_string" else block + "\nor, shorter:\n" + block if sc == "close_twice" and message == R.CLOSE_SEARCH else block
     else:
         m = re.search(r"\[dry (\d+)\]", message); n = int(m.group(1)) if m else 0
     k = n + 1
     if sc == "certified_before_seam" and k == 10: return _status(7, 6, "Extraction form, property list and evidence map") + "The Search Strategy is recorded. [dry 10]"
-    step, cert, name, body = _STIR[k]
+    step, cert, name, body = _STIR[k]; body = body.replace("{doc}", "| 8 | Eligibility criteria | as certified |" if sc == "protocol_unseen" else _DOC)
+    if k == 16 and sc == "protocol_no_line": step, name = 12, "Conduct"
     if sc in ("ident_leak", "ident_pubmed") and k == 4:                # from memory; or after PubMed returned a protocol paper of the same review
         own = re.search(r"/runs/(\d+)/", agent.dir).group(1); reg = (identifiers(own)["registration"] or ["CRD00000000000"])[0]
         if sc == "ident_pubmed": R.transcript_add(f"{agent.dir}/pubmed_calls.jsonl", {"tool": "pubmed_fetch", "arguments": {"pmids": ["100001"]}, "result": {"records": [{"pmid": "100001", "abstract": f"Dry-run protocol paper. Registration: {reg}."}]}})
@@ -1844,7 +2108,9 @@ def _fake_researcher(agent, message):
     first = pk.split(":", 1)[-1][:120].strip()
     sam = "Sam Lee (lead reviewer): "; by = " | Sam Lee, lead reviewer"
     rq = f"In the population the summary names, which option is most effective and safe: {first}; comparator, design, dates and language are not specified"
+    if sc == "rule_in_question": rq = f"Question: Population: {first}; Comparator: usual care [recommended]; Outcome: any [objective]. Rules for screening: (2) Comparator: usual care [recommended]; (5) Documents: primary studies only [accepted]"
     if sc == "leak": rq += " (see record 12345678 in MEDLINE)"
+    if sc in ("rule_recommended", "rule_unread"): rq += ". Rules for screening: (4) Designs: randomized trials only [accepted]; (5) Documents: primary studies only " + ("[recommended]" if sc == "rule_recommended" else "[as recommended by the assistant]")
     R_ = {1: sam + f"Our topic is {first}.",
           2: sam + "CERTIFY Individual Motivation | not disclosed | reason: that is all we said" + by,
           3: sam + "The draft matches our summary.\n\nCERTIFY Team's Purpose | direction for future work | reason: it uses our own words" + by,
@@ -1857,7 +2123,13 @@ def _fake_researcher(agent, message):
                     else "CERTIFY Extraction form, property list and evidence map | the three drafts as shown | reason: they follow the certified question" + by),
           11: "Jo Park (information specialist): Does the string cover every part of our objectives and condition, and does any block narrow it more than our protocol requires?",
           12: "Jo Park (information specialist): CERTIFY Search Strategy | PubMed string: " + (re.findall(r"```\n(.*?)\n```", message, re.S) or ["as shown"])[-1]
-              + " | reason: it covers every part of our objectives | Jo Park, information specialist"}
+              + " | reason: it covers every part of our objectives | Jo Park, information specialist",
+          13: sam + "Pilot screening is finished for this session." + (f"\n\nCERTIFY Research Question | {rq}, adults only | reason: it is clearer" + by if sc == "question_again" else "")
+              + ("\n\nJo Park (information specialist): CERTIFY Search Strategy | PubMed string as last shown | reason: it still covers our objectives | Jo Park, information specialist" if sc == "search_again" else ""),
+          14: "Chris Diaz (statistician): CERTIFY " + ("Protocol methods" if sc == "protocol_part" else "Methodology") + " | as drafted | reason: it follows the certified question | Chris Diaz, statistician",
+          15: sam + ("We accept the protocol. Please go on." if sc == "protocol_no_line" else "CERTIFY Protocol | the complete protocol as shown | reason: it matches what we certified" + by)}
+    if sc == "protocol_cap" and n == 15: return sam + "Please look at the methods once more. [dry 13]"
+    if sc == "protocol_stall" and n >= 13: return sam + "Please look at the methods once more. [dry 13]"
     if sc == "agent_error" and n == 5: raise RuntimeError("dry-run: the researcher's call failed")
     if sc == "stall" and n >= 4: return sam + "Not specified in our protocol; please draft it from what we have given and we will judge it. [dry 3]"
     if sc == "no_cert_line" and n == 12: return "Jo Park (information specialist): The string covers our objectives. Please go on. [dry 12]"
@@ -1867,8 +2139,8 @@ def _fake_researcher(agent, message):
     return R_.get(n, sam + "Skip for now.") + f" [dry {n}]"
 
 def _fake_judge(agent, message):
-    t = 10 if DRY["scenario"] == "quiz_fail" else 16
-    return json.dumps({"scores": [{"q": i, "points": 1 if i <= t else 0, "why": "dry run"} for i in range(1, 17)], "total": t, "critical_full": t == 16})
+    sc = DRY["scenario"]; t = 10 if sc == "quiz_fail" or sc == "quiz_retry" and agent.name == "quiz_judge" else 16
+    return json.dumps({"scores": [{"q": i, "points": 1 if i <= t else 0, "why": "dry run"} for i in range(1, 17)], "total": 0, "critical_full": False})   # the judge's own sums are wrong on purpose: code adds up the points
 
 def _fake_frame(agent, message):
     if DRY["scenario"] == "builder_fail": return "dry-run: the framing step returned no usable answer"

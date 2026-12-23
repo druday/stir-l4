@@ -6,10 +6,11 @@ W=$1; C=$2; A=$3; N=$4; shift 4
 . "$W/env.sh"; cd "$W/scripts" || exit 1
 O="$W/after"; mkdir -p "$O"; : > "$O/summary.txt"
 say() { echo "$(date -u +%H:%M:%S) $1" >> "$O/summary.txt"; }
-while pgrep -f "batch.sh [CAPT] $W " > /dev/null; do sleep 10; done
+while pgrep -f "batch.sh [CAPTO] $W " > /dev/null; do sleep 10; done
 say "runs ended"
 for p in "$@"; do
   for l in "$C" "$A" baseline_m55 baseline_thorough_m55; do if [ ! -s "../runs/$p/$l/final_plan.txt" ]; then say "NO STRING: $p $l"; fi; done
+  if grep -q "Steps 9 to 11 to the protocol" "../runs/$p/$C/manifest.json" 2> /dev/null && [ ! -s "../runs/$p/$C/protocol.md" ]; then say "NO PROTOCOL: $p $C"; fi
 done
 bash batch_report.sh "$W" "$C" "$N" "$@" > "$O/report.txt" 2>&1 &
 python3 count_points.py "$W/runs" "$C" "$@" > "$O/counts.txt" 2>&1; say "counts exit $?"

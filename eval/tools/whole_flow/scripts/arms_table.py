@@ -2,12 +2,13 @@
 Usage: python3 arms_table.py WORKCOPY... [--set training] [--string LABEL=NAME]... [--detail]
 A work copy is a folder with runs/<pmid>/ and docs/. Only the reviews of the set that docs/run_release.json releases are opened; the set is training unless --set names another. Every arm is counted without date lines (score_baseline.py takes out every one, because the tools apply the study's limit), and the plain request once as given.
 A string of STIR-L4 without a score_baseline.json is counted as it is; analysis/make_table.py refuses one with a date line.
-A run that failed counts as nothing found, even if its files hold a search, and has no records and no size. Two runs of the ordinary request are also shown as their mean (records: geometric mean).
+A run that failed counts as nothing found, even if its files hold a search, and has no records and no size. Runs that failed only because no whole protocol came
+(protocol_missing) are named at the end, for both arms, with the note whether they hold a search; the count does not change. Two runs of the ordinary request are also shown as their mean (records: geometric mean).
 Size = records divided by the records the review's own search returned (geometric mean; reviews whose own figure is unsound are left out). The target is up to 2x.
 This is a quick look. The figures of the study come from analysis/make_table.py and analyse.py."""
 import csv, json, math, os, sys
 a = sys.argv[1:]; detail = "--detail" in a; strings = [a[i + 1].split("=", 1) for i, x in enumerate(a) if x == "--string"]
-W = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--string", "--set"))]; R = {}
+NOPROT = []; W = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--string", "--set"))]; R = {}
 SET = a[a.index("--set") + 1].lower() if "--set" in a else "training"
 ALONE = (("ordinary_m55_r1", "ordinary request, run 1"), ("ordinary_m55_r2", "ordinary request, run 2"), ("baseline_thorough_m55", "model alone, asked to be thorough"), ("baseline_m55", "model alone, asked plainly"))
 def read(path): return json.load(open(path)) if os.path.exists(path) else None
@@ -23,6 +24,8 @@ for w in W:
         outside = (read(f"{d}/executed_pubmed.json") or {}).get("size_outside_target") or "recall_n" not in own or own.get("label") == "not reproducible"
         def count(b, k):   # k: "" as given, "_no_dates" without date lines
             return (0, len(b["ref"]), 0, b["included"], None) if b.get("failed") else (len(set(b["found" + k]) & set(b["ref"])), len(b["ref"]), len(b["found" + k]), b["included"], b["records" + k])
+        for l in [x[0] for x in ALONE] + [x[0] for x in strings]:
+            if (read(f"{d}/{l}/manifest.json") or {}).get("failure_state") == "protocol_missing": NOPROT.append(f"{p} {l} ({'holds a search' if os.path.exists(f'{d}/{l}/final_plan.txt') else 'no search'})")
         for l, name in ALONE:
             b = read(f"{d}/{l}/score_baseline.json")
             if not b: continue
@@ -46,5 +49,6 @@ def table(title, ids):
         print(f"  {n:48s} relative recall {f:g}/{t} = {f / max(1, t):.1%}, mean {sum(sh) / len(sh):.1%}, lowest {min(sh):.0%}, under 80%: {sum(x < .8 for x in sh)} of {len(g)} | included {i:g}/{m} = {i / m:.1%} | size {math.exp(sum(map(math.log, q)) / len(q)) if q else 0:.2f}x, over 2x: {over(2)} of {len(q)}, over 1.5x: {over(1.5)} of {len(q)} | records {sum(x[4] or 0 for x in z):.0f} | failed {sum(x[4] is None for x in z)}")
 for c in dict.fromkeys(r["copy"] for r in R.values()): table(c, [p for p in R if R[p]["copy"] == c])
 if len(W) > 1: table("all", list(R))
+if NOPROT: print(f"no whole protocol, counted above as nothing found: {len(NOPROT)} runs: " + "; ".join(NOPROT))
 if detail:
     for p, r in R.items(): print(p, "benchmark", r["bench"], " | ".join(f"{n.replace('model alone, asked ', '').replace('STIR-L4, ', '')}: {x[0]:g}/{x[1]}, {'no' if x[4] is None else round(x[4])} records" for n, x in r["rows"].items()))

@@ -36,7 +36,7 @@ def main():
     spf = f"{run_dir}/system_prompt.txt"; open(spf, "w").write("You are a helpful assistant.")
     meta = {"pmid": pmid, "arm": "baseline", "ask": a.ask, "label": label, "mode": "the same model without STIR-L4: one conversation, one instruction, the capped PubMed tools", "started": R.now(),
             "model": f"{F.MODELS['sonnet']} (Claude Code CLI, subscription)", "cli": R.CLI, "pubmed_tools": R.TOOLSET, "pubmed_cap": cap, "blocked_pmids": [pmid] + hide, "release": released[pmid],
-            "surroundings": F.CLEAN, "isolation": iso, "lock_note": lock, "scripts_sha256": {n: R.sha(f"{F.HERE}/{n}") for n in ("run_baseline.py", "run_full.py", "run_stirl4.py", R.TOOLSETS["v3"][0] if R.TOOLSET == "v3" else "capped_pubmed_mcp.py", "eutils.py", "capdate.py")},
+            "surroundings": F.CLEAN, "isolation": iso, "lock_note": lock, "scripts_sha256": {n: R.sha(f"{F.HERE}/{n}") for n in ("run_baseline.py", "run_full.py", "run_stirl4.py", R.TOOLSETS[R.TOOLSET][0], "eutils.py", "capdate.py")},
             "failed": False, "flags": [], "stopped": "in progress"}
     F.write_manifest(run_dir, meta); msg = R.BASELINE.format(d=d, packet=packet) + (THOROUGH if a.ask == "thorough" else ""); tr = f"{run_dir}/transcript.jsonl"
     R.transcript_add(tr, {"role": "harness", "kind": "instruction", "text": msg, "pubmed_cap": cap})

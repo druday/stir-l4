@@ -1,9 +1,10 @@
 #!/bin/bash
 # One arm of a whole-flow batch of training reviews, all given reviews in parallel.
 # Usage: batch.sh C|A|P|T|O WORKCOPY VERSION LABEL PMID...
-#   C = the whole conversation (strings B and C), A = the builder fed with the protocol summary (string A),
+#   C = the whole conversation, Steps 1 to 11, to the protocol (strings B and C, protocol.md), A = the builder fed with the protocol summary (string A),
 #   P = the same model without STIR-L4, asked plainly, T = the same model without STIR-L4, asked to be thorough (LABEL: baseline_m55, baseline_thorough_m55),
-#   O = the ordinary request, a conversation with the simulated team (LABEL: ordinary_m55_r1, ordinary_m55_r2)
+#   O = the ordinary request, a conversation with the simulated team, to the protocol (LABEL for example ordinary_m55_r1; protocol.md)
+# After C and O, code looks for text of the registered record in the run (leak_registered.py); its line stands at the end of the line of the run.
 # Records to hide (companion papers of the same review) are read from docs/companions.json; a review that was not checked there is refused.
 K=$1; W=$2; VER=$3; L=$4; shift 4
 . "$W/env.sh"
@@ -24,7 +25,8 @@ print('MISSING' if not r or not r.get('read') else ' '.join(r['hide']))")
     *) echo "$1 $L: unknown arm $K, nothing started"; return;;
   esac
   rc=$?
-  echo "$(date -u +%H:%M) $1 $L: exit $rc | hidden: ${B:-none} | $(tail -1 "../runs/$1/$L.log" | cut -c1-260)"
+  LEAK=""; case $K in C|O) LEAK=" | leak check: $(python3 leak_registered.py "$1" --label "$L" 2>&1 | tail -1 | cut -c1-260)";; esac      # hits are read by a person
+  echo "$(date -u +%H:%M) $1 $L: exit $rc | hidden: ${B:-none} | $(tail -1 "../runs/$1/$L.log" | cut -c1-260)$LEAK"
 }
 for p in "$@"; do one "$p" & done
 wait

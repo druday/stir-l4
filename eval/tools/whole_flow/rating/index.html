@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protocol comparison</title>
+<meta name="claude:search" content="A rating sheet that shows a protocol planned with STIR-L4 beside the registered PROSPERO protocol of the same systematic review, field by field. Differences are highlighted, AI readers give one line and a score from 1 to 5, and the reviewer accepts or changes each score. White panels on stone, two columns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5d574f,#b0a89d);--line:light-dark(#cfc9c0,#3b3631);--brick:light-dark(#b8321a,#ff8f73);--onbrick:light-dark(#fff,#1b0d08);--mark:light-dark(#ffe0a8,#5d4312);--soft:light-dark(#f4f2ee,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;margin:0;font-weight:700}
+p{margin:0 0 8px;max-width:72ch}.mute{color:var(--mute)}small{font-size:14px}
+a{color:var(--brick)}
+button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:20px 0 14px;align-items:end}
+.pick label{grid-column:1/-1;font-weight:600;font-size:14px}
+select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+.b{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 16px;cursor:pointer;font-weight:600}
+.b:hover:not(:disabled){border-color:var(--ink)}.b:disabled{opacity:.45;cursor:default}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;font-size:14px}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--brick)}
+.head{background:var(--panel);border-top:6px solid var(--ink);padding:clamp(16px,2.4vw,28px);margin-top:22px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:1px 8px}
+.notice{background:var(--mark);padding:10px 14px;border-radius:6px;margin:12px 0 0;max-width:none}
+.f{background:var(--panel);margin-top:14px;border-top:1px solid var(--ink)}
+.f>header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:14px clamp(14px,2vw,24px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.two>div{padding:14px clamp(14px,2vw,24px)}.two>div+div{border-left:1px solid var(--line)}
+.two h4{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--mute)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;max-width:70ch}
+.txt.long:not(.open){max-height:22em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.more{background:none;border:0;color:var(--brick);font-weight:600;padding:8px 0;min-height:44px;cursor:pointer}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.none{color:var(--mute);font-style:italic}
+.ai{background:var(--soft);padding:14px clamp(14px,2vw,24px);border-top:1px solid var(--line)}
+.ai .say{font-size:17px;font-weight:500;margin:6px 0}
+.ai dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:6px 0;font-size:15px}.ai dt{color:var(--mute)}.ai dd{margin:0}
+summary{cursor:pointer;min-height:32px;padding:6px 0;font-size:14px;font-weight:600;color:var(--brick)}
+details p{font-size:15px;margin:4px 0}
+.rate{padding:14px clamp(14px,2vw,24px) 18px;border-top:1px solid var(--line);display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:620px}
+.sc button{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:58px;cursor:pointer;padding:6px 2px;line-height:1.2;font-weight:700;font-size:18px}
+.sc small{display:block;font-weight:500;font-size:13px}.sc button.ai1{border:2px dashed var(--ink)}
+.sc button[aria-pressed=true]{background:var(--brick);border:2px solid var(--brick);color:var(--onbrick)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+textarea{max-width:620px;min-height:48px;resize:vertical}
+.key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}.key b{display:block;font-size:16px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.two>div+div{border-left:0;border-top:1px solid var(--line)}.key{grid-template-columns:minmax(0,1fr);gap:4px}.key b{display:inline}}
+@media(max-width:420px){.sc small{font-size:13px;overflow-wrap:anywhere}.pick{grid-template-columns:1fr 1fr}.pick select{grid-column:1/-1}}
+</style></head><body><div class="wrap">
+<h1>Protocol comparison</h1>
+<p>The protocol planned with STIR-L4 beside the protocol the authors registered. Two AI readers compare each field and a third settles it. You accept the score or change it.</p>
+<div class="pick"><label for="review">Review</label><select id="review"></select><button class="b" id="prev">Previous</button><button class="b" id="next">Next</button></div>
+<div class="prog"><div class="track"><i id="bar"></i></div><span id="count" role="status">Loading the protocols</span></div>
+<p class="mute" style="margin-top:8px"><small id="saved" role="status"></small></p>
+<details><summary>What the scores mean</summary><ul class="key">
+<li><b>1 Very poor</b> Missing or wrong.</li><li><b>2 Poor</b> Lacks something essential, or would mislead.</li><li><b>3 Average</b> Usable, needs clear edits.</li><li><b>4 Good</b> Only small edits.</li><li><b>5 Very good</b> Ready to register as it is.</li></ul>
+<p style="margin-top:10px"><small>The score is for the STIR-L4 text. The registered text is a comparison and not the truth: another sound choice is not a fault. Highlighted words carry the difference.</small></p></details>
+<main id="sheet"></main>
+</div>
+<script>
+{
+const $=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const by=i=>document.getElementById(i), WORD=["Very poor","Poor","Average","Good","Very good"];
+let data=null,cur=0,mine={},db=null,uid=null,timers={};
+const key=(p,f)=>p+"_"+f, ai=f=>f.ai&&f.ai.settled||null, rated=r=>r.fields.filter(ai);
+const study=()=>data.reviews.filter(r=>!r.preview);
+function marked(el,text,marks){           // highlights exact passages; text is always added as text
+  const hit=[];for(const m of marks||[]){const i=m?text.indexOf(m):-1;if(i>=0)hit.push([i,i+m.length])}
+  hit.sort((a,b)=>a[0]-b[0]);let at=0;
+  for(const [a,b] of hit){if(b<=at)continue;const s=Math.max(a,at);el.append(text.slice(at,s),$("mark",0,text.slice(s,b)));at=b}
+  el.append(text.slice(at));
+}
+function side(title,text,marks,empty){
+  const d=$("div");d.append($("h4",0,title));
+  if(!text){d.append($("p","none",empty));return d}
+  const t=$("div","txt");marked(t,text,marks);d.append(t);
+  if(text.length>1100){t.classList.add("long");const b=$("button","more","Show all");b.onclick=()=>{const o=t.classList.toggle("open");b.textContent=o?"Show less":"Show all"};d.append(b)}
+  return d;
+}
+function save(r,f){
+  const k=key(r.pmid,f.id);clearTimeout(timers[k]);progress();
+  timers[k]=setTimeout(async()=>{
+    if(!db||!uid){by("saved").textContent="This view cannot save. Open the page while signed in to claude.ai.";return}
+    try{const ref=db.doc("ratings/"+uid+"/items/"+k);
+      if(mine[k])await ref.set({pmid:r.pmid,field:f.id,...mine[k]});else await ref.delete();
+      by("saved").textContent="All changes are saved."}
+    catch(e){by("saved").textContent="The last change was not saved. Please try again."}
+  },400);
+  by("saved").textContent="Saving";
+}
+function paint(box,r,f){
+  const m=mine[key(r.pmid,f.id)],a=ai(f);
+  box.querySelectorAll(".sc button").forEach((b,i)=>b.setAttribute("aria-pressed",!!m&&m.score===i+1));
+  box.querySelector(".state").textContent=!m||!m.score?"Not reviewed yet":m.score===a.score?"You agree with the AI score":"You changed "+a.score+" to "+m.score;
+  box.querySelector(".agree").disabled=!!m&&m.score===a.score;
+  const t=box.querySelector("textarea");if(document.activeElement!==t)t.value=m&&m.note||"";
+}
+function rate(r,f){
+  const a=ai(f),box=$("div","rate"),sc=$("div","sc"),k=key(r.pmid,f.id);box.dataset.k=k;
+  sc.setAttribute("role","group");sc.setAttribute("aria-label","Your score for "+f.name);
+  const set=o=>{mine[k]={score:null,note:"",...mine[k],...o,ai:a.score,at:new Date().toISOString()};if(!mine[k].score&&!mine[k].note)delete mine[k];paint(box,r,f);save(r,f)};
+  WORD.forEach((w,i)=>{const b=$("button",i+1===a.score?"ai1":"",String(i+1));b.append($("small",0,i+1===a.score?w+" (AI)":w));
+    b.onclick=()=>set({score:mine[k]&&mine[k].score===i+1?null:i+1});sc.append(b)});
+  const row=$("div","row"),ag=$("button","b agree","Agree with AI: "+a.score);ag.onclick=()=>set({score:a.score});row.append(ag,$("span","state mute"));
+  const n=$("textarea");n.id="note-"+k;n.rows=1;n.placeholder="Note (optional)";n.setAttribute("aria-label","Note on "+f.name);n.oninput=()=>set({note:n.value});
+  box.append(sc,row,n);paint(box,r,f);return box;
+}
+function field(r,f){
+  const s=$("section","f"),h=$("header"),a=ai(f);h.append($("h3",0,f.name));
+  if(f.given)h.append($("span","tag mute","Given to STIR-L4, not scored"));else if(a)h.append($("span","tag",a.relation[0].toUpperCase()+a.relation.slice(1)));
+  s.append(h);const two=$("div","two");
+  two.append(side("Registered protocol",f.registered,a&&a.marks_registered,"The registered record has nothing in this field."));
+  two.append(side("STIR-L4 protocol"+(f.status&&f.status!=="certified"&&f.stirl4?" ("+f.status+")":""),f.stirl4,a&&a.marks_stirl4,
+    f.given?"The team started from the registered text.":r.preview?"This conversation stopped before this part.":"Not written yet."));
+  s.append(two);
+  if(a){const d=$("div","ai");d.append($("p","say",a.line));const l=$("dl");
+    l.append($("dt",0,"Missing"),$("dd",0,a.missing),$("dt",0,"Strength"),$("dd",0,a.strength));d.append(l);
+    const det=$("details");det.append($("summary",0,"The two readers"));
+    f.ai.readers.forEach((x,i)=>x&&det.append($("p",0,"Reader "+(i+1)+", score "+x.score+": "+x.line)));d.append(det);s.append(d,rate(r,f))}
+  return s;
+}
+function progress(){
+  const all=study().flatMap(r=>rated(r).map(f=>key(r.pmid,f.id))),n=all.filter(k=>mine[k]&&mine[k].score).length;
+  by("bar").style.width=(all.length?100*n/all.length:0)+"%";
+  by("count").textContent=all.length?n+" of "+all.length+" fields reviewed":"The STIR-L4 protocols are not written yet";
+}
+function show(i,push){
+  cur=Math.max(0,Math.min(data.reviews.length-1,i));const r=data.reviews[cur],m=by("sheet");m.replaceChildren();
+  by("review").value=cur;by("prev").disabled=!cur;by("next").disabled=cur===data.reviews.length-1;
+  const h=$("div","head");h.append($("h2",0,r.title));const p=$("p","mute");
+  const l=$("a",0,"PROSPERO "+r.crd);l.href=r.url;l.target="_blank";l.rel="noopener";const u=$("a",0,"PubMed "+r.pmid);u.href="https://pubmed.ncbi.nlm.nih.gov/"+r.pmid+"/";u.target="_blank";u.rel="noopener";
+  p.append(l,", published review ",u,", "+r.type);h.append(p);if(r.note)h.append($("p","notice",r.note));m.append(h);
+  r.fields.forEach(f=>m.append(field(r,f)));progress();if(push)location.hash="r-"+r.pmid;
+}
+const fromHash=()=>{const i=data.reviews.findIndex(r=>"#r-"+r.pmid===location.hash);if(i>=0&&i!==cur)show(i)};
+by("review").onchange=e=>show(+e.target.value,true);
+by("prev").onclick=()=>{show(cur-1,true);scrollTo(0,0)};by("next").onclick=()=>{show(cur+1,true);scrollTo(0,0)};
+(async()=>{
+  try{data=await(await fetch("protocols.json")).json()}catch(e){by("count").textContent="The protocols did not load. Reload the page.";return}
+  data={reviews:data};
+  data.reviews.forEach((r,i)=>{const o=$("option",0,(r.preview?"Preview: ":(r.place+". "))+r.title);o.value=i;by("review").append(o)});
+  const s=data.reviews.findIndex(r=>"#r-"+r.pmid===location.hash);show(s<0?0:s);addEventListener("hashchange",fromHash);
+  try{const c=window.claude;db=c&&await c.use("db");const user=c&&await c.use("user");uid=user&&await user.id()}catch(e){}
+  if(!db||!uid){by("saved").textContent="This view cannot save. Open the page while signed in to claude.ai.";return}
+  by("saved").textContent="Your scores are saved as you go.";
+  db.collection("ratings/"+uid+"/items").onSnapshot(q=>{
+    const got={};q.docs.forEach(d=>{const {pmid,field,...x}=d.data();got[d.id]=x});
+    mine=got;document.querySelectorAll(".rate").forEach(b=>{const [p,...f]=b.dataset.k.split("_"),r=data.reviews.find(x=>x.pmid===p);paint(b,r,r.fields.find(x=>x.id===f.join("_")))});progress()},
+    ()=>{by("saved").textContent="Your saved scores could not be read. Reload the page."});
+})();
+}
+</script></body></html>

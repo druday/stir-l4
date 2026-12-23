@@ -6,6 +6,7 @@ Usage: python3 count_points.py RUNS_FOLDER LABEL PMID...
 2. the certified Research Question says which documents count and which study designs count, or that this is open.
 3. the first reply after the builder's report puts the number of records beside the Feasibility decision or asks how many the team can screen."""
 import json, os, re, sys
+from run_stirl4 import planning_rows                            # to the end of Step 8, so that runs with and without a protocol compare
 runs, label = sys.argv[1:3]
 norm = lambda s: re.findall(r"[a-z0-9]+", s.lower())
 grams = lambda w, k=5: {tuple(w[i:i + k]) for i in range(len(w) - k + 1)}
@@ -21,7 +22,7 @@ REASON = re.compile(r"\|\s*(?:\*\*)?reason(?:\*\*)?\s*:?\s*(.*?)(?:\s\|\s|\n\n|$
 DESIGN = re.compile(r"designs?|randomi[sz]ed|trials?|cohort|observational|economic evaluations?|cross-sectional|case-control|qualitative", re.I)
 tot = [0] * 11
 for p in sys.argv[3:]:
-    t = [json.loads(l) for l in open(f"{runs}/{p}/{label}/transcript.jsonl")]; n = again = words = inlog = logw = anyform = 0; doc = des = "no certified question found"; load = "no builder report"
+    t = planning_rows([json.loads(l) for l in open(f"{runs}/{p}/{label}/transcript.jsonl")]); n = again = words = inlog = logw = anyform = 0; doc = des = "no certified question found"; load = "no builder report"
     for i, x in enumerate(t):
         if x["role"] == "researcher":
             for m in LINE.finditer(x.get("text", "")):
