@@ -27,7 +27,7 @@ GROUPS = {1: "33591983 29183961 39513185 39720609 34752479", 2: "40212046 368897
           3: "32404325 34765951 35140066 39378035 39379104", 4: "32437700 38596615 41171824 41210387 37965432 34233900",
           5: "40040862 31585960 33428616 32544153 35697365", 6: "41140449 41377907 39993397 40929171 42360746",
           7: "32142510 39374017 35360146 38659976 38449838"}
-for _b in json.load(open(f"{EV}/docs/run_release.json"))["batches"]:   # from batch 8 on: the released batches whose conversations all have a certified search
+for _b in (json.load(open(f"{EV}/docs/run_release.json"))["batches"] if os.path.exists(f"{EV}/docs/run_release.json") else []):   # from batch 8 on: the released batches whose conversations all have a certified search
     if isinstance(_b["batch"], int) and _b["batch"] not in GROUPS and all(glob.glob(f"{EV}/runs/{r['pmid']}/full_eval-c*/final_plan.txt") for r in _b["reviews"]): GROUPS[_b["batch"]] = " ".join(r["pmid"] for r in _b["reviews"])
 GROUP = {p: g for g, ps in GROUPS.items() for p in ps.split()}
 BUILT, HELD = "used to build the rules", "held out; scored once after the rules were frozen"

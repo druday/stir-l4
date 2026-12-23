@@ -925,6 +925,10 @@ def of_n(s):
     """'2/32' as '2 of 32'; anything else as it stands."""
     n, d = _frac(s); return f"{n} of {d}" if d is not None else "not measured"
 
+def of_the(s):
+    """'2/32' as '2 of the 32'; anything else as it stands."""
+    n, d = _frac(s); return f"{n} of the {d}" if d is not None else "not measured"
+
 def decision_words(d, th):
     """Why a proposed limit was added or not, from the builder's own record of the decision and the thresholds of the
     rule. No rule code is printed: the assistant passes these words on to the team."""
@@ -1083,12 +1087,14 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
     L += ["", "5. LIMITS " + rep.get("limits_heading", "(tested on the joined blocks to make the search smaller)"),
           "Rule: " + rep["narrowing_rule"].format(min_cut=f"{th['min_cut']:.0%}", max_loss=f"{th['max_loss']:.0%}", min_citation=th["min_citation"], **({"max_sure_loss": f"{th['max_sure_loss']:.0%}"} if th.get("max_sure_loss") else {}))]
     els = {e.get("id"): e for e in opt.get("elements", []) if isinstance(e, dict)}; decided = res.get("decisions") or []; k = 0
+    named = rep.get("limit_sentence") == "names_the_group"    # from builder-config-11 on: the sentence says what the shares and the losses are counted on, and a limit not added keeps its words in full
     for dcs in decided:
         k += 1; e = els.get(dcs.get("id"), {}); what = LIMIT_NAMES.get(dcs.get("kind"), f"a limit ({dcs.get('kind')})")
         src = ("a standard set of words for observational studies, tried whenever no study-design limit is set" if dcs.get("id") == "OBS"
                else f"proposed from the certified words \"{e.get('protocol_quote', 'not recorded')}\"")
-        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200]}" + ("..." if len(" ".join(str(e["block"]).split())) > 200 else "") + "."
-        meas = (f" It removes {dcs['cut']:.1%} of the records and loses {of_n(dcs.get('dev_lost'))} test records ({of_n(dcs.get('citation_dev_lost'))} of those that came through reference lists)."
+        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200 if (not named or dcs.get('added')) else None]}" + ("..." if (not named or dcs.get("added")) and len(" ".join(str(e["block"]).split())) > 200 else "") + "."
+        meas = ((f" When it was tested, it removed {dcs['cut']:.1%} of the records left by the joined blocks and the limits added before it. With it the search loses {of_the(dcs.get('dev_lost'))} test records of the first group that the joined blocks find ({of_the(dcs.get('citation_dev_lost'))} of them that came through reference lists)."
+                 if named else f" It removes {dcs['cut']:.1%} of the records and loses {of_n(dcs.get('dev_lost'))} test records ({of_n(dcs.get('citation_dev_lost'))} of those that came through reference lists).")
                 if isinstance(dcs.get("cut"), (int, float)) else "")
         n_gone = _frac(dcs.get("dev_lost"))[0] if lim and dcs.get("added") and dcs.get("by") == "R7" and _frac(dcs.get("dev_lost_now"))[0] == 0 else 0
         L.append(f"- Limit {k}, {what}, {src}.{words}{meas} {decision_words(dcs, th)}." + (f" The search had already lost {'that record' if n_gone == 1 else 'those records'} before this limit." if n_gone else ""))
