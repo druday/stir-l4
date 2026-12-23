@@ -368,6 +368,7 @@ def setup_isolation(dry):
         if re.search(r"\d{4,}", root): sys.exit(f"the agents' working folder {root} holds a number; choose a path that names nothing")
     os.environ[CWD_ROOT_ENV] = root
     os.environ["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    os.environ["CLAUDE_CODE_DISABLE_ADVISOR_TOOL"] = "1"      # the CLI otherwise offers a tool that asks a newer model than the study's
     removed = [k for k in HOST_ENV_REMOVED if os.environ.pop(k, None) is not None]
     isolate_agents()
     return {"agent_cwd_root": root, "auto_memory": "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 set for every call",

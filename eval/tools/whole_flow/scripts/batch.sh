@@ -1,8 +1,9 @@
 #!/bin/bash
 # One arm of a whole-flow batch of training reviews, all given reviews in parallel.
-# Usage: batch.sh C|A|P|T WORKCOPY VERSION LABEL PMID...
+# Usage: batch.sh C|A|P|T|O WORKCOPY VERSION LABEL PMID...
 #   C = the whole conversation (strings B and C), A = the builder fed with the protocol summary (string A),
-#   P = the same model without STIR-L4, asked plainly, T = the same model without STIR-L4, asked to be thorough (LABEL: baseline_m55, baseline_thorough_m55)
+#   P = the same model without STIR-L4, asked plainly, T = the same model without STIR-L4, asked to be thorough (LABEL: baseline_m55, baseline_thorough_m55),
+#   O = the ordinary request, a conversation with the simulated team (LABEL: ordinary_m55_r1, ordinary_m55_r2)
 # Records to hide (companion papers of the same review) are read from docs/companions.json; a review that was not checked there is refused.
 K=$1; W=$2; VER=$3; L=$4; shift 4
 . "$W/env.sh"
@@ -19,6 +20,8 @@ print('MISSING' if not r or not r.get('read') else ' '.join(r['hide']))")
     A) python3 run_full.py "$1" --version "../stirl4_versions/$VER" --packet-arm "$L" $X > "../runs/$1/$L.log" 2>&1;;
     P) python3 run_baseline.py "$1" --ask plain --label "$L" > "../runs/$1/$L.log" 2>&1;;      # reads the records to hide itself
     T) python3 run_baseline.py "$1" --ask thorough --label "$L" > "../runs/$1/$L.log" 2>&1;;
+    O) python3 run_ordinary.py "$1" --label "$L" > "../runs/$1/$L.log" 2>&1;;
+    *) echo "$1 $L: unknown arm $K, nothing started"; return;;
   esac
   rc=$?
   echo "$(date -u +%H:%M) $1 $L: exit $rc | hidden: ${B:-none} | $(tail -1 "../runs/$1/$L.log" | cut -c1-260)"

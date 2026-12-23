@@ -44,16 +44,33 @@ evidence for new reviews. A gain after another revision on the same reviews can 
 
 ## Validation and test: the comparison with an ordinary request
 
-Fixed now, before any validation run. Details and the exact words are added to the frozen version before validation.
+Fixed on 23 December 2026, before any validation run. The exact words are in `eval/tools/whole_flow/scripts/run_ordinary.py` and
+`eval/tools/whole_flow/docs/researcher_prompt_ordinary_v1.md`. This section was amended on the same day, after eight trial conversations
+on four training reviews (nothing was scored) and a check by three independent AI reviewers. The opening request was not changed. The
+rules of the simulated team were: in the first trials it had skipped the model's questions and turned down its offers to test the
+search, which held the ordinary request back. In the later trials it answered them.
 
 - **New arm, "ordinary request".** The same model without STIR-L4. A person says that they want to plan a systematic review on this topic
   and gives the same registered details that the simulated team has. The model is told that it may ask questions. The same simulated
-  team answers, with the same knowledge and no more. No word on STIR-L4, on steps, on search building, on being thorough or quick. Same
-  PubMed tools, date limit and hidden papers. It ends when the model gives its plan with a PubMed search.
+  team answers, with the same knowledge and the same rules for judging a search; the instructions on steps and certificates are left
+  out. No word on STIR-L4, on steps, on being thorough or quick. Same PubMed tools, date limit and hidden papers.
+- In both arms the team asks one question about the search: whether the string covers every part of the objectives and condition, and
+  whether any block narrows it more than the protocol requires. Many people would not ask this, so the arm may be stronger than an
+  everyday request. The number of reviews in which the string changed after the question is reported.
+- If the model offers to test or improve its search, the team says yes once.
+- The conversation ends when the team accepts the plan, or after 20 exchanges. A fixed message then asks for the final search as one
+  string, and once more if the reply does not hold exactly one code block. That string is scored, also after 20 exchanges; the number of
+  such runs is reported.
+- A run that stops for a technical reason, or in which a model other than the study's was used, is repeated, and the stop is reported.
+  This holds for every arm. A run that gives no string is a failed review: no report found, no size.
+- The main figure of every arm, STIR-L4 included, is the final string without its date lines (score_baseline.py), because the tools
+  apply the date limit. The figure for the string as given is reported beside it.
 - It is the main comparison, by the author's decision of 23 December 2026. The earlier plan named the thorough request.
 - **The thorough request stays as a second comparison and is reported beside it.** On the training reviews it found as many reports as
   STIR-L4. Leaving it out after that was seen would hide an unfavourable result. The one-message plain request is no longer run.
 - Two independent runs per review and arm, in validation and in test. The mean of the two is the result of a review; the difference
   between them is reported.
+- The command-line tool listed a tool that can ask a newer model ("advisor") in the runs up to and including epoch 2. No record checked
+  shows its use. It is switched off for all arms from validation on.
 - In validation only faults of the software may be repaired, and every repair is reported. The test is run once, on the version that
   validation used, with such repairs.
