@@ -492,6 +492,69 @@
    "hide": [],
    "read": "Title search: no protocol paper found. Two earlier reviews by members of the same group (27603360, 2016, and 31592899, 2019), not this review. Left visible: earlier evidence that a real team would know.",
    "checked": "2026-12-22"
+  },
+  "40652949": {
+   "numbers": [
+    "CRD42019146768"
+   ],
+   "cap": "2024-12-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper and no other document of this review found.",
+   "checked": "2026-12-23"
+  },
+  "42156120": {
+   "numbers": [
+    "CRD42024619811"
+   ],
+   "cap": "2025-10-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper found. The one record with the same title (42486622) is a published erratum that entered PubMed in July 2026, after the date limit.",
+   "checked": "2026-12-23"
+  },
+  "40067303": {
+   "numbers": [
+    "CRD42024582503"
+   ],
+   "cap": "2024-08-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper and no other document of this review found.",
+   "checked": "2026-12-23"
+  },
+  "42161415": {
+   "numbers": [
+    "CRD42022307009",
+    "CRD42023483915"
+   ],
+   "cap": "2025-02-19",
+   "records_with_the_number": [
+    {
+     "pmid": "39672580",
+     "entered_pubmed": "2024-12-13",
+     "title": "Vitamin D and/or calcium to prevent fractures and falls: protocol for a systematic review and meta-analysis.",
+     "types": [
+      "Journal Article"
+     ],
+     "inside_cap": true
+    }
+   ],
+   "hide": [
+    "39672580"
+   ],
+   "read": "The record with the registration number (39672580, BMJ Open, entered 2024-12-13) is the protocol paper of this review and lies inside the date limit: hidden. Title search: nothing else found.",
+   "checked": "2026-12-23"
+  },
+  "41509613": {
+   "numbers": [
+    "CRD42024584308"
+   ],
+   "cap": "2025-11-13",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper of this review found. A review on a narrower question by another group (41206375, Kassar and others, entered 2025-11-09) lies inside the date limit and stays visible: it is not a document of this review, and a real team would know it. A trial protocol on another condition (33499916, 2021) is not a document of this review.",
+   "checked": "2026-12-23"
   }
  }
 }

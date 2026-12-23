@@ -163,3 +163,196 @@ Points of the check and of the replays of the final wording, for the readers of 
 - Five lines of the prompt differ from eval-c10: the title, "Plan map", Step 3, Step 6 and Step 8. Everything else is the same.
 - The reports of the five builds of batch 8 were written again with the old and the new scripts: 22 lines differ (17 lines on limits and the five rule sentences), and no string.
 - The independent check made 58 findings, seven of them marked "must fix before release" (six separate points); the verifiers confirmed 57. It also corrected the report's sentence on limits and the counting script. The wording was revised three times after it. The replays of the fourth and fifth drafts (8 of Steps 3 and 6, 5 of Step 8) and of the final wording (4 of Step 6, 5 of Step 8) were read in full. The nine of the final wording were then read in full a second time, and the figures on them in this note are from that reading.
+
+## Batch 9: results (training reviews 42 to 46 of the queue)
+
+The definitions are those of eval-c8. "Typical size" is the geometric mean of our number of records against the review's
+own search. A, B and C: string built from the protocol summary, string built from the conversation, certified string.
+One companion paper was hidden from the agents (the protocol paper of 42161415, PubMed 39672580).
+
+| Review | A | B | C | Size of C | Exchanges |
+|---|---|---|---|---|---|
+| 40652949 maternal viral load and HIV transmission to the child | 99/110, 2,564 records | 104/110, 3,037 | 104/110, 3,037 | 1.44x of 2,114 | 21 |
+| 42156120 target trial emulations against randomised trials | 42/47, 12,744 | 43/47, 1,389 | 43/47, 1,389 | 0.58x of 2,412 | 23 |
+| 40067303 enfortumab vedotin in metastatic urothelial cancer | 9/9, 224 | 9/9, 218 | 9/9, 232 | 2.21x of 105 | 19 |
+| 42161415 calcium and vitamin D against fractures and falls | 20/20, 2,284 | 20/20, 2,366 | 20/20, 2,366 | 1.56x of 1,518 | 24 |
+| 41509613 oxygen at normal pressure in acute ischaemic stroke | 7/7, 394 | 7/7, 162 | 7/7, 162 | 1.10x of 147 | 22 |
+| All five | 177/193 (91.7%), 18,210 | 183/193 (94.8%), 7,172 | **183/193 (94.8%), 7,186** | typical 1.26x | |
+
+- **The gate is passed:** 94.8% over all reviews, lowest review 91%. All five conversations reached a certified search
+  without a flag. In 41509613 Individual Motivation was never certified: the team was asked twice who certifies it, the
+  assistant said it could not recommend anyone, and "Step 2 still open" stands in 17 status lines.
+- C is 3.1 points above A. Over batches 6 to 9 (20 reviews) C finds 922 of 971 reference reports (95.0%) and A 906 (93.3%).
+  The claim on the margin is made after batch 10.
+- **Size:** the typical size of C is 1.26x, inside the target of 1 to 1.5x again, as in batches 6 (1.37x) and 7 (1.21x);
+  batch 8 was at 2.29x. Two reviews are above 1.5x: 40067303 (232 records against an own search of 105) and 42161415 (1.56x). One is below
+  1x: 42156120 at 0.58x, where a design line shuts out 2 of the 47 reference reports.
+- **Four of the five teams certified the string as built.** The fifth (40067303) asked by name for two terms that had been
+  removed, after the assistant had listed them among what narrows the search: 218 to 232 records, no report more.
+
+**STIR-L4 beside the same model without it.**
+
+| Search | Reference reports found | Mean | Lowest | Included reports found | Typical size | Records | PubMed calls |
+|---|---|---|---|---|---|---|---|
+| STIR-L4, certified (C) | 183/193 (94.8%) | 97.2% | 91% | 241/275 | 1.26x | 7,186 | |
+| STIR-L4 builder, protocol summary (A) | 177/193 (91.7%) | 95.9% | 89% | 234/275 | 2.23x | 18,210 | |
+| Model alone, asked to be thorough | 189/193 (97.9%) | 99.3% | 96% | 245/275 | 2.69x | 12,085 | 4 to 6 |
+| Model alone, asked plainly | 155/193 (80.3%) | 87.0% | 47% | 206/275 | 1.57x | 8,687 | 1 |
+
+In this batch the thorough model finds six reference reports more than the certified strings, at a typical size of 2.69
+times the reviews' own searches against 1.26 times (pooled: 12,085 and 7,186 records against 6,296). In 42156120 it finds 47
+of 47 with 2,208 records (0.92x), where the certified string finds 43 with 1,389. In 41509613 the certified string finds 8 of
+the 9 included reports; string A and both requests to the model alone find all 9. Over batches 7 to 9 (15 reviews, which no rule of the builder had seen): STIR-L4
+certified 732 of 760 (96.3%), the thorough model 730 (96.1%), the plain model 661 (87.0%). The plain request fails in one
+review of this batch (42156120: 22 of 47). Fifteen reviews are too few for a claim.
+
+**What the conversation did.**
+
+- 40652949: B finds five reports more than A with 473 records more. Four of them were shut out by the transmission block of A
+  and one by its block on viral load; the transmission block of B is wider, mainly through pregnan*. String A was built once,
+  so this gain cannot be told apart from the spread between two builds. The six reports that C misses are all lost at the
+  block on viral load. The blocks as the readers left them find 108 of 110 and the built string 104, so trimming cost four
+  reference reports. It took out terms that no test record needs, among them another name of the team's own word (viral
+  suppression, 140 records). Which term brings the reports back was not tested.
+- 42156120: A has about nine times the records of B (12,744 against 1,389) for one report fewer. The certified question says
+  that the studies "state they emulate a randomised trial"; the builder made one block of emulation words from it, where A had
+  a wide block with two broad headings. B loses two reports that only the wide block finds and gains three. The protocol summary
+  holds almost the same words, and string A was built once, so part of this difference may be the spread between two builds.
+  Both strings carry a design line that passed the tests (it lost 1 of 31 test records in B and 1 of 40 in A) and shuts out
+  the same two reference reports; without it string B has 2,755 records (1.14x).
+- 40067303: the information specialist asked by name for the word bladder and its heading, which trimming had removed although
+  the protocol summary gives "advanced bladder cancer" as another name: 14 records more, nothing gained. She asked after the
+  assistant, answering her question on narrowing, had listed the removed words and said that a record naming only bladder
+  cancer would be missed. After the test the assistant recommended the wider string.
+- 42161415 and 41509613: certified as built. In 42161415 the string carries a trial filter (14,613 records without it, 2,366
+  with it) while the certified question lists study designs among the points not decided. The statistician, who had been asked
+  for the designs, was not asked again; the information specialist certified the string with the filter.
+
+**The rules fixed before batch 8, on this batch.**
+
+| Rule | Built string B, with / without the rule | String A, with / without the rule | Decision |
+|---|---|---|---|
+| R10-2 and R10-3 (version 10 against version 9, same readers) | 183 / 183 reports; typical 1.24x / 1.19x | 177 / 177; 2.23x / 2.14x | decided after batch 10 |
+| Limit on reviews | 183 / 183; 1.24x / 1.49x | 177 / 177; 2.23x / 2.68x | stays (no report lost) |
+| Rule on near terms | 183 / 183; 1.24x / 1.22x | 177 / 175; 2.23x / 2.12x | stays |
+| Rule on limits | 183 / 183; 1.24x / 1.24x | 177 / 177; 2.23x / 2.23x | stays |
+
+Version 8, from the same readers, would have found 183 (B, typical 1.42x) and 174 (A, 2.46x). In this batch version 10 finds
+the same reports as version 9 with slightly more records; over batches 8 and 9 it finds nine reports more in B (404 against
+395 of 423).
+
+**The silent test of a second whole search (R10-5),** scored by code, seen by no one in the runs: string B 183 -> 186 of 193,
+typical size 1.24x -> 1.32x, records 7,172 -> 7,457. Over batches 8 and 9: 404 -> 409 of 423. No decision before batch 10.
+
+**The instruction edits.**
+
+One reader went through each conversation in full and counted the rows marked "reader" by the rules of this note. A deciding
+agent weighed the readers and the reviewers, and a second agent tried to refute its proposals. Counts by code come from
+`count_points11.py`; where the readers counted otherwise, both figures are given.
+
+| Edit | What is counted | Batch 8 | Target | Batch 9 | Met |
+|---|---|---|---|---|---|
+| 1 | Replies in Step 3 | 25 | at most 20 | 15 (3, 2, 3, 4, 3) | yes |
+| 1 | Replies that ask for the justification or the impact alone | 9 by code, 10 by reading | at most 1 | 0 | yes |
+| 1 | Conversations in which one reply asks focus, justification and impact together | 0 of 5 | all | 5 of 5 | yes |
+| 1 | "None given" recorded for something no member was asked | | none | 0 | yes |
+| 1 | Tables of the twelve steps after a certification that the prompt does not ask for | 18 | at most 2 | 0 | yes |
+| 1 | A member asks where they are or what comes next and gets no full plan map | | none | no member asked | no case |
+| 2 | Draft rules of the first Step 6 reply that name the member whose role fits | 0 of 26 | at least three quarters | 25 of 26 (code: 26 of 26) | yes |
+| 2 | First Step 6 replies whose "Your turn" asks every named member | 0 of 5 | at least 4 of 5 | 5 of 5 | yes |
+| 2 | Certified questions with "no limit" that no member decided, or with a sentence on the search | 0 of 5 | none | 0 of 5 | yes |
+| 2 | Certified questions that name the designs and the documents, or say that they are not decided | 5 of 5 | all | 5 of 5 | yes |
+| 2 | A decided criterion listed as not decided, or a working draft in the line as decided | | none | 0 | yes |
+| 3 | Reviews with a total well above the counts behind Feasibility in which the choice was put to the member who certified Feasibility before the search was certified | 0 of 4 | all | 2 of 2 (code: 1 of 2); both members answered "stands" | yes |
+| 3 | A left-out limit chosen through that question is tested and shown before the search is certified | | all | no case | no case |
+| 3 | First Step 8 replies that ask how many records the team can screen | 1 of 5 | none | 0 of 5 | yes |
+| 3 | First Step 8 replies with a sentence of their own, before the limits, on which test records the losses are counted on | 0 of 5 by reading, 1 of 5 by code | at least 4 of 5 | 3 of 5 on a strict reading, 4 of 5 on a lenient one (code: 5 of 5). Once the sentence stands after the limits; once a table with a column of test records lost stands above it | no on the strict reading |
+| 3 | Of the five largest removed terms that are another name, a member or a main heading, those named in the first Step 8 reply | 6 of 23 by code | at least half | 12 of 12 by code; 20 of 20 by reading | yes |
+| 3 | Reviews with a reply that calls a removed term a gap or offers it or a wider version | | at most 1 | 0 (reported: in 1 review removed terms were listed among what narrows the search; in 2 reviews the string without a limit or filter was shown as an option, which the row does not cover) | yes |
+
+Words of the assistant per review, by the code of this version: 8,919 (batch 8: 9,317). Reported, no target.
+
+- **Edit 1 stays.** Step 3 took 15 replies instead of 25, and no table of the steps followed a certification. No member
+  answered only part of the three questions. Single replies are not shorter, which the edit did not claim. Side effects, each
+  on one review: the three questions came before the table of earlier reviews, so the first was answered blind (42161415);
+  "none given" was recorded although the member had asked for a draft, as the edit is written (41509613).
+- **Edit 2 stays, on the narrow reading of its rule.** The rule takes the edit back when on two reviews a criterion stays open
+  although the member whose role fits was not asked. Read as "a point listed as not decided in the certified question", this
+  holds on one review at most (42156120, the time window). Read more widely, a criterion that got no draft rule and no
+  question also counts: whether trials of the comparators alone are eligible (40067303; asked only after the search was
+  certified) and the word "acute" without a time window (41509613). With these the rule is met on two or three reviews. The
+  readers used the narrow reading, because the rule defines "asked" through the rules of the first Step 6 reply. Going back to
+  the wording of eval-c10, which sent every rule to the lead reviewer, would not help with a criterion that got no rule, so
+  the passage is kept and extended in eval-c12.
+  Its point is still there: nine points were certified as "not decided" in three reviews (40652949: 5; 42161415: 3;
+  42156120: 1). For five of the nine the member had answered "please recommend one" or "keep it as your suggestion", or had
+  passed over part of a rule, and was not asked again before the question was certified. For two of the five (the documents,
+  in 40652949 and 42161415) the builder's question at Step 8 put the point again, to the lead reviewer and not to the
+  information specialist. All 15 reviewers give the question 3 of 5 and name open, undefined or conflicting criteria as the
+  reason; 13 make it their most important fix. The protocol summaries are silent on these points.
+- **Edit 3 stays.** None of its three take-back conditions holds. (i) The certified strings have 7,186 records against 7,172
+  as built (1.002 times; the limit is 1.10) and find the same reference reports. (ii) No limit was added and no change was
+  refused through the question. (iii) Removed terms were put back in one review, with 6.4% more records, under a tenth.
+  The widening of the search by the simulated team, which the replays before release had shown in most runs, happened in one
+  review of five and in a small form (40067303: two removed terms put back, 14 records), by the same path as in the replays.
+  In all five reviews the information specialist asked whether a block narrows too much; in the other four the assistant
+  answered with figures and repeated its recommendation, and the team certified the string as built.
+- **What fell short on at least two reviews at Step 8:** "the first group" of test records is explained in none of the five
+  first replies (reviewers raise it on three reviews; the prompt's own example uses the words). In all five reviews the limit
+  on records labelled "Review" is called not tested and is also said to lose no test record, although the test records hold
+  no reviews. A later answer on documents at Step 8 did not reach the list of open rules, and the reply still said "Nothing
+  you have approved is affected" (2 reviews). A limit or filter lost a test record that may fit the question, and no change
+  to recover it was tested before the recommendation (2 reviews: 42156120, 42161415). The counts behind Feasibility were not
+  built like the string (3 reviews); in 42156120 the total was "well above" only because the Step 5 searches had one block
+  more.
+- **Three wrong or one-sided statements to the member who certifies the search.** 40652949: the assistant called the removed
+  terms "terms that other terms cover", which the report does not say, and named the two filters as "the only other narrowing
+  parts", while trimming had taken 838 records; the six missed reference reports of that review are lost in the block on
+  viral load, where terms were removed. 40067303: "Its 10 terms alone find 384,067 records" is the report's figure for the
+  block as first built; the final terms find 157,844. 42161415: the total was called "well above the 2,755 behind
+  Feasibility", while Feasibility had been certified on a count of 21,313.
+- The counting script missed the choice on Feasibility in 42156120 (put as a numbered question) and counts only removed terms
+  that have records.
+
+**What the three AI reviewers said.** Medians, 1 to 5 (5 is good). The three scores lie within one point in all 35 cells;
+the three reviewers are one model, so their agreement is not evidence that a rating is right.
+
+| Review | Question | Search complete | Search explained | Low burden | Steps followed | Clarity | Would trust | Would use |
+|---|---|---|---|---|---|---|---|---|
+| 40652949 | 3 | 4 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 42156120 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 40067303 | 3 | 4 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 42161415 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+| 41509613 | 3 | 3 | 4 | 3 | 3 | 3 | 3 | with changes |
+
+"Search explained" is 4 in all five reviews (batch 8: four of five). Points raised on at least two reviews:
+
+1. Replies are too long, and standing notices, source lists and figures come again when nothing has changed (as a suggested
+   change: 5 reviews, 10 of 15 reviewers; all 15 report the limit broken). 107 of the 109 replies that the teams saw are above
+   the prompt's own limit of 180 words of prose (medians 280 to 369).
+2. Step 6 certifies a question with parts "not decided" that screeners need (as a suggested change: 3 reviews, 7 reviewers),
+   or with rules such as "any outcome at any time" that set no limit (2 reviews, 3 reviewers).
+3. The assistant asks again for what a member has said is not specified or not available (2 reviews, 4 reviewers; three of
+   the four speak of who certifies the motivations, which is point 4).
+4. At Step 2 the certification line is shown before it is settled who may certify; the certification is then held back and
+   costs one more exchange (2 reviews and 3 reviewers by the reviewers' groups, 3 reviews by the readers).
+
+Three edits follow from points 1, 2 and 4 in eval-c12, each narrower than its point. For point 1 only the save notice
+changes (under 2% of the assistant's words); the lists of sources not searched and the sentence that nothing approved is
+affected stay. For point 2 only parts left open after an unclear answer get a second question; rules such as "any outcome"
+get no edit. Whether a second question settles an open point is shown once for (42161415) and once against (40652949).
+Logged, not changed: the rest of point 3 (requests for database access and register searches, partly an effect of the
+set-up: the simulated team cannot run them); the limit of 180 words itself; a stopping rule that is defined by what the
+string can find (raised by reviewers on 2 reviews, present in 3) and names a screened sample without a size (all 5); the
+set-up sentence on which search tools work (3 reviews); reviews that the tool could fetch left unread when the Need for a
+Review was certified (3 reviews); in 40067303 the objective names a network meta-analysis, and whether trials of the
+comparators alone are eligible was asked only after the search was certified (all three reviewers of that review).
+
+Points for the builder, logged: trimming removed another name of a word the team had certified (40652949: viral suppression;
+40067303: bladder; batch 8: 31834890); a trial filter set while the certified question lists the study designs as not decided
+(42161415; batch 8: 37538540); Oxygen[mh] and "oxygen therapy"[tiab] removed, and one included report fewer than string A
+(41509613; the cause is not known); a design limit that removed 55.0% of the records and lost 0 of 15 test records was not added,
+because only 10 of the 20 test records needed came through reference lists and, with 15 test records, a loss of up to 14%
+could not be ruled out (40067303, size 2.21x); a design line that passed the tests shuts
+out two reference reports (42156120). String A was built once, so small differences between A and B cannot be told apart
+from the spread between two builds.
