@@ -1588,7 +1588,7 @@ def certify(*, line=None, element=None, reviewer=None, said=None, reason=None, a
         _save_plan(pl)
     sha = commit(f"Certify {el} ({lid})", lid)
     t = trace([el], because=lid) if var is not None else {"md": "", "log_ids": []}
-    md = f"Certified: `{composed}`\n{t['md']}"
+    md = f"Recorded: {name(el)}, certified by {rec['name']}, with the reason as given.\n{t['md']}"
     if kind == "amendment":
         md += "\nThe team should also submit this amendment to the registry."
     return _res(True, md.strip(), [lid] + t["log_ids"], commit=sha, line=composed)

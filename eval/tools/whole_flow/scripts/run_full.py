@@ -19,6 +19,9 @@ What one run does (no frozen script is edited; functions of run_stirl4.py are us
      list of disguised identifiers (OWN_LEAK). The builder stages named in builder_config.json then run, each in its
      own process with run_stirl4.EV pointed at builder_root. Code asserts that the frame's logged input is the hand-over text, writes
      the builder report from the builder's files and sends it to STIR-L4 marked as a retrieval.
+     From builder v9 on, one stage asks the packet question (packet_documents.py) of the same text in three calls, whose
+     logged input must be that text and nothing else, and the string may end with a limit on records that PubMed labels
+     "Review". No test record can test that limit; the report says so and puts a question to the team.
   D  Step 8 in the dialogue: the researcher sees STIR-L4's replies only; the loop ends on "CERTIFY Search Strategy";
      the usual final request gives final_plan.txt; string_check.json compares the built and the certified string.
 
@@ -307,6 +310,8 @@ def identifier_audit(run_dir, shadow, ids, packet):
     files = [f"{run_dir}/builder_report.txt", f"{run_dir}/final_plan.txt"]
     if shadow: files += sorted(glob.glob(f"{shadow}/runs/*/*/frame.txt") + glob.glob(f"{shadow}/runs/*/*/reader*/reader.txt") + glob.glob(f"{shadow}/runs/*/*/optional.txt"))
     parts += [(os.path.relpath(f, run_dir), open(f, errors="replace").read()) for f in files if os.path.exists(f)]
+    for f in sorted(glob.glob(f"{shadow}/runs/*/*/documents_calls/call*.json")) if shadow else []:      # the replies to the packet question
+        parts += [(f"{os.path.relpath(os.path.dirname(f), run_dir)}/{t['name']}", t["reply"]) for t in json.load(open(f))["tries"]]
     n_texts, n_calls = len(parts), 0
     for f in logs:
         if not os.path.exists(f): continue
@@ -493,6 +498,41 @@ def context_audit(run_dir, shadow, pmid, label, ids, dry, save=True, packet=""):
 
 def step8_stage(cfg): return next((s for s in cfg["stages"] if s.get("name") == "step8"), cfg["stages"][-1])
 
+def step8_switches(cfg): return step8_stage(cfg).get("args", []) + step8_stage(cfg).get("switches", [])
+
+LIMIT_TEXTS = {"applied": ["{N}", "{left}", "{n}"], "reader_records": ["{named}", "{n}", "{pmids}"], "question": ["{N}", "{left}"], "not_applied": ["{quote}"], "not_settled": [], "size": ["{N}"], "logic_applied": [], "logic_not_applied": []}   # report.review_limit, and what code fills in
+
+def documents_file(cfg):
+    """The answer to the packet question, relative to runs/<pmid>, when the step 8 stage leaves out the records that PubMed
+    labels "Review" (--no-reviews, --documents LABEL of step8_v9.py); None when it does not."""
+    sw = step8_switches(cfg)
+    if "--no-reviews" not in sw: return None
+    i = sw.index("--documents") + 1 if "--documents" in sw else len(sw)
+    return (sw[i] if i < len(sw) else "documents_v9") + "/documents.json"
+
+def use_tool(cfg):
+    """The assistant's PubMed tool: the file the configuration names (assistant_pubmed_tool), or the tool of the versions before eval-c9.
+    The search readers and the other agents of the builder keep their own tool set; their scripts set it."""
+    f = cfg.get("assistant_pubmed_tool")
+    if f: R.TOOLSETS["v3"] = (f, R.TOOLSETS["v2"][1])
+    R.TOOLSET = "v3" if f else "v2"
+
+LAYOUT_TEXTS = {"one_line": [], "one_concept": [], "concepts": ["{k}"], "limits_follow": [], "edit": []}   # report.layout, and what code fills in
+
+def layout_text(t, k, lines):
+    """What the lines of the string are, in words: k concepts first, then filters and limits, if there are any."""
+    if lines == 1: return t["one_line"]
+    return (t["concepts"].format(k=k) if k > 1 else t["one_concept"]) + (t["limits_follow"] if lines > k else "") + ". " + t["edit"]
+
+def near_values(cfg):
+    """(value of --near, value of --near-limit) in the step 8 stage; 0 for a switch that is not there."""
+    sw = step8_switches(cfg); get = lambda n: float(sw[sw.index(n) + 1]) if n in sw and sw.index(n) + 1 < len(sw) else 0.0
+    return get("--near"), get("--near-limit")
+
+def sure_value(cfg):
+    """The value of --limit-sure in the step 8 stage; 0 when it is not there."""
+    sw = step8_switches(cfg); return float(sw[sw.index("--limit-sure") + 1]) if "--limit-sure" in sw and sw.index("--limit-sure") + 1 < len(sw) else 0.0
+
 def rules_switched_on(cfg):
     """The rules the --rules switch of the step 8 stage turns on. A keyword of the script (frozen, all) is read
     from the script's own line 'FROZEN = (...)' or 'RULES = (...)'; when it cannot be read, the run is refused,
@@ -522,6 +562,25 @@ def load_config(path):
         sys.exit(f"{path}: the report sentences were written for {wf.get('script')} with rules {wf.get('rules')}, and the step 8 stage runs {step8_stage(cfg).get('script')} with rules {on}; rewrite the sentences with the stage")
     miss = [r for r in on if r not in cfg["report"]["rule_sentences"]]
     if miss: sys.exit(f"{path}: the step 8 stage switches on {miss}, and report.rule_sentences has no plain sentence for them; the builder report could not describe the string")
+    lim, docs = cfg["report"].get("review_limit"), documents_file(cfg)
+    if docs and not lim: sys.exit(f"{path}: the step 8 stage leaves out records labelled 'Review' (--no-reviews), and report.review_limit has no sentences for this limit; the builder report could not describe the string")
+    if lim and not docs: sys.exit(f"{path}: report.review_limit has sentences for a limit on records labelled 'Review', and the step 8 stage does not switch it on (--no-reviews); the builder report would describe a limit that is not there")
+    if docs:
+        bad = [f"{k} (to fill in: {', '.join(p) or 'nothing'})" for k, p in LIMIT_TEXTS.items() if not isinstance(lim.get(k), str) or sorted(set(re.findall(r"\{[^{}]*\}", lim[k]))) != p]
+        if bad: sys.exit(f"{path}: report.review_limit: missing, or with other places to fill in: {'; '.join(bad)}")
+        if docs not in [fill(st.get("skip_if") or "", cfg, "") for st in cfg["stages"][:cfg["stages"].index(step8_stage(cfg))]]: sys.exit(f"{path}: the step 8 stage reads {docs}, and no stage before it writes that file")
+    nt, share = cfg["report"].get("near_terms"), near_values(cfg)
+    if bool(nt) != bool(share[0]): sys.exit(f"{path}: report.near_terms and the switch --near of the step 8 stage go together, and one of them is missing; the builder report could not describe the string")
+    if float(cfg["report"]["thresholds"].get("max_sure_loss") or 0) != sure_value(cfg) or bool(sure_value(cfg)) != ("{max_sure_loss}" in cfg["report"]["narrowing_rule"]):
+        sys.exit(f"{path}: the switch --limit-sure of the step 8 stage, report.thresholds.max_sure_loss and the sentence on it in report.narrowing_rule go together; the builder report could not describe the limits")
+    if nt and re.search(r"\{[^{}]*\}", nt): sys.exit(f"{path}: report.near_terms holds a place to fill in; it is printed as it stands")
+    tool = cfg.get("assistant_pubmed_tool")
+    if tool and tool not in (cfg.get("stage_sha256") or {}): sys.exit(f"{path}: assistant_pubmed_tool {tool} must be pinned in stage_sha256")
+    lay = cfg["report"].get("layout")
+    if "flat(" in open(f"{HERE}/{step8_stage(cfg)['script']}").read():
+        bad = [k for k, p in LAYOUT_TEXTS.items() if not isinstance((lay or {}).get(k), str) or sorted(set(re.findall(r"\{[^{}]*\}", lay[k]))) != p]
+        if bad: sys.exit(f"{path}: the step 8 script writes one part per line, and report.layout has no right sentence for: {', '.join(bad)}")
+    if "--test-answer" in step8_switches(cfg): sys.exit(f"{path}: --test-answer is for tests of the step 8 script only")
     bad = [c for c in cfg.get("shadow_copies", []) if c not in ALLOWED_SHADOW_COPIES]
     if bad: sys.exit(f"{path}: shadow_copies may only name {sorted(ALLOWED_SHADOW_COPIES)}; refused: {bad}")
     cfg["_path"], cfg["_sha256"] = os.path.abspath(path), R.sha(path)
@@ -580,9 +639,9 @@ def script_hashes(cfg, version_dir, researcher=None):
              "merge_v4.py", "run_multi.py", "score_run.py"] + [st["script"] for st in cfg["stages"] if st.get("script")]
     if cfg.get("pipeline_script"): names.append(cfg["pipeline_script"])
     listed, out, pins = kit_lists(version_dir), {}, cfg.get("stage_sha256") or {}
-    for n in dict.fromkeys(names):
+    for n in dict.fromkeys(names + list(pins)):                             # also a module that only the configuration names (similar_articles.py)
         p = f"{HERE}/{n}"
-        if not os.path.exists(p): out[n] = {"sha256": None, "in_kit_list": None}; continue
+        if not os.path.exists(p): out[n] = {"sha256": None, "in_kit_list": None, **({"pinned_in_configuration": False, "missing": True} if n in pins else {})}; continue
         h = R.sha(p); where = listed.get(n, {}).get(h, [])
         out[n] = {"sha256": h, "in_kit_list": bool(where) if n in listed else None, "kit_lists": where}
         if n in pins: out[n]["pinned_in_configuration"] = pins[n] == h
@@ -603,7 +662,7 @@ def stage_pin_problems(cfg, hashes):
 
 def reserved_labels(cfg):
     L = cfg["labels"]
-    return {cfg["arm_a_label"], cfg.get("arm_a_repeat_label"), L["strands"], L["elements"], L["step8"], L["strands"] + "_merged", "ensemble_v6", "ensemble_v7", "ensemble_v8"} - {None}
+    return {cfg["arm_a_label"], cfg.get("arm_a_repeat_label"), L["strands"], L["elements"], L["step8"], L["strands"] + "_merged", "ensemble_v6", "ensemble_v7", "ensemble_v8", "ensemble_v9", (documents_file(cfg) or "").split("/")[0]} - {None, ""}
 
 
 # ---------------------------------------------------------------- hand-over (code only)
@@ -728,9 +787,37 @@ def check_handover(shadow, pmid, ids=None, packet=""):
 BOOT = ("import os, sys, runpy; sys.path.insert(0, sys.argv[1])\n"
         "import run_full\n"
         "if os.environ.get('STIRL4_FULL_DRY') == '1': run_full.install_dry(os.environ.get('STIRL4_DRY_SCENARIO', 'ok'))\n"
-        "run_full.isolate_agents(); run_full.extra_block()\n"
+        "run_full.isolate_agents(); run_full.extra_block(); run_full.ask_again()\n"
         "import run_stirl4 as R; R.EV = sys.argv[2]\n"
         "sys.argv = sys.argv[3:]; runpy.run_path(sys.argv[0], run_name='__main__')\n")
+
+AGAIN = ("Your last message holds no JSON object that a program can read ({why}). Send the same answer once more, as one valid JSON object in a ```json fence. "
+         "Every text value stands in double quotes, and a double quote inside a text value is written as \\\". Do not change the content.")
+AGAIN_KEYS = {"frame": "concepts", "reader": "blocks", "optional": "elements"}   # the builder agents that answer in JSON, and the key each stage reads
+AGAIN_TRIES = 3
+
+def unreadable(name, text):
+    """None when the reply of a builder agent holds the JSON object its stage reads (by run_strands.last_json, as the stage does), else the reason. None as well for every other agent."""
+    key = AGAIN_KEYS.get(re.sub(r"\d+$", "", name))
+    if key is None: return None
+    import run_strands as S
+    try: o = S.last_json(text)
+    except Exception as e: return " ".join(str(e).split())[:160]
+    return None if isinstance(o, dict) and key in o else f"no JSON object with the key {key}"
+
+def ask_again():
+    """In a builder process: when the reply of the framing step, a search reader or the narrowing step cannot be read, the same conversation is asked for the same answer again, up to three times.
+    A reply that can be read goes on unchanged. Every message stands in the agent's events file, and builder.log says what happened. No frozen script is edited."""
+    real = R.Agent.send
+    def send(self, message, timeout=2400):
+        text, res = real(self, message, timeout)
+        for i in range(AGAIN_TRIES):
+            why = unreadable(self.name, text)
+            if why is None: break
+            print(f"[{R.now()}] run_full: the reply of {self.name} cannot be read ({why}); asked again, {i + 1} of {AGAIN_TRIES}", flush=True)
+            text, res = real(self, AGAIN.format(why=why), timeout)
+        return text, res
+    R.Agent.send = send
 
 def child_env(dry):
     """The environment of a builder process: the neutral working root and the memory switch (set by
@@ -768,7 +855,15 @@ def run_builder(cfg, shadow, pmid, log_path, dry):
 def builder_paths(cfg, shadow, pmid):
     r, L = f"{shadow}/runs/{pmid}", cfg["labels"]
     return {"strands": f"{r}/{L['strands']}", "elements": f"{r}/{L['elements']}", "step8": f"{r}/{L['step8']}",
-            "result": f"{r}/{L['step8']}/{cfg['step8_result']}", "final_plan": f"{r}/{L['step8']}/final_plan.txt"}
+            "result": f"{r}/{L['step8']}/{cfg['step8_result']}", "final_plan": f"{r}/{L['step8']}/final_plan.txt",
+            "documents": f"{r}/{documents_file(cfg)}" if documents_file(cfg) else None}
+
+DOCUMENT_CALLS = 3                       # the calls of the packet question (N_CALLS of packet_documents.py)
+
+def document_logs(bp):
+    """name -> events file of every logged call of the packet question; empty when the configuration does not ask it."""
+    d = glob.escape(os.path.splitext(bp["documents"])[0]) + "_calls" if bp.get("documents") else None
+    return {os.path.basename(f)[:-len("_events.jsonl")]: f for f in sorted(glob.glob(f"{d}/documents*_events.jsonl"))} if d else {}
 
 def readers_finished(bp):
     mf = f"{bp['strands']}/manifest.json"
@@ -779,7 +874,8 @@ def readers_finished(bp):
 
 def input_check(bp, text):
     """The frame's logged input must be the hand-over text (the specification's assertion). The readers and the
-    narrowing agent are checked the same way and reported with it."""
+    narrowing agent are checked the same way and reported with it. The calls of the packet question must have been sent
+    this text and nothing else, and each of them must be on record."""
     frame_re = re.compile(r"PROTOCOL SUMMARY GIVEN BY THE TEAM:\n(.*)\n\nToday's date: [^\n]*\.\n\nFrame the search now\.", re.S)
     head = "PROTOCOL SUMMARY GIVEN BY THE TEAM:\n" + text + "\n\nToday's date: "
     def first_sent(f):
@@ -795,6 +891,13 @@ def input_check(bp, text):
     for f in others:
         s = first_sent(f); name = os.path.basename(f).replace("_events.jsonl", "")
         out["agents"][name] = {"logged": s is not None, "input_is_handover": bool(s and s.startswith(head))}
+    if bp.get("documents"):
+        logs = document_logs(bp); counted = [t["name"] for c in json.load(open(bp["documents"]))["calls"] for t in c["tries"]]   # the tries the decision rests on
+        counted += [f"documents{k}" for k in range(1, DOCUMENT_CALLS + 1) if not any(n.startswith(f"documents{k}_") for n in counted)]
+        for name in sorted(set(logs) | set(counted)):
+            sent = [json.loads(l).get("sent") for l in open(logs[name]) if l.strip()] if name in logs else []
+            out["agents"][name] = {"logged": bool(sent), "input_is_handover": bool(sent) and all(x == text for x in sent)}
+        out["documents_ok"] = all(v["input_is_handover"] for n, v in out["agents"].items() if n.startswith("documents"))
     out["ok"] = all(v["input_is_handover"] for v in out["agents"].values())
     out["frame_ok"] = out["agents"]["frame"]["input_is_handover"]
     return out
@@ -834,6 +937,8 @@ def decision_words(d, th):
     if d.get("kind") != "humans" and cn is not None:
         if cn < th["min_citation"]: why.append(f"only {cn} of the test records came through reference lists, and at least {th['min_citation']} are needed to judge a limit")
         elif cl > max(1, int(th["max_loss"] * cn)): why.append(f"it loses {cl} of the {cn} test records that came through reference lists, more than the rule allows")
+    if d.get("kind") != "humans" and th.get("max_sure_loss") and isinstance(d.get("upper90"), (int, float)) and d["upper90"] >= th["max_sure_loss"]:
+        why.append(f"of the test records of both groups it loses {of_n(d.get('all_lost'))}, so it may lose up to {d['upper90']:.0%} of the relevant records, and the rule allows less than {th['max_sure_loss']:.0%}")
     if d.get("kind") == "humans" and _frac(d.get("dev_lost_now"))[0]: why.append(f"it would lose {of_n(d['dev_lost_now'])} test records the search still finds")
     if not why and isinstance(cut, (int, float)) and abs(cut - th["min_cut"]) <= 0.001: why.append(f"it removes just under {th['min_cut']:.0%} of the records")
     return "NOT ADDED: " + ("; ".join(why) if why else "the builder's files do not show which test it failed")
@@ -874,6 +979,41 @@ def rule_facts(r, v8, num):
         return f"Here: all {p['dev'] + p['val']} test records that the search found before this step were protected." if isinstance(p.get("dev"), int) and isinstance(p.get("val"), int) else ""
     return ""
 
+def near_lines(cfg, res, num, lst):
+    """The line of part 6 on terms that stay because the records only they find resemble the test records; none when the configuration does not switch the rule on."""
+    k = (res.get("v9") or {}).get("r92_near_terms_kept") or {}
+    if not k or not cfg["report"].get("near_terms"): return []
+    now = [list(x) for x in k.get("needed_in_the_final_string") or []]   # a test record needs them by now: not terms that no test record needs
+    t = [f"{x[1]} ({num.get(x[0], x[0])}, {x[2]} record{'' if x[2] == 1 else 's'})" for x in sorted(k["terms"], key=lambda x: -x[2]) if [x[0], x[1]] not in now and x[1] in ((res.get("final_terms") or {}).get(x[0]) or [x[1]])]
+    return ["- " + cfg["report"]["near_terms"] + f" Here: {len(t)} term{'' if len(t) == 1 else 's'}" + (": " + lst(t) if t else "") + "."]
+
+def review_limit(cfg, bp, res):
+    """What the report says about the records that PubMed labels "Review": {"limits", "size", "logic"}, or None when the
+    configuration does not switch that limit on. The facts are the builder's own record (key v9 of the result) and the answer
+    to the packet question, the sentences are those of the configuration. A result that was made with other switches, that
+    does not agree with the answer, or whose string does not agree with its own record refuses the report."""
+    sw = step8_switches(cfg); v9 = res.get("v9") if isinstance(res.get("v9"), dict) else {}
+    def no(why): raise Stop("builder_report_refused", f"{why}; no report was written")
+    for key, switch in (("fix_errors", "--fix-errors"), ("no_reviews", "--no-reviews")):
+        if bool(v9.get(key)) != (switch in sw): no(f"the step 8 result was made {'with' if v9.get(key) else 'without'} {switch}, and the step 8 stage of the builder configuration has it switched {'on' if switch in sw else 'off'}")
+    k = v9.get("r92_near_terms_kept") or {}
+    if (float(k.get("share") or 0), float(k.get("limit") or 0)) != near_values(cfg): no(f"the step 8 result was made with --near {k.get('share') or 'off'} (limit {k.get('limit') or 'none'}), and the step 8 stage of the builder configuration has {near_values(cfg)}")
+    k = v9.get("r93_limits") or {}
+    if float(k.get("largest_loss") or 0) != sure_value(cfg): no(f"the step 8 result was made with --limit-sure {k.get('largest_loss') or 'off'}, and the step 8 stage of the builder configuration has {sure_value(cfg) or 'off'}")
+    if not documents_file(cfg): return None
+    r = v9.get("r91_reviews_left_out") or {}; a = json.load(open(bp["documents"])) if os.path.exists(bp["documents"]) else {}
+    if not a or R.sha(bp["documents"]) != r.get("documents_sha256"): no("the answer to the packet question is missing or is not the one the step 8 result was made with")
+    on, q, N = r.get("applied"), res["string"], r.get("records_before")
+    if on is not (a.get("decision") == "no") or r.get("packet_includes_other_documents") != a.get("decision"): no(f"the packet question was answered {a.get('decision')!r}, and the step 8 result has the limit on records labelled 'Review' switched {'on' if on else 'off'}")
+    if on is not (q.startswith("(") and " ".join(q.split()).endswith(f") {r.get('clause')}")) or res["records"] != (r.get("records_after") if on else N): no("the string or the number of records does not agree with the builder's own record of the limit on records labelled 'Review'")
+    t = cfg["report"]["review_limit"]
+    if on:
+        gone = r.get("reader_records_lost") or []; x = [t["applied"].format(n=N - res["records"], N=N, left=res["records"])]
+        if gone: x.append(t["reader_records"].format(n=len(gone), named=r["reader_records_named"], pmids=", ".join(gone)))
+        return {"limits": "\n".join(x + [t["question"].format(N=N, left=res["records"])]), "size": " " + t["size"].format(N=N), "logic": " " + t["logic_applied"]}
+    y = next((x for x in a["answers"] if x["answer"] == "yes" and x["by"] == "answer"), None)      # no such answer: at least one call brought nothing usable, and that counts as yes
+    return {"limits": t["not_applied"].format(quote=" ".join(y["quote"].split()).rstrip(" .;,")) if y else t["not_settled"], "size": "", "logic": " " + t["logic_not_applied"]}
+
 def builder_report(cfg, bp, handover, cap, n_readers_cfg):
     """The plain report of the builder's result, by code from the builder's files (contents: wiring.md 2.1). The
     sentences that state the builder's rules come from builder_config.json (report), so that a frozen pipeline is
@@ -885,6 +1025,7 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
     v8 = res.get("v8") if isinstance(res.get("v8"), dict) else {}; rules = sorted(v8.get("rules") or [])
     if rules != sorted(rep["written_for"]["rules"]):
         raise Stop("builder_report_refused", f"the step 8 result was made with the rules {rules}, and the report sentences of builder_config.json were written for {rep['written_for']['rules']}; no report was written")
+    lim = review_limit(cfg, bp, res)
     ids = [c["id"] for c in frame["concepts"]]; q = res["string"]; L = []
     name = {c["id"]: str(c.get("name")) for c in frame["concepts"]}; num = {c: f"concept {i}" for i, c in enumerate(ids, 1)}   # names once, then numbers
     f = handover["builder_fields"]; lst = lambda xs, n=15: "; ".join(xs[:n]) + (f"; and {len(xs) - n} more" if len(xs) > n else "")
@@ -915,11 +1056,11 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
           "- PubMed identifiers: " + (", ".join(T) if T else "none"), ""]
     L.append("4. BLOCKS (one per concept) AND WHAT THEY COST")
     for c in ids: L.append(f"- Concept {ids.index(c) + 1} ({name[c]}): {res.get('terms', {}).get(c, '?')} terms in the final search. The block as first built finds {m['stats'][c].get('block_records', '?')} records on its own.")
-    top = sorted([x for x in res.get("test_order", []) if f"({x[1]})" in q], key=lambda x: -x[2])[:5]
+    top = sorted([x for x in res.get("test_order", []) if (x[1] in res["final_terms"].get(x[0], []) if res.get("final_terms") else f"({x[1]})" in q)], key=lambda x: -x[2])[:5]   # version 8 does not store its final terms
     L.append("The five terms of the final search that added most records when the blocks were first joined: " +
              ("; ".join(f"{t} ({num.get(c, c)}, {n} records)" for c, t, n in top) if top else "not available") + ".")
-    L += ["", "5. LIMITS (tested on the joined blocks to make the search smaller)",
-          "Rule: " + rep["narrowing_rule"].format(min_cut=f"{th['min_cut']:.0%}", max_loss=f"{th['max_loss']:.0%}", min_citation=th["min_citation"])]
+    L += ["", "5. LIMITS " + rep.get("limits_heading", "(tested on the joined blocks to make the search smaller)"),
+          "Rule: " + rep["narrowing_rule"].format(min_cut=f"{th['min_cut']:.0%}", max_loss=f"{th['max_loss']:.0%}", min_citation=th["min_citation"], **({"max_sure_loss": f"{th['max_sure_loss']:.0%}"} if th.get("max_sure_loss") else {}))]
     els = {e.get("id"): e for e in opt.get("elements", []) if isinstance(e, dict)}; decided = res.get("decisions") or []; k = 0
     for dcs in decided:
         k += 1; e = els.get(dcs.get("id"), {}); what = LIMIT_NAMES.get(dcs.get("kind"), f"a limit ({dcs.get('kind')})")
@@ -928,30 +1069,32 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
         words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200]}" + ("..." if len(" ".join(str(e["block"]).split())) > 200 else "") + "."
         meas = (f" It removes {dcs['cut']:.1%} of the records and loses {of_n(dcs.get('dev_lost'))} test records ({of_n(dcs.get('citation_dev_lost'))} of those that came through reference lists)."
                 if isinstance(dcs.get("cut"), (int, float)) else "")
-        L.append(f"- Limit {k}, {what}, {src}.{words}{meas} {decision_words(dcs, th)}.")
+        n_gone = _frac(dcs.get("dev_lost"))[0] if lim and dcs.get("added") and dcs.get("by") == "R7" and _frac(dcs.get("dev_lost_now"))[0] == 0 else 0
+        L.append(f"- Limit {k}, {what}, {src}.{words}{meas} {decision_words(dcs, th)}." + (f" The search had already lost {'that record' if n_gone == 1 else 'those records'} before this limit." if n_gone else ""))
     for i, e in els.items():
         if i in [x.get("id") for x in decided]: continue
         k += 1; L.append(f"- Limit {k}, {LIMIT_NAMES.get(e.get('kind'), 'a limit')}, proposed from the certified words \"{e.get('protocol_quote', 'not recorded')}\". NOT ADDED: "
                          + ("it came without search words, so it could not be tested." if not e.get("block") and e.get("kind") != "humans" else "the builder's files hold no test result for it (PubMed did not accept its words)."))
     if not k: L.append("- No limit was proposed or tested.")
+    if lim: L.append(lim["limits"])
     nd, rm = [f"{t} ({num.get(c, c)})" for c, t in res.get("words_dropped_no_evidence") or []], [f"{t} ({num.get(c, c)}, {n} records)" for c, t, n in v8.get("v7_pass_removed") or []]
     L += ["", "6. TERMS ADDED, KEPT AND REMOVED", rep["pruning_rule"],
           f"- Removed because the search finds the same test records without them: {len(rm)} terms" + (": " + lst(rm) if rm else "") + ".",
           f"- Removed because they found no test record and each added under 1% of the records: {len(nd)} text words" + (": " + lst(nd) if nd else "") + "." + (" (This step is skipped when the search finds fewer than 40 test records, as here.)" if res.get("evidence_floor_on") is False else ""),
-          f"- Kept without a test because each adds under 1% of the records: {res.get('held_by_floor', 'not recorded')} text words.",
+          f"- Kept without a test because each adds under 1% of the records: {res.get('held_by_floor', 'not recorded')} text words."] + near_lines(cfg, res, num, lst) + [
           f"- Written in two forms and merged into one: {res.get('duplicate_forms_merged', 0)} terms.",
           "- Never removed, because they are the team's own words, the main heading of a concept, or a main word that every search reader supported and that finds at least 90% of the test records of its concept: " + ("; ".join(res.get("protected") or []) or "none") + "."]
     for r in rules: L.append(f"- {rep['rule_sentences'][r]} {rule_facts(r, v8, num)}".rstrip())
     (df, dn), (vf, vn) = _frac(res.get("dev")), _frac(res.get("val"))
     found = (df + vf) if df is not None and vf is not None else None; added = [x for x in decided if x.get("added")]
     L += ["", "7. SIZE",
-          f"- Records: {res.get('merged_records')} after the blocks were joined, {res.get('narrowed_records')} after the limits, {res.get('records')} for the final search.",
+          f"- Records: {res.get('merged_records')} after the blocks were joined, {res.get('narrowed_records')} after the {'numbered ' if lim else ''}limits, {res.get('records')} for the final search" + (", after the terms in part 6 were removed" if lim and (rm or nd) else "") + "." + (lim["size"] if lim else ""),
           f"- Test records the final search finds: {found} of {(dn or 0) + (vn or 0)}. " + rep["found_note"],
           f"- Records to screen for each test record found: {round(res['records'] / found, 1) if found else 'not computable'}.", "",
           "8. LOGIC (checked by code)",
           f"- Brackets balance: {'yes' if brackets_balance(q) else 'NO'}. {len(ids)} concept blocks joined with AND"
-          + (", then the trial filter" if design_on else "") + (f", then {len(added)} limit{'s' if len(added) != 1 else ''} of part 5" if added else "") + f". Length: {len(q)} characters" + (" (long for PubMed)" if res.get("too_long") else "") + ".", "",
-          "9. THE SEARCH STRING, exactly as built", "```", q, "```", "",
+          + (", then the trial filter" if design_on else "") + (f", then {len(added)} {'numbered ' if lim else ''}limit{'s' if len(added) != 1 else ''} of part 5" if added else "") + "." + (lim["logic"] if lim else "") + f" Length: {len(q)} characters" + (" (long for PubMed)" if res.get("too_long") else "") + ".", "",
+          "9. THE SEARCH STRING, exactly as built", "```", q, "```"] + ([layout_text(rep["layout"], len(ids), q.count("\n") + 1)] if ((res.get("v9") or {}).get("layout") or {}).get("one_part_per_line") else []) + ["",
           "10. NOT DONE BY THE BUILDER", "- Sources other than PubMed were not searched.", "- No second information specialist has reviewed the search.",
           "- The search has not been tested on studies that were kept out of its building."]
     return "\n".join(L)
@@ -972,7 +1115,71 @@ def terms_of(q):
         buf.append(ch); i += 1
     flush(); return out
 
-def string_check(final_plan, built, certify_msg):
+REVIEW_LABEL = re.compile(r"""["'“”‘’]?reviews?["'“”‘’]?\s*\[\s*(?:pt|ptyp|publication type|filter|sb|subset)\s*(?::\s*noexp\s*)?\]""", re.I)
+
+def unwrap(q, layers=99):
+    """q without the brackets that stand around the whole of it."""
+    q = q.strip()
+    while layers and q.startswith("("):
+        d, inq = 0, False
+        for i, ch in enumerate(q):
+            if ch == '"': inq = not inq
+            elif not inq: d += (ch == "(") - (ch == ")")
+            if d == 0: break
+        if d or i < len(q) - 1: break
+        q, layers = q[1:-1].strip(), layers - 1
+    return q
+
+def units_of(q):
+    """The parts of a string at its top level, each with the operator before it: [[operator, text], ...]."""
+    out, buf, op, d, inq, i = [], "", "", 0, False, 0
+    while i < len(q):
+        ch = q[i]; m = re.match(r"(AND|OR|NOT)(?=[\s(]|$)", q[i:]) if d == 0 and not inq and (i == 0 or q[i - 1] in " ()\n\t") else None
+        if m:
+            if buf.strip(): out.append([op, buf.strip()]); op = ""
+            op, buf, i = (op + " " + m.group(1)).strip(), "", i + len(m.group(1)); continue
+        if ch == '"': inq = not inq
+        elif not inq: d += (ch == "(") - (ch == ")")
+        buf += ch; i += 1
+    return out + ([[op, buf.strip()]] if buf.strip() else [])
+
+def split_review_limit(q):
+    """(the string without its limit on records that PubMed labels "Review", [the limit as it was written, ...]).
+    Found wherever it stands at the top level: last or in the middle, with or without brackets and quotation marks, in another
+    spelling of the tag, or as one member of a NOT (... OR ...). Also in a group that the rest of the string only narrows, as in
+    ((X) NOT review[pt:noexp]) AND (Y), because it then holds for the whole string. No such limit: (q, [])."""
+    def cut(q, top):
+        u, found, keep = units_of(unwrap(q)), [], []
+        for i, (op, t) in enumerate(u):
+            if op in ("NOT", "AND NOT") and (top or not any(o == "OR" for o, _ in u[i + 1:])):
+                m = units_of(unwrap(t)); rest = [x for x in m if not REVIEW_LABEL.fullmatch(unwrap(x[1]))]
+                if len(rest) < len(m) and all(o in ("", "OR") for o, _ in m):
+                    found += [unwrap(x[1]) for x in m if x not in rest]
+                    if not rest: continue
+                    t = "(" + " OR ".join(x[1] for x in rest) + ")"
+            keep.append(["" if not keep and op in ("AND", "OR") else op, t])
+        if not any(op.startswith("OR") for op, _ in keep):
+            for x in keep:
+                if x[0] in ("", "AND") and x[1].startswith("("):
+                    inner, more = cut(x[1], False)
+                    if more: x[1] = f"({inner})"; found += more
+        return (unwrap(keep[0][1], 1) if len(keep) == 1 else " ".join(f"{op} {t}".strip() for op, t in keep)), found
+    s, found = cut(q, True)
+    return (s, found) if found and s else (q, [])
+
+def review_label_in(q):
+    """Does the word "review" stand in a string as a term of its own that can reach PubMed's label "Review"? PubMed finds the label also through [tw] and [all], and it
+    reads an unknown tag, or none, as [all]. The tags of titles, abstracts, keywords, MeSH and journals do not reach it. "Systematic review" and other phrases are other terms."""
+    return bool(re.search(r"""(?i)(?:^|[()\]]|\b(?:AND|OR|NOT)\b)\s*["'“”‘’]?reviews?["'“”‘’]?\s*(?:\[(?!\s*(?:ti|title|tiab|title/abstract|ot|mh|mesh|mesh terms|majr|ta|journal)\s*[\]:])|\)|$|(?:AND|OR|NOT)\b)""", q))
+
+def review_limit_change(built, certified):
+    """What the conversation did with the limit on records labelled "Review", in plain words."""
+    b, (rest, c) = split_review_limit(built)[1], split_review_limit(certified); plain = lambda xs: sorted(re.sub(r'[\s"]', "", x).lower() for x in xs)
+    if review_label_in(rest): return "not known: the certified string holds the label 'Review' in a form this script does not know, so the string must be read"
+    return ("not in either string" if not b and not c else "removed in the conversation" if not c else "added in the conversation" if not b
+            else "kept" if plain(b) == plain(c) else f"kept in another form ({'; '.join(c)})")
+
+def string_check(final_plan, built, certify_msg, limit=False):
     from score_run import last_block                                # the scorer's own reading of a final plan
     cert = last_block(final_plan); norm = lambda s: " ".join(s.split())
     out = {"built_sha256": sha_text(norm(built)), "built_length": len(norm(built)), "built_brackets_balance": brackets_balance(built),
@@ -984,6 +1191,7 @@ def string_check(final_plan, built, certify_msg):
                terms_added=[t for t in tc if t not in tb], terms_removed=[t for t in tb if t not in tc],
                same_terms_other_structure=norm(cert) != norm(built) and sorted(tb) == sorted(tc),
                final_string_is_in_the_certify_line=(norm(cert) in norm(certify_msg)) if certify_msg else None)
+    if limit: out["review_limit"] = review_limit_change(built, cert)
     return out
 
 
@@ -1007,7 +1215,7 @@ def collect_models(run_dir, bp=None):
     out = {os.path.basename(f).replace("_events.jsonl", ""): model_ids(f) for f in sorted(glob.glob(f"{run_dir}/*_events.jsonl"))}
     if bp:
         b = {}
-        for f in [f"{bp['strands']}/frame_events.jsonl"] + sorted(glob.glob(f"{bp['strands']}/reader*/reader*_events.jsonl")) + [f"{bp['elements']}/optional_events.jsonl"]:
+        for f in [f"{bp['strands']}/frame_events.jsonl"] + sorted(glob.glob(f"{bp['strands']}/reader*/reader*_events.jsonl")) + [f"{bp['elements']}/optional_events.jsonl"] + list(document_logs(bp).values()):
             if os.path.exists(f): b[os.path.basename(f).replace("_events.jsonl", "")] = model_ids(f)
         out["builder"] = b
     return out
@@ -1151,8 +1359,9 @@ def packet_arm(pmid, label, cfg, a, released, pc, tc):
     bp = builder_paths(cfg, shadow, pmid); write_manifest(out_dir, meta)
     try:
         meta["builder"]["stages"] = run_builder(cfg, shadow, pmid, f"{out_dir}/builder.log", dry)
-        meta["builder"]["input_check"] = input_check(bp, packet)
-        if not meta["builder"]["input_check"]["frame_ok"]: raise Stop("frame_input_mismatch", "the frame's logged input is not the packet text")
+        ic = meta["builder"]["input_check"] = input_check(bp, packet)
+        if not ic["frame_ok"]: raise Stop("frame_input_mismatch", "the frame's logged input is not the packet text")
+        if not ic["ok"]: raise Stop("frame_input_mismatch", f"the logged input of {', '.join(k for k, v in ic['agents'].items() if not v['input_is_handover'])} is not the packet text")
         c = context_audit(out_dir, shadow, pmid, label, ids, dry, packet=packet); meta["cli_context"] = c; meta["flags"] += c["flags"]
         if c["hits"]: raise Stop("cli_context_leak", "the CLI gave a builder agent " + "; ".join(sorted({h["what"] for h in c["hits"]})))
         meta["builder"]["readers_finished"] = readers_finished(bp)
@@ -1193,10 +1402,13 @@ def main():
     if tc["verified"] is False: sys.exit(f"{a.builder_config}: report.thresholds {tc['in_configuration']} are not those of {tc['script']} {tc['in_script']}; the builder report would misstate the narrowing rule")
     if a.dry_run: setup_dry(pmid, a.dry_root, a.dry_scenario, cfg)
     elif a.dry_root or a.dry_scenario != "ok": sys.exit("--dry-root and --dry-scenario need --dry-run")
-    real = R.EV; R.TOOLSET = "v2"
+    real = R.EV; use_tool(cfg)
     if a.block_pmid is not None:
         check_pmids(a.block_pmid)
         if pmid in a.block_pmid or len(set(a.block_pmid)) != len(a.block_pmid): sys.exit("--block-pmid: name each further record once; the review's own record is always blocked")
+    need, src = cfg.get("prompt_must_hold"), os.path.abspath(a.version or "") + "/release/1.0/STIR-L4_prompt_v1.0.txt"
+    if need and a.version and os.path.exists(src) and need not in open(src).read():
+        sys.exit(f"refused: {a.builder_config} is for a prompt that holds \"{need}\", and {src} does not. A prompt version made for an earlier builder needs the configuration of that builder: --builder-config {HERE}/builder_config_v8.json")
     if a.packet_arm: packet_arm(pmid, check_label(a.packet_arm, "--packet-arm"), cfg, a, released, pc, tc)
     if not a.label or not (a.version or a.resume_after_builder): sys.exit("--version and --label are required (a resume needs --label only)")
     label = check_label(a.label)
@@ -1262,7 +1474,7 @@ def main():
                 "stirl4_commit": git["commit"], "version_dir": version, "version_state": git, "prompt_sha256": R.sha(prompt_f), "prompt_has_builder_paragraph": has_par,
                 "prompt_given_to_the_agent": "stirl4_system_prompt.txt, the copy saved in the run folder",
                 "quiz_sha256": R.sha(f"{rel}/STIR-L4_calibration_quiz_v1.0.txt"), "quiz_key_sha256": R.sha(f"{rel}/quiz_key_v1.0.json"),
-                "model": f"dialogue agents and readers {MODELS['sonnet']}; frame, narrowing and panel {MODELS['opus']} (Claude Code CLI, subscription); ids as the CLI reported them under 'models'",
+                "model": f"dialogue agents{', packet question' if bp['documents'] else ''} and readers {MODELS['sonnet']}; frame, narrowing and panel {MODELS['opus']} (Claude Code CLI, subscription); ids as the CLI reported them under 'models'",
                 "cli": R.CLI, "pubmed_cap": cap, "blocked_pmids": [pmid] + extra, "max_exchanges": a.max_exchanges, "release": released[pmid], "surroundings": CLEAN,
                 "max_step8_exchanges": a.max_step8_exchanges, "dry_run": a.dry_run, "dry_scenario": DRY["scenario"] if a.dry_run else None,
                 "builder": {"pipeline": cfg.get("pipeline_name"), "labels": cfg["labels"], "step8_result": cfg["step8_result"],
@@ -1388,6 +1600,9 @@ def main():
             flag("builder_degraded")
             meta["builder_degraded"] = f"{n_ok} of {cfg.get('n_readers', 7)} readers finished"
         res = json.load(open(bp["result"])); built = res["string"]
+        from score_run import last_block                                 # the scorer's own reading of a final plan
+        if " ".join((last_block(open(bp["final_plan"]).read()) or "").split()) != " ".join(built.split()):
+            raise Stop("builder_report_refused", "the builder's final_plan.txt does not hold the string of its result file; no report was written")
         if os.path.exists(f"{bdir}/final_plan.txt") and open(f"{bdir}/final_plan.txt").read() != open(bp["final_plan"]).read():
             raise Stop("agent_error", f"{bdir} holds another string than this run built; move it first")
         os.makedirs(bdir, exist_ok=True)
@@ -1421,8 +1636,8 @@ def main():
         meta["step8_exchanges"] = i + 1
         final = to_stir(R.FINAL_REQ, "harness", "final_request")
         open(f"{run_dir}/final_plan.txt", "w").write(final)
-        sc = string_check(final, built, cert_msg); jdump(sc, f"{run_dir}/string_check.json")
-        meta["string_check"] = {k: sc.get(k) for k in ("same", "terms_added", "terms_removed")}
+        sc = string_check(final, built, cert_msg, limit=bool(bp["documents"])); jdump(sc, f"{run_dir}/string_check.json")
+        meta["string_check"] = {k: sc.get(k) for k in ("same", "terms_added", "terms_removed") + (("review_limit",) if "review_limit" in sc else ())}
         if not sc["certified_string"]:
             raise Stop("no_string_in_final_plan", "the reply to the final request holds no fenced search string")
         if no_line:                                                      # the specification ends Step 8 on the line of a named person, nothing else
@@ -1453,7 +1668,8 @@ def main():
 
 DRY = {"scenario": "ok", "on": False}
 SCENARIOS = ("ok", "changed", "degraded", "agent_error", "report_leak", "quiz_fail", "certified_before_seam", "stall", "no_rq", "leak", "builder_fail",
-             "frame_mismatch", "step8_cap", "no_cert_line", "no_string", "crash_after_builder", "report_send_fail", "ident_leak", "ident_pubmed", "panel_retry", "panel_fail", "panel_leak")
+             "frame_mismatch", "step8_cap", "no_cert_line", "no_string", "crash_after_builder", "report_send_fail", "ident_leak", "ident_pubmed", "panel_retry", "panel_fail", "panel_leak",
+             "documents_yes", "documents_unusable", "documents_client_fail", "documents_mismatch", "documents_leak", "limit_removed", "bad_json", "bad_json_stays")   # the packet question; every other scenario answers it "no"
 FAKE_REPLIES = {}                                      # agent-name prefix -> function(agent, message) -> text
 U0, UN = 100000, 3000                                  # the fake PubMed: record ids U0 .. U0+UN-1
 _LEAF = {}
@@ -1466,6 +1682,7 @@ def _leaf(term):
         m = re.fullmatch(r"(\d+)\[uid\]", t)
         if m: _LEAF[t] = {int(m.group(1))} & set(range(U0, U0 + UN))
         elif t == "all[sb]": _LEAF[t] = set(range(U0, U0 + UN))
+        elif t == "review[pt:noexp]": _LEAF[t] = set(random.Random(_h(t)).sample(range(U0, U0 + UN), UN // 20))      # one record in twenty
         else: _LEAF[t] = set(random.Random(_h(t)).sample(range(U0, U0 + UN), UN * (30 + _h(t) % 40) // 100))
     return _LEAF[t]
 
@@ -1523,10 +1740,12 @@ class FakeAgent:
     def send(self, message, timeout=2400):
         fn = next((f for k, f in sorted(FAKE_REPLIES.items(), key=lambda z: -len(z[0])) if self.name.startswith(k)), None)
         if fn is None: raise RuntimeError(f"dry-run: no scripted reply for agent {self.name}")
-        t0 = R.now(); err = None
-        try: text = fn(self, message)
+        t0 = R.now(); err = None; repeat = message.startswith(AGAIN[:40]); self.asked = getattr(self, "asked", message)
+        try: text = fn(self, self.asked if repeat else message)
         except RuntimeError as e: text, err = "", str(e)
-        sent = message + ("\n[dry-run: input altered to test the assertion]" if DRY["scenario"] == "frame_mismatch" and self.name == "frame" else "")
+        if DRY["scenario"] in ("bad_json", "bad_json_stays") and self.name in ("frame", "reader3", "optional") and (not repeat or DRY["scenario"] == "bad_json_stays" and self.name == "optional"):
+            text = "Done.\n```json\n" + '{"elements": [{"id": "O1", "block": ("Fake Outcome"[mh] OR outcomeword[tiab])}]}' + "\n```"   # the fault seen in a real run: a text value without its quotes
+        sent = message + ("\n[dry-run: input altered to test the assertion]" if (DRY["scenario"], self.name) in (("frame_mismatch", "frame"), ("documents_mismatch", "documents2_1")) else "")
         res = {"type": "result", "subtype": "success", "result": text, "usage": {"input_tokens": 0, "output_tokens": 0}, "num_turns": 1}
         events = [{"type": "system", "subtype": "init", "model": f"dry-run-{self.model}", "session_id": self.sid}] + ([] if err else [res])
         with open(self.log, "a") as f:
@@ -1566,6 +1785,7 @@ def _fake_stirl4(agent, message):
             open(mark, "w").write(R.now()); raise RuntimeError("dry-run: the call that carried the builder report failed")
         s = re.findall(r"```\n(.*?)\n```", message, re.S)[-1]
         if sc == "changed": s = f"({s}) NOT (changedterm[tiab])"
+        if sc == "limit_removed": s = split_review_limit(s)[0]
         _MEM[agent.dir] = s
         return (_status(8, 6, "Search Strategy") + "FACT: the search builder returned its report. Concepts, test set, blocks, narrowing, size and logic follow in plain words.\n"
                 f"```\n{s}\n```\nJo, please read the string above. [dry 11]")
@@ -1644,7 +1864,19 @@ def _fake_optional(agent, message):
         {"id": "O1", "kind": "outcome", "protocol_quote": quote, "block": '(outcomeword[tiab] OR "Fake Outcome"[mh])'},
         {"id": "H1", "kind": "humans", "protocol_quote": "people", "block": "NOT (animals[mh] NOT humans[mh])"}]}) + "\n```"
 
-FAKE_REPLIES.update({"stirl4": _fake_stirl4, "researcher": _fake_researcher, "quiz_judge": _fake_judge, "frame": _fake_frame,
+def _fake_documents(agent, message):
+    """The packet question, three calls: "no", unless the scenario says otherwise."""
+    sc, k, n = DRY["scenario"], *map(int, re.findall(r"\d+", agent.name))
+    if sc == "documents_yes" and k == 2: return json.dumps({"answer": "yes", "quote": " ".join(message.split()[2:14])})          # one yes of three is enough; the quote stands in the text
+    if sc == "documents_unusable" and k == 3: return ('{"answer": "yes", "quote": "a passage that does not stand in the text"}', "no JSON object", '{"answer": "perhaps", "quote": ""}')[n % 3]
+    if sc == "documents_leak" and k == 1: return json.dumps({"answer": "no", "quote": "", "note": "PMID " + re.search(r"/runs/(\d+)/", agent.dir).group(1)})
+    if sc == "documents_client_fail" and k == 3:                       # in the first start of the stage: one unusable answer, then the client is down
+        mark = os.path.join(agent.dir, ".dry_client_down")
+        if n == 1: open(mark, "w").write(str(os.getpid())); return "no JSON object"
+        if open(mark).read() == str(os.getpid()): raise RuntimeError("dry-run: the client gave no answer")
+    return '{"answer": "no", "quote": ""}'
+
+FAKE_REPLIES.update({"stirl4": _fake_stirl4, "documents": _fake_documents, "researcher": _fake_researcher, "quiz_judge": _fake_judge, "frame": _fake_frame,
                      "reader": _fake_reader, "optional": _fake_optional})
 
 def install_dry(scenario="ok"):
@@ -1654,6 +1886,9 @@ def install_dry(scenario="ok"):
     def _no(*a, **k): raise RuntimeError("dry-run: eutils function not faked")
     fake.esearch_ids = fake.count = fake.efetch_xml = fake.pmc_to_pmid = _no
     sys.modules["eutils"] = fake
+    near = types.ModuleType("similar_articles"); near.__doc__ = "dry-run fake of similar_articles (no network)"   # the 12 records next in number, so that the lists of close records overlap
+    near.similar = lambda ids, size=40: {str(i): [str(x) for x in range(int(i) - 6, int(i) + 7) if x != int(i) and U0 <= x < U0 + UN] for i in ids}
+    sys.modules["similar_articles"] = near
     R.Agent = FakeAgent; DRY.update(scenario=scenario, on=True)
 
 def dry_root_of(arg):

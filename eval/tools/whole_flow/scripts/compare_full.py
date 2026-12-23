@@ -35,6 +35,15 @@ spread of A is reported, and an A to B difference inside that spread is reported
 by the pipeline script itself was built with the project's working folder and memory index in the agents' view;
 strings B and C, and any build by --packet-arm, were not. The table says so, and the repeat of A under clean
 surroundings is then the closer comparison for B.
+
+When the builder configuration switches on the limit on records that PubMed labels "Review" (builder v9), every scored
+string that holds this limit is scored once more without it, with the two queries of score_run.py. For A, its repeat and
+B that is the string version 8 with the fix builds from the same strand runs. In C the limit is looked for wherever it
+stands at the top level of the string, and the table says what the conversation did with it. Then criterion H2 of
+ACCEPTANCE_CRITERIA_v9.txt is printed for B and for C: at most one reference report lost through the limit in any review,
+and at most 1% of the reference reports pooled, over the reviews in the gate. It changes neither the recall gate nor the
+exit code. A run is compared only under the configuration of its own builder version (for version 8:
+--builder-config builder_config_v8.json).
 """
 import argparse, json, os, sys, time
 
@@ -61,7 +70,7 @@ def frame_of(arm_dir, runs, cfg):
     if f:
         fr = json.load(open(f)) or {}; out["concepts"] = [c.get("name") for c in fr.get("concepts", [])]
         out["design"] = fr.get("design") if is_design(fr.get("design")) else None
-    for name in dict.fromkeys([cfg["step8_result"], "step8_v7.json", "step8_v8.json"]):
+    for name in dict.fromkeys([cfg["step8_result"], "step8_v7.json", "step8_v8.json", "step8_v9.json"]):
         if os.path.exists(f"{arm_dir}/{name}"):
             out["narrowing_added"] = sorted(f"{d.get('id')}:{d.get('kind')}" for d in json.load(open(f"{arm_dir}/{name}")).get("decisions", []) if d.get("added"))
             break
@@ -108,9 +117,41 @@ def arm_entry(runs, name, arms, last_block):
     return v, None
 
 
+def limit_effect(SR, runs, names, arms, rows, found, cap, inc, ref, rescore):
+    """Into the row of every scored string: its limit on records that PubMed labels "Review", and the figures with it and
+    without it, scored as score_run.py scores a string. With --no-rescore the figures of an earlier comparison are used."""
+    cf = f"{runs}/compare.json"; old = json.load(open(cf))["by_label"].values() if os.path.exists(cf) else []
+    known = {(w["string"], w["cap"], w["asked_for"]): w for l in old for r in l["arms"].values() for w in [(r.get("review_limit") or {}).get("without_it") or {}] if "string" in w}
+    asked = F.sha_text(" ".join(inc))                                    # the list of included reports the figures belong to
+    for k, r in rows.items():
+        if not r["scored"]: continue
+        v = arms[names[k]]; bare, forms = F.split_review_limit(v["string"]); got = set(inc) - set(v["missed"])
+        x = r["review_limit"] = {"in_string": forms, "with_it": {"records": v["n_retrieved"], "reference": len(found[k]), "included": len(got)}}
+        if k == "C": x["conversation"] = F.review_limit_change(arms[names["B"]]["string"], v["string"]) if rows["B"]["scored"] else "not known, because string B does not count"
+        if F.review_label_in(bare): x["must_be_read"] = True; continue       # the label stands in a form the script does not know: no figure
+        if not forms: x.update(without_it=x["with_it"], reference_lost=[], included_lost=[]); continue
+        w = known.get((bare, cap, asked))
+        if rescore:
+            n, hit = SR.esearch(bare, cap)["count"], SR.esearch(f"({bare}) AND ({' OR '.join(p + '[uid]' for p in inc)})", cap, retmax=len(inc))
+            w = {"string": bare, "cap": cap, "asked_for": asked, "found": sorted(hit["idlist"]), "records": int(n)}
+        if w:
+            g = set(w["found"]); w = {**w, "reference": len(g & ref), "included": len(g)}
+            x.update(without_it=w, reference_lost=sorted(g & ref - got), included_lost=sorted(g - got))
+
+
+def settings(arm_dir, cfg):
+    """The rules and switches a string was built with, from the builder's own result; None when the result is not there."""
+    f = f"{arm_dir}/{cfg['step8_result']}"
+    if not os.path.exists(f): return None
+    d = json.load(open(f)); v8, v9 = d.get("v8") or {}, d.get("v9") or {}; near, sure = v9.get("r92_near_terms_kept") or {}, v9.get("r93_limits") or {}
+    return {"rules": v8.get("rules"), "fix_errors": v9.get("fix_errors"), "no_reviews": v9.get("no_reviews"), "near": near.get("share"), "near_limit": near.get("limit"), "limit_sure": sure.get("largest_loss")}
+
+
 def one_review(pmid, label, cfg, ev, rescore):
     import score_run as SR                                             # the scorer, unchanged
     runs = f"{ev}/runs/{pmid}"
+    made = ((F.run_state(f"{runs}/{label}")["manifest"] or {}).get("builder") or {}).get("step8_result")   # the result file names the builder version
+    if made and made != cfg["step8_result"]: sys.exit(f"run {label} of {pmid} was made by another builder version ({made}, not {cfg['step8_result']}); give the configuration of that version with --builder-config")
     if rescore: SR.EV = ev; SR.score(pmid)
     sf = f"{runs}/scores.json"
     if not os.path.exists(sf): sys.exit(f"{sf} is missing; run without --no-rescore")
@@ -137,6 +178,9 @@ def one_review(pmid, label, cfg, ev, rescore):
             am = f"{runs}/{name}/manifest.json"; a_man = json.load(open(am)) if os.path.exists(am) else {}
             if a_man.get("failed"): v, why = None, f"the build of this arm failed ({a_man.get('failure_state')})"
             elif a_man.get("surroundings") and not (a_man.get("ended") and a_man.get("stopped") == "built"): v, why = None, "the build of this arm did not finish"
+        if v and k in ("A", "A2"):                                    # strings A and B must come from the same rules
+            sa, sb = settings(f"{runs}/{name}", cfg), settings(f"{runs}/{names['B']}", cfg)
+            if sa and sb and sa != sb: v, why = None, "this string was built with other settings than string B: " + ", ".join(f"{x} {sa[x]} against {sb[x]}" for x in sa if sa[x] != sb[x])
         if not v: rows[k] = {"arm": name, "scored": False, "why": why}; continue
         found[k] = ref - set(v["missed"])
         rows[k] = {"arm": name, "scored": True, "found_n": len(found[k]), "reference_n": len(ref),
@@ -145,6 +189,7 @@ def one_review(pmid, label, cfg, ev, rescore):
                    "pubmed_errors": v.get("pubmed_errors")}
         rows[k]["final_plan_sha256"] = R.sha(f"{runs}/{name}/final_plan.txt")
         if k in ("A", "A2"): rows[k]["surroundings"] = a_man.get("surroundings") or NOT_CLEAN
+    if F.documents_file(cfg): limit_effect(SR, runs, names, arms, rows, found, s["cap"], inc, ref, rescore)
     def diff(x, y): return {"lost": sorted(found[x] - found[y]), "gained": sorted(found[y] - found[x])} if x in found and y in found else None
     fa, fb = frame_of(f"{runs}/{names['A']}", runs, cfg), frame_of(f"{runs}/{names['B']}", runs, cfg)
     spread = None
@@ -178,6 +223,34 @@ def one_review(pmid, label, cfg, ev, rescore):
 
 
 def pct(n, d): return f"{n}/{d} ({n / d:.0%})" if d else "none"
+
+def limit_summary(res):
+    """The strings without and with the limit on records that PubMed labels "Review", per review and pooled, and criterion H2."""
+    name = {"A": "A", "A2": "A repeat", "B": "B", "C": "C"}; gated = [(p, r) for p, r in res.items() if r["in_gate"]]
+    lim = lambda r, k: (r["arms"].get(k) or {}).get("review_limit") or {}
+    def text(rows):                                                      # rows: (limit of one string, its review)
+        t = lambda a: " -> ".join(str(sum(x[w][a] for x, _ in rows)) for w in ("without_it", "with_it"))
+        return f"{t('records')} rec, reference reports {t('reference')} of {sum(r['reference_n'] for _, r in rows)}, included reports {t('included')} of {sum(r['n_included_indexed'] for _, r in rows)}"
+    print('LIMIT   on records that PubMed labels "Review": each string without it -> with it (A and B without it = version 8 with the fix, from the same strand runs)')
+    for p, r in res.items():
+        cells = []
+        for k in name:
+            x = lim(r, k)
+            if not x: continue
+            if x.get("must_be_read"): cells.append(f"string {name[k]} must be read: it holds the label 'Review' in a form this script does not know (no figure without the limit), {x['with_it']['records']} rec"); continue
+            cells.append(f"{name[k]} " + (f"has no such limit, {x['with_it']['records']} rec" if not x["in_string"] else text([(x, r)]) if "without_it" in x else "not scored without the limit (run without --no-rescore)")
+                         + (f" (limit {x['conversation']})" if k == "C" else ""))
+        print(f"        {p}  " + (" | ".join(cells) or "no string counts") + ("" if r["in_gate"] else " | outside the gate"))
+    use = {k: [(lim(r, k), r, p) for p, r in gated if "without_it" in lim(r, k)] for k in name}
+    print("        pooled    " + (" | ".join(f"{name[k]} " + text([u[:2] for u in use[k]]) + (f" ({len(use[k])} of {len(gated)} reviews)" if len(use[k]) < len(gated) else "") for k in name if use[k]) or "no string counts"))
+    for k in "BC":
+        lost = {p: len(x["reference_lost"]) for x, _, p in use[k] if x["reference_lost"]}; n = sum(r["reference_n"] for _, r, _ in use[k]); miss = len(gated) - len(use[k]); held = sum(bool(x["in_string"]) for x, _, _ in use[k])
+        verdict = ("FAIL" if max(lost.values(), default=0) > 1 else f"not decided, no figure for {miss} of {len(gated)} reviews" if miss or not gated else "not tested, no string holds the limit" if not held else "FAIL" if 100 * sum(lost.values()) > n else "PASS")
+        print(f"        criterion H2 on {k} (at most 1 reference report lost through the limit in any review, at most 1% pooled): the limit stands in {held} of {len(use[k])} strings; "
+              f"lost {sum(lost.values())} of {n}" + (f" ({sum(lost.values()) / n:.2%}; " + ", ".join(f"{p}: {c}" for p, c in lost.items()) + ")" if lost else "") + f": {verdict}")
+    for x, r, p in use["C"]:
+        a, b, n = x["without_it"]["reference"], x["with_it"]["reference"], r["reference_n"]
+        if n and b / n < 0.80 <= a / n: print(f"        criterion H3: string C of {p} is under 80% only because of the limit ({b} of {n}, {a} without it)")
 
 def main():
     ap = argparse.ArgumentParser(description="Strings A, B and C of whole-flow runs: reports found and records, per review and pooled.")
@@ -258,8 +331,9 @@ def main():
     print(f"        recall gate on C (pooled at least 90%, no review below 80%, no failed review): {'PASS' if gate else 'FAIL'}"
           + (f"; failed reviews: {n_failed}" if n_failed else "") + (f"; below 80%: {len(low)}" if low else ""))
     m = pts("A", "C")[0]
-    print(f"        margin for the claim (C no more than 5 points below A; stated only after batch 10, over the 25 reviews): "
+    print(f"        margin for the claim (C no more than 5 points below A; stated only after batch 10, over the 24 reviews): "
           + ("n/a" if m is None or no_a else f"{'inside' if m >= -5 else 'OUTSIDE'} on these reviews ({m} points)"))
+    if F.documents_file(cfg): limit_summary(res)
     sys.exit(0 if gate else 1)
 
 

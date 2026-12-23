@@ -80,7 +80,7 @@
     }
    ],
    "hide": [],
-   "read": "",
+   "read": "The full report of the same project (28279251, 2017) and all later reviews are after the date limit. Nothing inside it.",
    "checked": "2026-12-22"
   },
   "33591983": {
@@ -103,6 +103,282 @@
     "31096447"
    ],
    "read": "Its protocol paper (31096447, 2019) was visible in the trial runs of 22 December 2026 and to the builder runs of group 1. Hide it in any later run.",
+   "checked": "2026-12-22"
+  },
+  "40212046": {
+   "numbers": [
+    "CRD42023473966"
+   ],
+   "cap": "2025-01-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "36889791": {
+   "numbers": [
+    "CRD42020202036"
+   ],
+   "cap": "2022-10-06",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: one later article (41386776), after the date limit. Nothing inside it.",
+   "checked": "2026-12-22"
+  },
+  "39724371": {
+   "numbers": [
+    "CRD42023460474"
+   ],
+   "cap": "2024-04-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "40053352": {
+   "numbers": [
+    "CRD42022370083"
+   ],
+   "cap": "2023-10-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "35236664": {
+   "numbers": [
+    "CRD42021272088"
+   ],
+   "cap": "2021-11-30",
+   "records_with_the_number": [
+    {
+     "pmid": "39186182",
+     "entered_pubmed": "2024-08-26",
+     "title": "Prediction of extracapsular extension of prostate cancer by MRI radiomic signature: a systematic review.",
+     "types": [
+      "Journal Article",
+      "Review"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "The one record with the number (39186182, 2024) is another review and after the date limit. Title search: nothing.",
+   "checked": "2026-12-22"
+  },
+  "32404325": {
+   "numbers": [
+    "CRD42019123079"
+   ],
+   "cap": "2019-12-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "34765951": {
+   "numbers": [
+    "CRD42021240468"
+   ],
+   "cap": "2021-08-28",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "35140066": {
+   "numbers": [
+    "CRD42019131448"
+   ],
+   "cap": "2021-09-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "39378035": {
+   "numbers": [
+    "CRD42022333805"
+   ],
+   "cap": "2023-07-05",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "39379104": {
+   "numbers": [
+    "CRD42022383719"
+   ],
+   "cap": "2023-11-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "39513185": {
+   "numbers": [
+    "CRD42020170684"
+   ],
+   "cap": "2024-01-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "39720609": {
+   "numbers": [
+    "CRD42024518961"
+   ],
+   "cap": "2024-06-16",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "34752479": {
+   "numbers": [
+    "CRD42020168697"
+   ],
+   "cap": "2020-11-23",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "32437700": {
+   "numbers": [
+    "CRD42017083915"
+   ],
+   "cap": "2019-03-15",
+   "records_with_the_number": [
+    {
+     "pmid": "30219089",
+     "entered_pubmed": "2018-09-17",
+     "title": "Sensitivity and specificity of using trial-of-antibiotics versus sputum mycobacteriology for diagnosis of tuberculosis: protocol for a systematic literature review.",
+     "types": [
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+     ],
+     "inside_cap": true
+    }
+   ],
+   "hide": [
+    "30219089"
+   ],
+   "read": "Its protocol paper (30219089, 2018) is hidden. Title search: nothing else.",
+   "checked": "2026-12-22"
+  },
+  "38596615": {
+   "numbers": [
+    "CRD42023478383"
+   ],
+   "cap": "2023-11-11",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "41171824": {
+   "numbers": [
+    "CRD42023446520"
+   ],
+   "cap": "2025-05-21",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "41210387": {
+   "numbers": [
+    "CRD42022319876"
+   ],
+   "cap": "2025-06-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: a protocol of another review with one shared author (32565478, vision impairment and mortality, 2020). It stays visible.",
+   "checked": "2026-12-22"
+  },
+  "37965432": {
+   "numbers": [
+    "CRD42022321190"
+   ],
+   "cap": "2023-07-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: an earlier review by the same group on bipolar disorder (35184778 and its correction 35357278, 2022) is another review. It stays visible.",
+   "checked": "2026-12-22"
+  },
+  "34233900": {
+   "numbers": [
+    "CRD42019126820"
+   ],
+   "cap": "2021-02-23",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "40040862": {
+   "numbers": [
+    "CRD42023475160"
+   ],
+   "cap": "2024-12-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "31585960": {
+   "numbers": [
+    "CRD42017069247"
+   ],
+   "cap": "2018-11-11",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: articles of other groups on other questions only.",
+   "checked": "2026-12-22"
+  },
+  "33428616": {
+   "numbers": [
+    "CRD42018105213"
+   ],
+   "cap": "2020-08-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: a later protocol by the same group (35410936, 2022) is after the date limit. Nothing inside it.",
+   "checked": "2026-12-22"
+  },
+  "32544153": {
+   "numbers": [
+    "CRD42019123269"
+   ],
+   "cap": "2020-03-11",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "Title search: no protocol paper, preprint or earlier edition found.",
+   "checked": "2026-12-22"
+  },
+  "35697365": {
+   "numbers": [
+    "CRD42019159407"
+   ],
+   "cap": "2021-08-18",
+   "records_with_the_number": [
+    {
+     "pmid": "40219913",
+     "entered_pubmed": "2025-04-12",
+     "title": "Machine learning to optimize use of natriuretic peptides in the diagnosis of acute heart failure.",
+     "types": [
+      "Journal Article",
+      "Systematic Review",
+      "Meta-Analysis"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "The one record with the number (40219913, 2025) is after the date limit. Title search: other groups' protocols only.",
    "checked": "2026-12-22"
   }
  }

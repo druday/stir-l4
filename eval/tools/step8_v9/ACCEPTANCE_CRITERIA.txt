@@ -1,0 +1,25 @@
+Step 8 builder v9: acceptance criteria. Written 2026-12-22, before step8_v9.py exists and before any v9 arm is scored.
+The figures of the design are simulations on the same 31 training reviews.
+
+Arms (all from the stored strands and elements of the 31 training reviews, no new reader or framing runs)
+  v8        step8_v8.py --rules frozen, as it stands
+  fix       v8 + an empty PubMed error object is not an error
+  v9        fix + R9-1: after pruning, append NOT review[pt:noexp], unless the packet question says that the review will
+            include documents other than reports of primary studies
+
+Packet question: three independent calls, Claude Sonnet 5.5 (claude-sonnet-5-5), no tools, only the packet. Any "yes" switches R9-1 off.
+The wording is fixed and hashed before the first call. It is not reworded to make a review pass.
+
+Training replay (31 reviews)
+  T1  Fix alone: at least 30 strings identical to v8; the only change allowed is on 35697365.
+  T2  The question switches R9-1 off on 39379104, and leaves it on in at least 27 of the other 30. If 39379104 is missed, R9-1 is rejected.
+  T3  Pooled relative recall falls by at most 0.3 points against the fix arm; no review loses more than one reference report; none is under 80%.
+  T4  Typical size (geometric mean of records / benchmark, reviews with a benchmark and a reference set) falls by at least 10% against the fix arm.
+  T5  Record counts are within 1% of the design's; any difference is explained.
+If T1 fails, the fix is not adopted as it stands. If any of T2 to T5 fails, R9-1 is left out and v9 is the fix alone.
+
+Next unseen batch (batch 7), scored once
+  H1  Recall gate on string C: pooled at least 90%, no review under 80%.
+  H2  R9-1 stays if it loses at most one reference report in any review and at most 1% pooled, against v8 + fix built from the same strand runs.
+  H3  If a review falls under 80% only because of R9-1, the rule is withdrawn.
+  H4  Size is reported, not gated.
