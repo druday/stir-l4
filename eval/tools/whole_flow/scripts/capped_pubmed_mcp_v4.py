@@ -20,6 +20,9 @@ This file is version 4 of the dialogue tool (server version 2.5), for both arms 
 capped_pubmed_mcp_v9.py (version 2.4) with one change. pubmed_fetch also gives authors (all when there are at most six, else
 the first and "et al."), journal, year and DOI of each record, so that a paper can be cited. Only the record's own DOI
 is read, never one from its reference list. All else is as in version 2.4, which the search builder and earlier runs keep.
+Server version 2.6 (eval-c15): a pubmed_fetch reply stops before about 36,000 characters and names the records to fetch in a
+further call (a longer reply reached the model only as its first lines); a NOT part on records labelled Review that loses no
+test record carries a note that this is no test of the limit.
 """
 from collections import Counter
 from html import unescape
@@ -98,8 +101,15 @@ def pubmed_fetch(pmids):
             mesh = re.findall(r'<DescriptorName[^>]*>(.*?)</DescriptorName>', art)
             recs.append({"pmid": pm, "title": re.sub(r"<[^>]+>", "", t.group(1)) if t else "", **citation(art),
                          "abstract": ab, "mesh_headings": mesh})
-    return {"pmids": ok}, {"records": recs, "not_returned": refused,
-                           "note": "PMIDs outside the date bound, or blocked, are not returned" if refused else ""}
+    kept, size = [], 0                                    # a reply over about 50,000 characters reaches the model only as its first lines
+    for x in recs:
+        size += len(json.dumps(x, ensure_ascii=False))
+        if kept and size > 36000: break
+        kept.append(x)
+    later = [x["pmid"] for x in recs[len(kept):]]
+    note = " ".join(n for n in ("PMIDs outside the date bound, or blocked, are not returned." if refused else "",
+                                f"This reply holds {len(kept)} of {len(recs)} records, because of its length. Fetch the others in a further call: {', '.join(later)}." if later else "") if n)
+    return {"pmids": ok}, {"records": kept, "not_returned": refused, "fetch_in_a_further_call": later, "note": note}
 
 def mesh_lookup(term, retmax=10):
     p = {"db": "mesh", "term": term, "retmode": "json", "retmax": min(int(retmax), 20)}
@@ -305,8 +315,11 @@ def block_audit(query, test_pmids):
     for bi, (op, b) in enumerate(parts):
         if op == "NOT":
             rest = _joined([x for k, x in enumerate(parts) if k != bi])
-            out_blocks.append({"block": f"NOT {b}", "kind": "takes records out", "records_removed": cnt(rest) - total,
-                               "test_records_lost_by_this_block": sorted(hits(rest) - found)}); continue
+            row = {"block": f"NOT {b}", "kind": "takes records out", "records_removed": cnt(rest) - total, "test_records_lost_by_this_block": sorted(hits(rest) - found)}
+            if re.search(r"\breview\s*\[(?:pt|publication type)", b, re.I) and not row["test_records_lost_by_this_block"]:
+                row["note"] = ("No test record is labelled Review. If the test records were chosen as primary studies, with reviews taken out, this cannot show "
+                               "what the limit loses: report it as not tested, not as a loss of 0.")
+            out_blocks.append(row); continue
         bh = hits(b)
         terms = _split(b, " OR ") if all(o in ("", "OR") for o, _ in _units(_bare(b))) else [b]   # a mixed part is not audited term by term
         rows, th_all = [], []
@@ -369,7 +382,7 @@ for line in sys.stdin:
     msg = json.loads(line); mid = msg.get("id"); meth = msg.get("method")
     if meth == "initialize":
         reply(mid, {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
-                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.5"}})
+                    "capabilities": {"tools": {}}, "serverInfo": {"name": "capped_pubmed", "version": "2.6"}})
     elif meth == "tools/list":
         reply(mid, {"tools": TOOLS})
     elif meth == "tools/call":

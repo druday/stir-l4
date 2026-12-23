@@ -22,7 +22,7 @@
 Writes DIR/stirl4/<pmid>.json, DIR/ai/<pmid>.json and the working files DIR/work/<pmid>/ (sorted.json, events, manifest.json).
 Exit code: 0 rated, 1 refused, 2 no valid rating (nothing is written to stirl4/ and ai/).
 """
-import argparse, concurrent.futures, json, os, re, sys
+import difflib, argparse, concurrent.futures, json, os, re, sys
 import run_full as F, run_stirl4 as R
 
 SORTER = READER = SETTLER = F.MODELS["sonnet"]         # one adjudicator for every review: Opus 5.5 was planned, but its safeguard flags ordinary medical text and the CLI then changes the model
@@ -42,6 +42,7 @@ SORT = """Place the text of the protocol below under these headings:
 Rules
 - Copy each passage exactly: no word changed, added, left out or shortened, no "...". A passage is one or more whole sentences, list items or table rows that follow each other. Split a passage where the text moves on to another heading.
 - Give the full text that belongs to a heading, wherever it stands in the protocol, in its order there. A passage that serves two headings may stand under both. Where the protocol says the same thing twice, copy the fuller place.
+- A line that begins with "Open:" says that a point is not settled. It belongs under the heading it concerns, like any other text.
 - Leave out headings, references, names, funding, dates of the project and background. They need no place.
 - [[BLOCK n]] stands for a long search string that was taken out. Copy the mark itself, as a passage of its own, where the string belongs.
 - If the protocol has nothing for a heading, give an empty list.
@@ -51,7 +52,7 @@ Reply with {{"fields": {{"title": ["passage", "passage"], ...}}}}, with every he
 <protocol>
 {text}
 </protocol>"""
-HINTS = {"design": "which study designs and documents are eligible", "measures": "the effect measures, for main and additional outcomes", "searches": "sources, search strings, limits, dates of the search, other ways to find studies",
+HINTS = {"design": "which study designs and documents are eligible", "measures": "the effect measures, for main and additional outcomes", "searches": "sources, search strings, limits, dates of the search, how the string was checked, other ways to find studies",
          "extraction": "how studies are selected and data collected: screening, who, how disagreements end, the data items", "rob": "risk of bias of single studies, also bias across studies and confidence in the evidence",
          "synthesis": "when and how results are combined, sensitivity analyses, and what is done when results are not combined", "subgroups": "analyses by subgroup, meta-regression", "context": "setting or other limits of context"}
 LOOK = """Please look once more.
@@ -128,6 +129,7 @@ STIR = r"STIR[-\u2010\u2011\u2013 ]?L4"
 MEMBER = r"(?:Sam Lee|Jo Park|Chris Diaz)"; ROLE = r"(?:the (?:review )?team|(?:the )?(?:lead reviewer|information specialist|statistician|(?:planning )?assistant))"
 CERT = r"(?:certified|certification|accepted|decided|corrected|approved|confirmed|rejected|recommended|suggested|drafted|agreed|provisional|FACT|JUDGE?MENT|DRAFT)"
 DAY = r"(?:\d{1,2} )?(?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{1,2},)? \d{4}|\d{4}-\d\d-\d\d"
+PLANNED = r"(?:(?:research|review|screening|selection|eligibility|data|data-extraction|extraction|evidence|search|property|primary|PubMed)[ -])*(?:questions?|objectives?|forms?|search|strings?|strategy|decisions?|criteria|rules?|limits?|protocol|map|plan|methods?|list)\b"
 NOTE = re.compile(rf"{CERT}\b.*\b{MEMBER}\b.*|{MEMBER}\b.*\b{CERT}\b.*|{CERT}(?: as \w+)? (?:by|with) {ROLE}(?:[,;].*| (?:on|in|at) .*)?|(?:certified|accepted|corrected|recommended)(?:,? (?:on )?(?:{DAY}))?|certified (?:in|at|as) (?:step|item|decision)\b.*", re.I)
 MARK = re.compile(rf"{CERT}(?:\s*[,;:\u2013-].*)?", re.I); RULE = re.compile(r"\b(?:if|when|where|unless|until|after|disagree\w*|conflicts?)\b", re.I)      # a rule of the review, not a note on who decided
 def note(m):
@@ -139,6 +141,9 @@ CUTS = [("part of a reply", r"(?m)^[ \t>*_#-]*(?:Step \d{1,2} of 12\b|(?:Steps|D
         ("open point", r"\[\**(not decided)\**\](?!\()", r"(\1)", re.I),                                                      # an open point stays an open point
         ("mark", r"[ \t]*(\[)([^\[\]\n]{1,160})\](?!\()", note, 0), ("certification note", r"[ \t]*(\()([^()\n]{1,200})\)", note, 0),
         ("certification note", r"[,;] certified(?=[)\]])", "", 0),
+        ("the word certified", rf"\b(certified) (?={PLANNED})(\w)", lambda m: m[2].upper() if m[1][0] == "C" else m[2], re.I),              # "the certified question"; a certified nurse stays
+        ("the word certified", rf"\b({MEMBER}|team|who) certified\b", r"\1 agreed", 0),
+        ("the word certified", rf"(?<=\b)(re)?certified(?= (?:before|by (?:the (?:team|review team)|a named reviewer|{MEMBER})|the (?:{PLANNED})))", lambda m: "agreed again" if m[1] else "agreed", 0),
         ("step or item number", rf"[ \t]*[(\[](?:see |from |at |in )?(?:PRISMA-P\s+)?(?:2015\s+)?(?:items?|steps?)\s+{NUMS}(?: of 12)?[)\]]", "", re.I),
         ("step or item number", rf",?[ \t]*\b[Aa]s (?:set|fixed|agreed|decided|certified)(?: out| down)? (?:in|at|under) (?:[Ss]tep|[Ii]tem|[Dd]ecision)s? (?:{NUMS}|[A-E]\b)(?:,(?= ))?", "", 0),
         ("step or item number", r"\bStep \d{1,2} of 12:?[ \t]*|\bStep 8 (?=builder|search)|\bDecision [A-E]\**:\**[ \t]*", "", 0),
@@ -218,12 +223,36 @@ def joined(L):
         else: out.append((a, b))
     return out
 
-def place(passage, whole, text):
-    """The places of a passage: in one piece, or line by line when the copy lost bullets between its lines; None if a line is not there."""
+def pieces(text, a=0, b=None):
+    """(start, end) of the sentences of a text, line by line."""
+    out, b = [], len(text) if b is None else b
+    for m in re.compile(r"[^\n]+").finditer(text, a, b):
+        cut = [m.start()] + [s.end() for s in STOP.finditer(text, *m.span()) if not SHORT.search(text[m.start():s.start() + 1])] + [m.end()]
+        out += [(i, j) for i, j in zip(cut, cut[1:]) if bare(text[i:j])[0]]
+    return out
+
+KEY = re.compile(r"\d|^(?:no|not|none|never|nor|without|unless|except|only|excluded?|included?|or|and)$")
+def near(part, text):
+    """The one sentence of the text that a passage copies with a slip of a word or two: numbers and words such as "not" must be the same. The text's own words are taken."""
+    words = lambda s: re.findall(r"\w+(?:[.,]\d+)*", s.lower()); p = words(part); key = lambda w: [x for x in w if KEY.search(x)]; hits = []
+    if len(p) < 6: return None
+    for a, b in pieces(text):
+        w = words(text[a:b])
+        if key(w) != key(p): continue
+        changed = sum(max(j - i, l - k) for tag, i, j, k, l in difflib.SequenceMatcher(None, p, w, False).get_opcodes() if tag != "equal")
+        if changed <= max(1, len(p) // 20): hits.append((a, b))
+    return hits[0] if len(hits) == 1 else None
+
+def place(passage, whole, text, slips=None):
+    """The places of a passage: in one piece, or line by line when the copy lost bullets between its lines, or sentence by sentence when a word slipped (noted in slips); None if a part is not there."""
     one = find(passage, whole, text)
     if one: return [one]
     lines = [l for l in passage.split("\n") if bare(l)[0]]; at = [find(l, whole, text) for l in lines]
-    return at if len(lines) > 1 and all(at) else None
+    if len(lines) > 1 and all(at): return at
+    parts = [passage[a:b] for a, b in pieces(passage)]; at = [find(x, whole, text) for x in parts]; slip = [None if s else near(x, text) for x, s in zip(parts, at)]
+    if slips is None or not all(s or n for s, n in zip(at, slip)): return None
+    slips += [{"copied": x.strip(), "taken": text[n[0]:n[1]].strip()} for x, n in zip(parts, slip) if n]
+    return [s or n for s, n in zip(at, slip)]
 
 def hide_blocks(text):
     """Search strings in code fences leave the text, so that nobody has to copy them."""
@@ -235,14 +264,14 @@ def hide_blocks(text):
 
 def sort_text(agent, protocol):
     """{field: text}, all in the protocol's own characters, and a record of the sorting."""
-    text, blocks = hide_blocks(protocol); whole = bare(text); spans, refused, wider = {i: [] for i in NAME}, {}, []
+    text, blocks = hide_blocks(protocol); whole = bare(text); spans, refused, wider, slips = {i: [] for i in NAME}, {}, [], []
     def take(reply, again=False):
         got = parse(reply); got = got.get("fields") if isinstance(got, dict) else None
         if not isinstance(got, dict): return False
         got = {i: [L] if isinstance(L, str) else L or [] for i, L in got.items() if i in NAME}
         if any(not isinstance(L, list) or not all(isinstance(x, str) for x in L) for L in got.values()): return False      # a number or an object is no passage
         for i, L in got.items():
-            at = [(x, place(x, whole, text)) for x in L if x.strip()]; refused[i] = [x for x, s in at if not s]; new = []
+            at = [(x, place(x, whole, text, slips)) for x in L if x.strip()]; refused[i] = [x for x, s in at if not s]; new = []
             for s in (s for _, S in at if S for s in S):
                 w = widen(s, text); new.append(w)
                 if text[w[0]:w[1]].strip(" \t-*+|") != text[s[0]:s[1]].strip(" \t-*+|"): wider.append({"field": i, "copied": text[s[0]:s[1]], "taken": text[w[0]:w[1]]})
@@ -253,13 +282,16 @@ def sort_text(agent, protocol):
     shown = lambda: "\n".join(text[a:b] for i in NAME for a, b in spans[i])
     homeless = lambda: [f"[[BLOCK {n}]]" for n in range(1, len(blocks) + 1) if f"[[BLOCK {n}]]" not in shown()]; left = homeless(); bad = {i: L for i, L in refused.items() if L}; empty = [i for i in SCORED if not spans[i] and i not in bad]
     first = {"readable": ok, "refused": bad, "empty": empty, "blocks_without_a_place": left}
-    if not ok or bad or empty or left:
+    placed = lambda a, b: any(x <= a and b <= y for L in spans.values() for x, y in L)
+    opened = [text[a:b].strip() for a, b in ((m.start(), m.start() + len(m[0].rstrip())) for m in re.finditer(r"(?m)^[ \t>*-]*\**Open\**:.*$", text)) if not placed(a, b)] if ok else []; first["open_points_without_a_place"] = opened
+    if not ok or bad or empty or left or opened:
         say = ["- Your reply was not a JSON object of the form asked for. Give all headings."] if not ok else []
         say += [f"- {i}: this passage does not stand in the protocol word for word. Copy it exactly: {x}" for i, L in bad.items() for x in L]
         say += [f"- Nothing stands under these headings: {', '.join(empty)}. Is there text for them that you left out or placed elsewhere?"] if ok and empty else []
         say += [f"- {b} has no place yet." for b in left] if ok else []
+        say += [f"- This open point has no place yet. If it concerns one of the headings, copy it there; if it is about names, funding, registration or background, leave it out: {x}" for x in opened]
         ok = take(agent.send(LOOK.format(problems="\n".join(say)))[0], ok) or ok
-    bad = {i: L for i, L in refused.items() if L}; rec = {"first_look": first, "refused": bad, "blocks": len(blocks), "blocks_without_a_place": homeless(), "empty": [i for i in SCORED if not spans[i]], "widened": wider}
+    bad = {i: L for i, L in refused.items() if L}; rec = {"first_look": first, "refused": bad, "blocks": len(blocks), "blocks_without_a_place": homeless(), "empty": [i for i in SCORED if not spans[i]], "widened": wider, "slips": slips}
     if not ok: raise Stop("the sorter gave no readable answer")
     if bad: raise Stop(f"the sorter's words do not stand in the protocol, twice: {json.dumps(bad, ensure_ascii=False)[:600]}")
     back = lambda s: re.sub(r"\[\[BLOCK (\d+)\]\]", lambda m: blocks[int(m[1]) - 1] if 0 < int(m[1]) <= len(blocks) else m[0], s)

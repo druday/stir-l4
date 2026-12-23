@@ -126,9 +126,9 @@ code, out, said = run("--protocol", "OUT/protocol.md"); x = load(out, "stirl4")[
 reset(); script["sorter"] = [json.dumps({"fields": {**GOOD, "searches": [GOOD["searches"][0]]}}), "{\"fields\": {}}"]
 code, out, said = run("--protocol", "OUT/protocol.md"); w = json.load(open(f"{out}/work/{PMID}/sorted.json")); ok("a search string without a place is flagged and stays in other; its words are counted", code == 0 and "search_string_without_place" in said and any(STRING in o for o in w["other"]) and w["other_words"] > 20)
 reset(); script["sorter"] = [json.dumps({"fields": {**GOOD, "title": 5}}), json.dumps({"fields": GOOD})]; ok("a number in place of a passage is sent back", run("--protocol", "OUT/protocol.md")[0] == 0 and sum(n == "sorter" for n, _ in sent) == 2)
-odd = DOC.replace("Results are pooled", "Sam Lee certified this. Results are pooled")
-reset(); script["sorter"][0] = json.dumps({"fields": {**GOOD, "synthesis": ["Sam Lee certified this."] + GOOD["synthesis"]}}); code, out, said = run("--protocol", "OUT/protocol.md", doc=odd)
-ok("a trace in a scored field stops the rating before a reader sees it", code == 2 and "certified this" in said and {n for n, _ in sent} == {"sorter"} and not os.path.exists(f"{out}/ai"))
+odd = DOC.replace("Results are pooled", "Your turn settles this. Results are pooled")
+reset(); script["sorter"][0] = json.dumps({"fields": {**GOOD, "synthesis": ["Your turn settles this."] + GOOD["synthesis"]}}); code, out, said = run("--protocol", "OUT/protocol.md", doc=odd)
+ok("a trace in a scored field stops the rating before a reader sees it", code == 2 and "Your turn" in said and {n for n, _ in sent} == {"sorter"} and not os.path.exists(f"{out}/ai"))
 code, out, said = run("--protocol", "OUT/protocol.md", "--accept-traces", doc=odd); ok("with --accept-traces it goes on, flagged", code == 0 and "trace_left" in said)
 reset(); code, out, said = run("--protocol", "OUT/protocol.md", arm="stirl4_full"); ok("STIR-L4 run, three sections taken out: no flag", code == 0 and "sections_not_found" not in said)
 reset(); code, out, said = run("--protocol", "OUT/protocol.md", arm="stirl4_full", doc=DOC.replace("## 18. What planning found", "## 18. The evidence")); ok("STIR-L4 run, a section not found: flagged", code == 0 and "sections_not_found" in said)
@@ -160,6 +160,12 @@ try: P.main(); why = ""
 except SystemExit as e: why = str(e)
 ok("a review that is not released is refused before anything is opened", "refused" in why and len(sent) == n)
 plan = re.sub(r"\s+", " ", open(f"{F.DOCS}/epoch3_plan.md").read()); ok("the scale is the one of epoch3_plan.md", P.SCALE in plan)
+c = P.clean("Certified nurse midwives give care. The certified question holds. Jo Park certified the search. Changes are recertified by a named reviewer.")[0]
+ok("the word certified goes where it speaks of the planning, and stays with a nurse", c.strip() == "Certified nurse midwives give care. The question holds. Jo Park agreed the search. Changes are agreed again by a named reviewer.")
+T = "For the implementation aim, no population is stated. Trials of 5 weeks are not included in the main pooled analysis."; sl = []
+got = P.place("For implementation aim, no population is stated.", P.bare(T), T, sl)
+ok("a lost article: the protocol's own words are taken, and it is noted", [T[a:b].strip() for a, b in got] == ["For the implementation aim, no population is stated."] and len(sl) == 1)
+ok("a lost not or another number is no slip", not any(P.place(q, P.bare(T), T, []) for q in ("Trials of 5 weeks are included in the main pooled analysis.", "Trials of 6 weeks are not included in the main pooled analysis.")))
 if os.path.exists(BUILD):
     t = next(n.value for n in ast.parse(open(BUILD).read()).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "F")
     ok("the fields are those of build.py", ast.literal_eval(t) == P.FIELDS)
