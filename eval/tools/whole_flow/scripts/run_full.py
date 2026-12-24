@@ -797,6 +797,7 @@ def read_rules(q):
     fits = lambda no, i: bool(re.search(RULE_WORDS.get(no, "(?!)"), label_near(q, i), re.I)); rules = []
     for m in RULE_NO.finditer(t, h[1]):                                  # a rule starts right after a mark or the heading, its label names its point, or its mark follows it; any other number is text of a rule
         no = int(next(g for g in m.groups() if g)); b = max([e for _, e, _ in marks if e <= m.start()] + [h[1]])
+        if m.group(2) and any(b <= r[0] < m.start() for r in rules): continue                                              # "the outcomes of rule 1 [recommended]" ends the rule before it; it starts none
         if m.group(3) and re.search(r"[^\s;.:,\]|)*_`-]\s*$", t[:m.start()]): continue                                      # "aged 18. Next"
         if not re.search(r"\w", re.sub(r"\band\b", "", t[b:m.start()])) or fits(no, m.end()) or any(s >= m.end() and not re.search(r"\w", t[m.end():s]) for s, _, _ in marks): rules.append((m.start(), m.end(), no))
     for m in re.finditer(r"\w*recommend\w*", t[h[1]:], re.I):            # the word in any other form is a mark that cannot be read, unless the rule goes on to its own mark ("as recommended by the WHO [accepted]")

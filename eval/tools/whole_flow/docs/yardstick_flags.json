@@ -1,0 +1,68 @@
+{
+ "rule": "weak yardstick = outside the gate, or own search under 500 records, or own search finds under 60% of the indexed included reports, or reported and re-run counts differ more than twofold (measure analyst, epoch 2)",
+ "weak": {
+  "39513185": [
+   "own finds <60%",
+   "reported vs re-run >2x"
+  ],
+  "33591983": [
+   "reported vs re-run >2x"
+  ],
+  "40212046": [
+   "own<500",
+   "own finds <60%"
+  ],
+  "39379104": [
+   "reported vs re-run >2x"
+  ],
+  "40040862": [
+   "own<500"
+  ],
+  "32437700": [
+   "reported vs re-run >2x"
+  ],
+  "38596615": [
+   "own finds <60%",
+   "reported vs re-run >2x"
+  ],
+  "37965432": [
+   "outside the gate",
+   "own<500",
+   "reported vs re-run >2x"
+  ],
+  "34233900": [
+   "own<500"
+  ],
+  "41140449": [
+   "own<500",
+   "own finds <60%"
+  ],
+  "39374017": [
+   "own<500",
+   "reported vs re-run >2x"
+  ],
+  "38449838": [
+   "own<500",
+   "reported vs re-run >2x"
+  ],
+  "31834890": [
+   "own<500"
+  ],
+  "36763356": [
+   "own finds <60%"
+  ],
+  "40067303": [
+   "own<500"
+  ],
+  "42161415": [
+   "own finds <60%"
+  ],
+  "41509613": [
+   "own<500"
+  ],
+  "40686690": [
+   "own finds <60%",
+   "reported vs re-run >2x"
+  ]
+ }
+}

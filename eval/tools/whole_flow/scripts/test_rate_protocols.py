@@ -162,6 +162,8 @@ ok("a review that is not released is refused before anything is opened", "refuse
 plan = re.sub(r"\s+", " ", open(f"{F.DOCS}/epoch3_plan.md").read()); ok("the scale is the one of epoch3_plan.md", P.SCALE in plan)
 c = P.clean("Certified nurse midwives give care. The certified question holds. Jo Park certified the search. Changes are recertified by a named reviewer.")[0]
 ok("the word certified goes where it speaks of the planning, and stays with a nurse", c.strip() == "Certified nurse midwives give care. The question holds. Jo Park agreed the search. Changes are agreed again by a named reviewer.")
+c = P.clean("Peer review has not been done (GAP, Jo Park). This is a GAP for the team. GAP: funding.")[0]
+ok("the label GAP reads as an open point wherever it stands", c.strip() == "Peer review has not been done (open, Jo Park). This is an open point for the team. Open: funding." and not P.TRACE.search(c))
 T = "For the implementation aim, no population is stated. Trials of 5 weeks are not included in the main pooled analysis."; sl = []
 got = P.place("For implementation aim, no population is stated.", P.bare(T), T, sl)
 ok("a lost article: the protocol's own words are taken, and it is noted", [T[a:b].strip() for a, b in got] == ["For the implementation aim, no population is stated."] and len(sl) == 1)

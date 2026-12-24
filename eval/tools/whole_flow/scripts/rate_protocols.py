@@ -148,6 +148,7 @@ CUTS = [("part of a reply", r"(?m)^[ \t>*_#-]*(?:Step \d{1,2} of 12\b|(?:Steps|D
         ("step or item number", rf",?[ \t]*\b[Aa]s (?:set|fixed|agreed|decided|certified)(?: out| down)? (?:in|at|under) (?:[Ss]tep|[Ii]tem|[Dd]ecision)s? (?:{NUMS}|[A-E]\b)(?:,(?= ))?", "", 0),
         ("step or item number", r"\bStep \d{1,2} of 12:?[ \t]*|\bStep 8 (?=builder|search)|\bDecision [A-E]\**:\**[ \t]*", "", 0),
         ("label", r"\b(?:FACT|JUDGE?MENT|DRAFT)\**:\**[ \t]*", "", 0), ("label", r"\bGAP(\**:)", r"Open\1", 0),
+        ("label", r"\((?:a |an |still a |listed as a )?GAP\b", "(open", 0), ("label", r"\bGAPs\b", "open points", 0), ("label", r"\b(?:a|an) GAP\b", "an open point", 0), ("label", r"\bGAP\b(?![-:*])", "open point", 0),
         ("name", rf"\b([Tt]he) {STIR}[ \t]+(?=[a-z])", r"\1 ", 0), ("name", STIR, "the planning assistant", 0)]
 TRACE = re.compile(r"STIR|Literature as a Tensor|Paper as an Object|Registering Evidence|\b(?:LAT|PAO)\b|\b[Cc]ertif\w+|\bStep \d+|\b(?:FACT|JUDGE?MENT|DRAFT|GAP)\b(?!-)|\bYour turn\b|\bDecision [A-E]\b|\beval-c\d+|CRD ?4\d{6,}")   # looked at by a person, before a reader sees it
 HINT = re.compile(r"\b(?:see|in|under) (?:PRISMA-P )?items? \d+", re.I)                 # flagged only: any protocol in the order of PRISMA-P may say it
