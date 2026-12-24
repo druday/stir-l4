@@ -1,10 +1,10 @@
-"""Checks of configuration 14 and of the builder report with the rule on protected terms. No network, no key, no model.
+"""Checks of configuration 15 and of the builder report with the rule on protected terms. No network, no key, no model.
 
   python3 final_report_check.py dump SCRIPTS CONFIG OUT.json   the builder report of every stored build of epoch 2 (its stored step 8
                                                                result), by the run_full.py of SCRIPTS under CONFIG; used to compare two versions
   python3 final_report_check.py report ROOT PMID [CONFIG]      the builder report of the build in ROOT (a builder root, for example of a live test build
-                                                               under builds/), by the run_full.py of e18/scripts; CONFIG defaults to builder_config.json
-  python3 final_report_check.py [PMID]                         all checks on e18/scripts; prints part 6 of the report of PMID (default 35236664)
+                                                               under builds/), by the run_full.py of the scripts folder beside this file; CONFIG defaults to builder_config.json
+  python3 final_report_check.py [PMID]                         all checks on the scripts folder beside this file; prints part 6 of the report of PMID (default 35236664)
                                                                from the result that step8_v11.py wrote in the stand-in test (tmp_fake/v11_on)
 
 Reads the stored builds under live/epoch2/runs only. Writes only under tmp_final/ beside this file (and OUT.json).
@@ -60,7 +60,7 @@ def other_share(c): sw = st8(c)["switches"]; sw[sw.index("--protect-share") + 1]
 def no_sentence(c): c["report"]["pruning_rule"] = c["report"]["pruning_rule"].split(" Some terms are protected")[0]
 for tag, ch, part in (("no_switch", no_switch, "go together"), ("other_share", other_share, "go together"), ("no_threshold", lambda c: c["report"]["thresholds"].pop("protect_share"), "go together"),
                       ("no_sentence", no_sentence, "go together"), ("other_script", lambda c: st8(c).update(script="step8_v10.py"), "written for")):
-    why = refused(F.load_config, variant(tag, ch)); check(f"configuration 14 with {tag.replace('_', ' ')}: refused ({(why or 'ACCEPTED')[-150:]})", bool(why and part in why))
+    why = refused(F.load_config, variant(tag, ch)); check(f"configuration 15 with {tag.replace('_', ' ')}: refused ({(why or 'ACCEPTED')[-150:]})", bool(why and part in why))
 
 print("2. The line on the main word of each concept (rule_facts), made-up records")
 num = {"A": "concept 1", "B": "concept 2", "C": "concept 3", "D": "concept 4", "E": "concept 5"}
@@ -96,9 +96,9 @@ def report(cfg, tag, p): return F.builder_report(cfg, F.builder_paths(cfg, root_
 cfg14, cfg10 = F.load_config(f"{S}/builder_config.json"), F.load_config(f"{S}/builder_config_v10.json"); show = sys.argv[1] if len(sys.argv) > 1 else "35236664"
 done, named, offer, once, first, new = 0, 0, 0, 0, 0, {}
 for p in ORDER:
-    why = refused(report, cfg14, "v11_on", p)
+    why = refused(report, cfg14, "v15_on", p)
     if why: print(f"  {p}: refused: {why}"); continue
-    rep = report(cfg14, "v11_on", p); res = json.load(open(f"{TMP}/roots/v11_on_{p}/runs/{p}/ensemble_v10/step8_v10.json")); done += 1
+    rep = report(cfg14, "v15_on", p); res = json.load(open(f"{TMP}/roots/v15_on_{p}/runs/{p}/ensemble_v10/step8_v10.json")); done += 1
     six = part6(rep); mine = [x for x in six if x.startswith("- Protected and")]; new[p] = six
     gone = [(c, t, n) for c, t, n, w in res["v11"]["terms"] if w == "removed"]; ids = list(res["final_terms"])
     named += all(f"{t} (concept {ids.index(c) + 1}, {n} record" in mine[2].split("Kept, because")[0] for c, t, n in gone) and len(mine) == 3 and not any(x.startswith("- Never removed") for x in six)
@@ -106,12 +106,13 @@ for p in ORDER:
     asread = lambda c, t: (c, re.sub(r"[-\s]+", " ", t.replace('"', "").lower()).strip()); back = {asread(*x[:2]) for x in ((res.get("v10") or {}).get("r102_other_forms") or {}).get("terms") or []}
     first += all([c, t] in [z[:2] for z in res["v8"]["v7_pass_removed"]] and asread(c, t) not in back for c, t, n in gone)
     listed = sum(len(re.findall(r"\(concept \d+, (?:\d+ records?|not measured)\)", x)) for x in mine); once += listed == sum(t in res["final_terms"][c] or w == "removed" for c, t, n, w in res["v11"]["terms"])
-check(f"configuration 14, result with the rule: a report in {done} of {len(ORDER)} builds", done, len(ORDER))
+check(f"configuration 15, result with the rule: a report in {done} of {len(ORDER)} builds", done, len(ORDER))
 check(f"every removed protected term is named with its records under REMOVED, the three new lines are there and the old sentence is not: {named} of {done}", named, done)
 check(f"the offer to put a word back stands exactly where a protected term was removed: {offer} of {done}", offer, done)
 check(f"every removed protected term is also among the terms of the first line of part 6 (removed by the pass, and not added again in another form): {first} of {done}", first, done)
 check(f"every protected term that is written or was removed stands once in the three lines: {once} of {done}", once, done)
-why = refused(report, cfg14, "v11_off", show); check(f"configuration 14, result without the rule: refused ({(why or 'ACCEPTED')[:120]})", bool(why and "--protect-share off" in why))
+why = refused(report, cfg14, "v11_on", show); check(f"configuration 15, result with the rule on protected terms and without the two new switches: refused ({(why or 'ACCEPTED')[:110]})", bool(why and "without --cit-all" in why))
+why = refused(report, cfg14, "v11_off", show); check(f"configuration 15, result without the rule: refused ({(why or 'ACCEPTED')[:120]})", bool(why and "--protect-share off" in why))
 why = refused(report, cfg10, "v11_on", show); check(f"configuration of version 10, result with the rule: refused ({(why or 'ACCEPTED')[:120]})", bool(why and "--protect-share 0.1" in why))
 old = [x for x in part6(report(cfg10, "v11_off", show)) if x.startswith("- Never removed")]
 check("configuration of version 10, result without the rule: the sentence of version 10, word for word", len(old) == 1 and old[0].startswith(F.OWN_V10) and not any(x.startswith("- Protected and") for x in part6(report(cfg10, "v11_off", show))))
@@ -121,6 +122,6 @@ else: z = next(z for z in res["v11"]["terms"] if z[1] in res["final_terms"][z[0]
 c, t = z[0], z[1]
 num = {k: f"concept {i}" for i, k in enumerate(res["final_terms"], 1)}
 why = refused(F.protected_lines, res, [], num); check(f"a result that records {t} as removed and holds it in its final terms: refused", bool(why and "holds it in its final terms" in why))
-print(f"\n4. Part 6 of the builder report of {show}, configuration 14, from the stand-in result of step8_v11.py --protect-share 0.1")
+print(f"\n4. Part 6 of the builder report of {show}, configuration 15, from the stand-in result of step8_v11.py --protect-share 0.1")
 print("\n".join(new[show]))
 print(f"\nchecks passed {OK[0]}, failed {OK[1]}"); sys.exit(bool(OK[1]))

@@ -1,11 +1,11 @@
 """Counts on a finished protocol, by code: open points (GAP) by PRISMA-P item, and references without authors.
 python3 protocol_check.py PROTOCOL.md [more.md ...]   Prints one JSON line per file. A method gap is a GAP under items 8 or 10 to 17."""
 import json, re, sys
-HEAD = re.compile(r"^\s*(?:#{1,6}\s*|\*\*)?(?:Item\s+)?(\d{1,2})([a-d])?(?:\s*(?:to|-|\u2013)\s*\d{1,2}[a-d]?)?[.:)\s]", re.I)
+HEAD = re.compile(r"^\s*(?:#{1,6}\s*|\*\*)?(?:Items?\s+)?(\d{1,2})([a-d])?(?:\s*(?:to|and|-|\u2013)\s*\d{1,2}[a-d]?)?[.,:)\s]", re.I)
 def check(path):
     item, gaps, refs, in_refs, out = None, [], [], False, False
     for line in open(path).read().split("\n"):
-        h = re.match(r"^\s*#{1,6}\s*(.+)", line) or re.match(r"^\s*\*\*(\d{1,2}[a-d]?\.[^*]*)\*\*", line)
+        h = re.match(r"^\s*#{1,6}\s*(.+)", line) or re.match(r"^\s*\*\*((?:Items?\s+\d{1,2}[a-d]?[ .,:]|\d{1,2}[a-d]?[.,:]?\s+(?=[A-Z]))[^*]*)\*\*", line) or re.match(r"^\s*(Items?\s+\d{1,2}[a-d]?[ .,:][^\n]*)$", line)
         if h:
             title = h[1].strip("* "); in_refs = bool(re.match(r"references?\b", title, re.I)); out = bool(re.match(r"(gaps\b|what planning found|how .*\bAI\b)", title, re.I))
             m = HEAD.match(title); item = int(m[1]) if m and 1 <= int(m[1]) <= 17 else (item if re.match(r"^\s*#{4,}", line) else None)

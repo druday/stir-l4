@@ -1,7 +1,7 @@
 """Test of the Step 8 words of eval-c13: a new conversation gets the epoch 2 transcript up to the first Step 8 reply, then the stored builder report
 (with the new sentence on losses in arm new), and goes on with the simulated team until the search is certified. Usage: replay13.py PMID:ARM:K ..."""
 import json, os, re, sys, threading
-SC="/private/tmp/claude-830597753/s/121023799933/scratchpad"; W=f"{SC}/live/epoch2"; N=f"{SC}/e13"; sys.path.insert(0,f"{W}/scripts"); os.chdir(f"{W}/scripts")
+SC="work"; W=f"{SC}/live/epoch2"; N=f"{SC}/e13"; sys.path.insert(0,f"{W}/scripts"); os.chdir(f"{W}/scripts")
 import run_full as F
 R=F.R
 def report(pmid, text, arm):

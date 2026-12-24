@@ -5,7 +5,7 @@ Each case is one made-up review with two concepts. PubMed is replaced by a small
 the terms it matches, and every query is answered by set arithmetic, so counts, costs and test records agree with each
 other. For each case the real main() runs three times: step8_v10.py, step8_v11.py without the switch, and step8_v11.py
 with --protect-share 0.1 (and once with --protect-share 0). What the rule as decided must do is written beside each case.
-The builder report of the result with the rule is then written by run_full.builder_report under configuration 14.
+The builder report of the result with the rule is then written by run_full.builder_report under configuration 15.
 
 Writes only under review2_tmp/ beside this file.  Usage: python3 review2_test.py [-v]   (-v prints part 6 of every report)
 """
@@ -246,7 +246,7 @@ CASES = [
 
 def one(case):
     print(f"\nCASE {case['id']}\n  {case['what']}")
-    a, b, z, c = run(V10, case, "v10"), run(V11, case, "v11_off"), run(V11, case, "v11_zero", ["--protect-share", "0"]), run(V11, case, "v11_on", ["--protect-share", "0.1"])
+    a, b, z, c = run(V10, case, "v10"), run(V11, case, "v11_off"), run(V11, case, "v11_zero", ["--protect-share", "0"]), run(V11, case, "v11_on", ["--protect-share", "0.1", "--cit-all", "--shared"])
     if any(x["stop"] for x in (a, b, z, c)): check("all four runs reach their end", False, str([x["stop"] for x in (a, b, z, c)])); return
     keys = ("raw", "plan", "files", "manifest", "log")
     check("rule off: step8_v11.py without the switch and with --protect-share 0 writes what step8_v10.py writes (result, string, files, manifest, log)",
@@ -266,7 +266,7 @@ def one(case):
     gone = [(cc, t, k) for cc, t, k, what in v11["terms"] if what == "removed"]
     check("no term recorded as removed stands in the final terms, and every one is in the list of the pass", all(t not in res["final_terms"][cc] and [cc, t, k] in res["v8"]["v7_pass_removed"] for cc, t, k in gone))
     rep = report(CFG14, c); six = part6(rep); mine = [x for x in six if x.startswith("- Protected and")]
-    if not check("configuration 14 writes a report of the result with the rule", not rep.startswith("REFUSED") and len(mine) == 3, rep[:300]): return
+    if not check("configuration 15 writes a report of the result with the rule", not rep.startswith("REFUSED") and len(mine) == 3, rep[:300]): return
     ids = list(res["final_terms"]); name = lambda cc, t, k: f"{t} (concept {ids.index(cc) + 1}, {k} record{'' if k == 1 else 's'})"
     check("report: every removed protected term is named under REMOVED with the records it added, and the offer to put it back stands there (and only there)",
           all(name(*g) in mine[2].split(" Kept, because")[0] for g in gone) and ("They are also in the list of removed terms at the top of this part." in mine[2]) == bool(gone))
@@ -275,7 +275,7 @@ def one(case):
     check("report: every other protected term that is written stands in the line that says what was done with it", not wrong, str(wrong))
     check("report: the old sentence 'Never removed, because they are the team's own words' is gone", not any("Never removed" in x for x in six))
     why = report(CFG10, c); check("the configuration of version 10 refuses this result", why.startswith("REFUSED") and "--protect-share 0.1" in why, why[:200])
-    why = report(CFG14, a); check("configuration 14 refuses the version 10 result of the same review", why.startswith("REFUSED") and "--protect-share off" in why, why[:200])
+    why = report(CFG14, a); check("configuration 15 refuses the version 10 result of the same review", why.startswith("REFUSED") and "--protect-share off" in why, why[:200])
     r10 = report(CFG10, a); check("the configuration of version 10 reports the version 10 result, with the old sentence", any(x.startswith(F.OWN_V10) for x in part6(r10)), r10[:200])
     case["_six"], case["_res"], case["_old"] = six, res, old
     print("    final terms of concept 1, version 10:  " + "; ".join(old["final_terms"]["A"]))

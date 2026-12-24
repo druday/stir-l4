@@ -1,7 +1,7 @@
 """Replays of Step 8: the certified string against the stored build: required blocks, reference reports, records."""
 import json, os, re, sys, glob
 from concurrent.futures import ThreadPoolExecutor
-SC="/private/tmp/claude-830597753/s/121023799933/scratchpad"; W=SC+"/live/epoch2"; sys.path.insert(0,SC+"/e13/s_on")
+SC="work"; W=SC+"/live/epoch2"; sys.path.insert(0,SC+"/e13/s_on")
 import run_strands as S, score_run as SR
 from date_lines import no_dates, parts
 rows={r["pmid"]:r for r in json.load(open(SC+"/epoch2/rows.json"))}

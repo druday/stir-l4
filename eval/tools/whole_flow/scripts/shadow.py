@@ -7,7 +7,9 @@ own records resemble the test records; no_sure = without the rule that a limit n
 one in ten (each of the last two only when the run used that rule); v9 = version 9, that is without the two rules of version 10 on how the
 search is written (only for a string built by version 10); v8 = version 8 (all switches off, with the error correction);
 no_protect = without the rule on protected terms (--protect-share of step8_v11.py; only when the run used that rule). A string of version 10
-or 11 is rebuilt by step8_v11.py, which without --protect-share is version 10; no_near and no_sure keep the rule when the run used it."""
+or 11 is rebuilt by step8_v11.py, which without --protect-share is version 10; no_near and no_sure keep the rule on protected terms when the run used it.
+no_cit_all and no_shared = without one of the two rules of eval-c19 (--cit-all, --shared; only when the run used them). no_near keeps both; no_sure and
+no_protect are built without them, because step8_v11.py takes the two switches only with --limit-sure and --protect-share."""
 import contextlib, glob, importlib, io, json, math, os, re, shutil, subprocess, sys
 mode, W, LABEL, pmids = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3], sys.argv[4:]
 OUT = f"{W}/shadow_{LABEL}"; os.makedirs(OUT, exist_ok=True)
@@ -26,7 +28,8 @@ def one(p):
     near = ["--near", str(r92["share"])] + (["--near-limit", str(r92["limit"])] if r92["limit"] else []) if r92 else []; sure = ["--limit-sure", str(r93["largest_loss"])] if r93 else []
     v10 = used.get("v10") or {}; text = (["--spelling"] if v10.get("spelling") else []) + (["--covered"] if v10.get("covered") else [])
     ps = ["--protect-share", str(used["v11"]["protect_share"])] if used.get("v11") else []   # the rule on protected terms, when the string was built with it
-    for arm, sw in ([("no_near", docs + sure + text + ps)] if near else []) + ([("no_sure", docs + near + text + ps)] if sure else []) + ([("no_protect", docs + near + sure + text)] if ps else []) + ([("v9", docs + near + sure)] if text else []) + [("v8", [])]:
+    c19 = (["--cit-all"] if (used.get("v11") or {}).get("cit_all") else []) + (["--shared"] if isinstance(used.get("v11_shared"), dict) else [])   # the two rules of eval-c19, when the string was built with them; step8_v11.py takes them only with --limit-sure and --protect-share, so no_sure and no_protect are built without them
+    for arm, sw in ([("no_near", docs + sure + text + ps + c19)] if near else []) + ([("no_sure", docs + near + text + ps)] if sure else []) + ([("no_protect", docs + near + sure + text)] if ps else []) + [(f"no_{x[2:].replace('-', '_')}", docs + near + sure + text + ps + [y for y in c19 if y != x]) for x in c19] + ([("v9", docs + near + sure)] if text else []) + [("v8", [])]:
         if not os.path.exists(f"{run}/x_{arm}/step8_{V}.json"):
             sys.argv = [f"{X.__name__}.py", p, st[0], el[0], f"x_{arm}", "--rules", "frozen", "--fix-errors"] + sw; buf = io.StringIO()
             with contextlib.redirect_stdout(buf): X.main()
@@ -47,7 +50,7 @@ if mode in ("run", "table"):
         s = json.load(open(f"{W}/runs/{p}/scores.json")); ex = s["arms"].get("executed") or {}; inc = {r["pmid"] for r in json.load(open(f"{W}/data/extraction/{p}/pubmed_matches.json"))["reports"] if r.get("pmid")}
         ref[p] = inc - set(ex["missed"]) if "missed" in ex and ex.get("label") != "not reproducible" else set()
         exf = f"{W}/runs/{p}/executed_pubmed.json"; out = os.path.exists(exf) and json.load(open(exf)).get("size_outside_target"); bench[p] = None if out else s.get("size_benchmark")
-    ARMS = [a for a in ("used", "no_limit", "no_near", "no_sure", "no_protect", "v9", "v8") if all(a in d["strings"] for d in D.values())]
+    ARMS = [a for a in ("used", "no_limit", "no_near", "no_sure", "no_protect", "no_cit_all", "no_shared", "v9", "v8") if all(a in d["strings"] for d in D.values())]
     print(f"{'review':10s} {'ref':>4s} " + " ".join(f"{a:>20s}" for a in ARMS))
     for p, d in D.items(): print(f"{p:10s} {len(ref[p]):4d} " + " ".join(f"{len(set(d['strings'][a]['found']) & ref[p]):4d} {d['strings'][a]['n']:7d} " + (f"{d['strings'][a]['n'] / bench[p]:5.2f}x " if bench[p] else "   -    ") for a in ARMS))
     for a in ARMS:

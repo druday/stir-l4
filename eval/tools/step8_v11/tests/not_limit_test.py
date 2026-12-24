@@ -3,7 +3,7 @@ limits, with the switch off and on. It uses the machinery of test_offline_fake.p
 step8_v11.py, PubMed replaced by a stand-in (the numbers mean nothing). No network, no model. From the check of eval-c18."""
 import json, os, sys
 sys.dont_write_bytecode = True
-E18 = "work/e18"
+E18 = "work/e26"
 sys.path.insert(0, E18); sys.path.insert(0, f"{E18}/scripts")
 import test_offline_fake as T
 p = sys.argv[1] if len(sys.argv) > 1 else "39379104"

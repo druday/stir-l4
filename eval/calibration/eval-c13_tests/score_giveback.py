@@ -1,6 +1,6 @@
 """Scores change 1 (R11-1) by the criteria of eval-c13.md: built strings (off, on) and the certified strings with the same terms added."""
 import json, math, os, re, sys
-C="/private/tmp/claude-830597753/s/121023799933/scratchpad/epoch2/c1"; W=C+"/../../live/epoch2"; sys.path.insert(0,C+"/scripts")
+C="work/epoch2/c1"; W=C+"/../../live/epoch2"; sys.path.insert(0,C+"/scripts")
 import run_strands as S, score_run as SR
 from concurrent.futures import ThreadPoolExecutor
 rows={r["pmid"]:r for r in json.load(open(C+"/../rows.json"))}

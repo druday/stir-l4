@@ -64,6 +64,7 @@ if __name__ == "__main__":
         a, b = run("step8_v10", p, "v10"), run("step8_v11", p, "v11_off"); z = run("step8_v11", p, "v11_zero", ["--protect-share", "0"]); ok = a == b == z; same += ok   # without the switch, and with --protect-share 0
         if not ok: bad.append(p); print(f"{p}  RULE OFF DIFFERS in: {[k for k in a if a[k] != b[k]]} (no switch), {[k for k in a if a[k] != z[k]]} (--protect-share 0)")
         c = run("step8_v11", p, "v11_on", ["--protect-share", "0.1"]); res = json.loads(c["result"]); v11 = res["v11"]
+        run("step8_v11", p, "v15_on", ["--protect-share", "0.1", "--cit-all", "--shared"])   # the switches of configuration 15 (eval-c19): final_report_check.py reports these results
         st = RT.load(p); made = {(z[0], z[1]) for z in v11["costs_measured_again"]}; made_up += len(made)
         if made != set(st["two_forms"]): bad.append(p); print(f"{p}  costs measured again: {sorted(made)}, expected {st['two_forms']}")
         cur, events, own, open_ = RT.the_pass(st, 0.1, {(cc, t): k for cc, t, k in res["test_order"]}, [(cc, t) for cc, t, k in res["test_order"]])

@@ -1,6 +1,6 @@
 # Rule on protected terms (--protect-share): changes of 23 December 2026
 
-State: ready for a live test build. Not frozen. Everything below was tested offline only: no PubMed call, no model.
+State: ready for a live test build. Not frozen. Everything in sections 1 to 9 was tested offline only: no PubMed call, no model.
 All paths are under work/e18/. The files as they were before this work are in
 work/e18/before/, and the differences in
 work/e18/final_diffs/.
@@ -274,3 +274,92 @@ searched only the top-level files.
 - Looked at and not changed: the 10% of the rule on protected terms is taken of the blocks as first joined. In batch 2 that bar was
   higher than the whole final string in three builds, and the rule tested one term in five builds and removed none. Measuring the 10%
   on the final string needs an offline replay first (the stored costs at joining do not predict the test on the final string).
+
+## 10. After batch 3 (eval-c19, 24 December 2026)
+
+Two rules, both off by default and both refused without --protect-share and --limit-sure, so that the script without them stays what
+it was. Configuration 15 switches both on (pipeline_v11.sh: --cit-all --shared). Each answers one cause of an oversized search that
+the analysis of batch 3 found in one review; each is written as a general rule and was taken only after a replay on every stored
+build of epoch 3 (below).
+
+- step8_v11.py, R11-3 (--cit-all). Test 3 of a limit asks that at least 20 test records of the development part came through
+  reference lists, citing articles or similar articles, and that the limit loses at most 5% of them. New: a limit that loses no test
+  record at all, of all the test records the joined blocks find, also meets this test when at least 20 of all those test records came
+  that way. Nothing else of the test changes: the 30% cut, the loss in the development part, and the bound of R9-3 (90% sure that
+  under 10% of the relevant records are lost) stand, and a limit to human studies is untouched. The decision carries
+  citation_all_lost and, when the limit was added this way, by "R11-3". Why: the development part is about two thirds of the test
+  records, so a build with 21 citation-found test records can hold 13 of them in that part, and a limit that loses nothing could not
+  be judged at all (32437700, eval-c18: population limit, cut 83%, lost 0 of 23, refused for "13 of at least 20").
+- step8_v11.py, R11-4 (--shared). After the pruning and before the string is written, the builder looks for one term that satisfies
+  two AND-ed concept blocks: (a) the same term in two blocks; (b) an exploded subject heading X[mh] of one block for which a subject
+  heading t1 of another block has no record outside it, and has some once X is searched without its narrower headings ("(t1) NOT
+  (X[mh])" counts 0 and "(t1) NOT (X[mh:noexp])" counts above 0, both under the date bound of the build). For such a term the second block asks nothing of the records of the first. The smallest change is tried: for
+  (b) the heading without its narrower headings, X[mh:noexp]; for (a) the term taken out of one of the two blocks, each of the two
+  removals being one candidate. Candidates are counted alone and tried with the largest cut first; a change is kept only if it passes
+  the test of a limit as trial() has it, on the same sets (cut of at least 30% of the string as it then stands; loss of at most 5% of
+  the development records; the citation clause, with R11-3 where it is on; the bound of R9-3). Never changed: a protected term, a
+  term that is never tested (the best-matching heading, the main word, a word that stands for it) and the last term of a block; the
+  case is then recorded with the reason. Result key v11_shared (cases, with what was tried, the records before and after, the
+  losses, the decision and its reason); manifest keys cit_all and shared; result key v11.cit_all.
+  Not covered: a text word that holds a word of another block. No clean smallest change exists for it.
+- run_full.py: the rule of part 5 carries the new clause of test 3 (configuration sentence narrowing_rule); a limit added by R11-3
+  reads "Test 3 was met over all test records: the limit loses none of them, and N of them came through reference lists"; a limit
+  refused by the minimum alone, while losing nothing, says which part the smaller number belongs to. Part 6 has a new paragraph "A
+  term that satisfies two concepts at once" (configuration sentence shared_terms) with one line per case: what was found, what was
+  tried, the cut, the loss, CHANGED or NOT CHANGED with the reason, and the size with the term as it was. The sentence that no test
+  record is given up now says that it speaks of the pruning. load_config ties each switch to its sentence both ways, and the report
+  refuses a result made with other switches than the configuration.
+- builder_config.json: builder-config-15 (the two switches, the three sentences, renewed pins). builder_config_v10.json: pins renewed.
+- batch_tests.py: counts for the two rules (limits added over all test records; limits refused by the minimum alone; cases and
+  changes of a shared term; the same term in two concepts of a built string) and for the six word changes of eval-c19.
+
+Replay, live, 24 December 2026 (replay_all.sh, live_c.sh, score_c.py; both switches on copies of the 23 stored builds of epoch 3, the
+four eval-c14 builds, which were made with builder version 10, also without the switches as the control). The rule for taking them
+was set before the replay by the challenger of the batch 3 analysis: R11-3 if no other decision flips or every limit it adds loses no
+included and no reference report; R11-4 if no build loses a reference report and none loses more than one included report.
+
+| Build | Rule | Case | Records | Size | Reference reports | Indexed included reports |
+|---|---|---|---|---|---|---|
+| 32404325 eval-c18 | R11-4 | "Diabetes Mellitus"[mh] (concept 2) holds "Diabetes, Gestational"[mh] (concept 1); tried [mh:noexp]: 13,666 to 3,714 before the Review limit, cut 72.8%, test records lost 1 of 43 | 11,799 to 2,923 | 5.69x to 1.41x | 14 of 14 both | 20 to 19 of 20 (19481830) |
+| 36763356 eval-c14 | R11-4 | "Extracorporeal Membrane Oxygenation"[mh] in both concepts; taken out of concept 2: 6,586 to 4,089, cut 37.9%, test records lost 2 of 52, the 1 lost through a limit before it included (upper bound 9.9%) | 6,087 to 3,803 | 10.72x to 6.70x (weak yardstick) | 11 of 11 both | 18 of 23 both |
+| 32437700 eval-c18 | R11-3 | population limit P1: cut 83.2%, lost 0 of 23 test records, 13 citation-found in the development part, 21 among all | 34,665 to 4,942 | 11.70x to 1.67x (weak yardstick) | 8 of 8 both | 8 of 8 both |
+| 39720609 eval-c16 | R11-4 | "Intracranial Hemorrhages"[mh] holds a heading of the other concept; the term is protected | not changed | | | |
+
+19 further builds: no case, the same string. Decisions flipped: 1 of 86 (P1 above). Included reports found over the 23 builds: 1,140 to
+1,139 of 1,294; reference reports 985 to 985 of 1,031. Typical size, 22 builds with a yardstick: 2.58x to 2.17x; 12 with a sound
+yardstick: 1.82x to 1.62x; over 1.5x: 13 to 12 and 5 to 4 (sizes rounded to two decimals). PubMed calls of the new block: 1 to 145 a build, median 13 (one count for each pair of an
+exploded heading and a heading of another concept, a second where the first is 0, and those of the test of a change); a whole build makes 52 to 388. Both rules are taken.
+Offline (sanity_off.py, stand-in for PubMed): with both switches off the script writes what the eval-c18 script writes in 49 of 49
+stored builds of epoch 2; with both on it runs to the end in 49 of 49.
+One slip during this work: the first draft of the block used the name held, which the builder already uses for the count of words kept
+under the 1% floor and writes into the result. Found by an audit of the names the block assigns against the code after it; renamed,
+and the replay was run again from the start with the corrected script (the first, partial replay is not used).
+
+After the check before the run (three checkers; no fault that blocks a run):
+- R11-4, detection (D1): a pair is a case only if the broad heading without its narrower headings no longer finds every record of the
+  other block's heading: "(t1) NOT (X[mh:noexp])" must count above 0. Before, a heading t1 whose every record carries X itself was
+  taken as a case, and X[mh:noexp] would have changed nothing of what the two blocks share (three counts of the checker on PubMed).
+  The count replaces the count of "(t1)", so no call is added.
+- R11-4, the loop (D2): a case is left alone, with the note that an earlier change settled it, when no term of another block that
+  made it a case still stands. Before, one word in three blocks was taken out of all three.
+- The running count of R9-2 follows a change of R11-4 (a false alarm stood in the log; no script reads the key).
+- Known and left: for the same term in two blocks the removal that removes most records is tried first; the code does not ask which
+  concept the term names. A case that passes only through the clause of R11-3 gets no "by" in the result; the report works it out
+  from the figures. The terms that the pruning removed from a changed block are not tested again after the change (in 32404325 the
+  pruned word would undo two thirds of the change: 2,923 to 8,889 records against 11,799 before it, and the one included report lost
+  is still not found). A heading case is also left alone, with the same note, when its partner heading was itself changed to
+  [mh:noexp] by an earlier case: the note is then not exact and a possible change is not tried (two chained heading cases; no stored
+  build has one). One term that stands in two concepts is reported as 2 cases, the two possible removals.
+- run_full.py: the lines of part 6 on such a term (a case not tried reads "The change would be"; tested cases first; "change" where
+  the words of a limit said "limit"; "Test 3 was met over all test records" for a change; the last sentence on the terms removed
+  earlier), part 7 names a change, and the sentence that no test record is given up no longer claims the four tests for every limit.
+- shadow.py: the comparison strings keep --cit-all and --shared when the string was built with them, and no_cit_all and no_shared are
+  added. compare_full.py: the settings of a string name the two rules. protocol_check.py: an item is also found under a bold or
+  plain heading line (the check had read no item in 9 of the 10 protocols of batches 2 and 3; read again, 1 open choice of method
+  in 15 protocols).
+- Tests as they pass on this version (the first six in tests/, the others with the work files; they are records and need the
+  work folders to run): shared_test.py 82 checks, 0 failed (of the checker's 21 trial copies with one fault each, made again from
+  this version, 20 are noticed; the one that drops the mark of a settled case passes, because D2 leaves such a case alone without it); final_report_check.py 31 and 0 (its stand-in results now carry the switches of configuration 15; one new check that a
+  result made without them is refused); review_test.py 72 and 0; review2_test.py 205 ok and its 2 known failures (its stand-in results carry the switches too); not_limit_test.py 9
+  and 0; final_live_dry.py 7 and 0; final_shadow_check.py 12 and 0; the five guard tests end without a fault (72 of 72 stored
+  hand-overs rebuilt the same). The replay was run a third time with the final script and gave the same strings and figures.
