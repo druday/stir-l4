@@ -1,6 +1,6 @@
 # Statistical analysis plan for the STIR-L4 evaluation
 
-Fifth version, 24 December 2026, written after the freeze and before the first validation run.
+Fifth version, 24 December 2026, written after the freeze and before the first validation run. Rules on scoring were added later on the same day, after the validation runs had begun and before any validation protocol was scored. Until then the assistant that runs the study had read only the passages that the check for registered text had found. The rules are listed in section 12.
 
 **What changed.** The fourth version judged searches: did they find the reports that the reviews included? On 23 December 2026 the investigator decided that the result to judge is a protocol that a team can register. The main outcome, the comparison and the reading below follow from that. The rules of the fourth version for searches stay in force as rules for a second outcome (`analysis_plan_v4_searches.md`, sections 2, 3, 6 and 7). The change was made after training results on searches were known: a thorough one-message request to the plain model had found 86.2% of the included reports and STIR-L4 83.4%.
 
@@ -29,42 +29,42 @@ The **quality score**: 1 (very poor) to 5 (ready to register as it is), mean ove
 
 1. The mean of the two readers, without the settler.
 2. The same score **without the registered text beside it**. The readers reward text that comes near the registered one, so a gain only beside the registered text would say less.
-3. Whether the decisions of the protocol **fit together**: ten questions answered yes, partly or no, with quotations.
-4. Counts of invented facts, contradictions and open points of method.
+3. Whether the decisions of the protocol **fit together**: ten questions answered yes, partly, no or does not apply, with quotations. The answers are given for each question. A mean over the questions that apply (yes 1, partly 0.5, no 0) is given beside them.
+4. Counts of invented facts, contradictions and open points of method. Each contradiction and invented fact counted by the first reading (Claude Sonnet 5.5) is read a second time by Claude Opus 5.5, which is not told the arm. It counts only when both readings agree. The number of the first reading alone is given beside it. No person has checked these entries; a random sample of 20 is kept for a person. Invented facts are given beside the number of facts looked up. The section of STIR-L4 on what planning found is not rated, but its facts are looked up and count; the number without this section is given too. The 22 open points are points that STIR-L4 is told to settle and the plain request is not.
 
 The measures are not added together. The form for 3 and 4 is fixed and pushed to the public repository before any validation protocol is scored. Until then only code that checks whether a run ended properly reads the validation runs.
 
 ## 4. Second outcome: the search
 
-Share of the included reports in PubMed that the final search finds; the same among the reports that the review's own search finds; and size, records divided by those of the own search. Size is given for all reviews and for those with a sound yardstick (rule in `yardstick_flags.json`, applied unchanged). The aim of the investigator is a size within 1.5 times. It was not met in training and is reported as it falls out.
+Share of the included reports in PubMed that the final search finds; the same among the reports that the review's own search finds; and size, records divided by those of the own search. Size is given for all reviews whose own search gives a usable number, and for those with a sound yardstick (rule in `yardstick_flags.json`, applied unchanged). The limit of 500 records in that rule is applied to the number that size is divided by: the reported one, or else that of the search run again. The aim of the investigator is a size within 1.5 times. It was not met in training and is reported as it falls out.
 
 ## 5. Figures
 
 Difference `stirl4` minus `plain` within each review, then the mean over reviews, with a 95% bootstrap interval (100,000 draws of whole reviews, percentiles moved outwards for small numbers, seed 20261223) and the t interval as a check. Reviews better, equal and worse. Scores by field. A two-sided exact sign-flip test for the main outcome in the test set only. All other figures are descriptive.
 
-**Expected precision.** Two runs of one training review on different versions differ by a standard deviation of about 0.34. The difference between arms is assumed to have one of 0.4. Then the interval reaches about 0.19 to each side with 20 reviews and 0.15 with 30, and 30 test reviews show a true difference of about 0.2 in 8 of 10 studies. No plain protocol of a real review has been scored, so this is a guess, and it is worked out again from validation.
+**Expected precision.** Two runs of one training review on different versions differ by a standard deviation of about 0.34. In validation, the spread between two runs is the root mean square of their differences, by arm. The difference between arms is assumed to have one of 0.4. Then the interval reaches about 0.19 to each side with 20 reviews and 0.15 with 30, and 30 test reviews show a true difference of about 0.2 in 8 of 10 studies. No plain protocol of a real review has been scored, so this is a guess, and it is worked out again from validation.
 
 ## 6. Reading the result (test set only)
 
 - **Gain:** the interval lies above zero. **Loss:** it lies below zero.
-- **Level:** it includes zero and lies wholly between -0.25 and +0.25. A quarter of a point is three of the 12 fields by one point.
+- **Level:** it includes zero and lies wholly between -0.25 and +0.25, with these two limits themselves excluded. A quarter of a point is three of the 12 fields by one point.
 - **Open:** any other interval.
 
-Only a gain supports STIR-L4. When the score without the registered text gives another reading, the conclusion says so and does not claim a gain. The number of reviews with a score of 4 or more is reported for both arms; in training the aim of 4 was not reached.
+Only a gain supports STIR-L4. A gain is claimed only when both scores, beside the registered text and without it, read as a gain. Otherwise the conclusion gives both readings and claims no gain. The number of reviews with a score of 4 or more is reported for both arms; in training the aim of 4 was not reached.
 
 Validation gets no reading and is not joined with the test set. It shows whether the runs work, and it gives the spread. Nothing in STIR-L4 is changed because of it.
 
 ## 7. Runs that fail
 
-- **Technical stop** (process, network, PubMed, usage limit): started again, up to three times, in both arms alike.
-- **No protocol at the end:** score 1 in all 12 fields. **No usable search:** nothing found, no size.
-- **A run with a flag** (quiz failed three times, protocol not certified, protocol after the last exchange) counts. The main figure is also given without such runs.
-- **Invalid, repeated after the cause is removed:** the registered protocol or the published review reached a run, STIR-L4 is named in a plain run, or a model other than those of the study answered.
-- **A rating that a model refuses:** repeated once. If it is refused again, the field is named and left out in both arms.
+- **Technical stop** (process, network, PubMed, usage limit): started again, up to three times, in both arms alike. A run that stops a fourth time has no score, and the other run of the review stands alone. If no run of an arm ends, the review is named and left out in both arms. A run of STIR-L4 whose search builder failed, or whose builder report was refused, is a technical stop. Each such run is named with its arm and with what was done. Plain has no such step.
+- **No protocol at the end:** score 1 in all 12 fields, 'no' to all ten questions on fit, and no counts of faults; the number of such runs is given beside the counts. **No usable search:** nothing found, no size. The two are judged separately: a run without a protocol keeps its search, and a run without a search keeps its protocol score.
+- **A run with a flag** (quiz failed three times, protocol not certified, protocol after the last exchange) counts. The first two flags exist for STIR-L4 only. The main figure is also given without such runs. A run without a protocol is not such a run and stays in.
+- **Invalid, repeated after the cause is removed:** the registered protocol or the published review reached a run, STIR-L4 is named in a plain run, or a model other than those of the study answered. Code finds passages of the registered text; the AI assistant that runs the study reads each one before the rating and writes the decision down. The list is kept for a person to check.
+- **A rating that a model refuses:** repeated once. If it is refused again, or has no valid form twice, the review is named and left out of this score in both arms. The other score is not changed. A refused part of the check of fit, or a refused second reading, is treated in the same way.
 
 ## 8. Checks of the main result
 
-Each review left out in turn; the median difference; without flagged runs; without reviews whose protocol paper or preprint was public before the model's training cutoff. For the test set, two people who did not work on STIR-L4 are to rate one run per review and arm without seeing the AI score. Their agreement with the AI score is reported. They are not yet named.
+Each review left out in turn; the median difference; without flagged runs; without reviews whose protocol paper or preprint was public before the model's training cutoff. The list of these reviews is fixed and pushed before the first test run; an empty list means that none was found. For the test set, two people who did not work on STIR-L4 are to rate one run per review and arm without seeing the AI score. Their agreement with the AI score is reported: the share of fields with the same score, the share within one point, the mean difference between the people and the AI, and the difference between the arms by the people's scores. The first two are also given for the two people with each other. They are not yet named.
 
 ## 9. What the result can and cannot show
 
@@ -80,5 +80,21 @@ A second set of agents that writes the methods again before the team sees the pr
 ## 11. What is fixed, and when
 
 - This plan, the version, the scripts and the list of the 20 reviews are in the public repository, branch `evaluation`, before the first validation run. The date of the push is the public record.
-- After that only faults that stop a run or a script are repaired. Each repair is reported.
+- After that only faults that stop a run or a script are repaired. Each repair is reported with the checksum of the script before and after, and the runs made with the repaired script are listed for both arms. The scripts that score and analyse the protocols were finished while the validation runs were under way. They are pushed with the form for section 3 before any validation protocol is scored.
 - Before the first test run the plan is registered at a registry with a date that the authors cannot change. Changes after validation are listed there.
+
+## 12. Rules added on 24 December 2026, before any validation protocol was scored
+
+The scoring and analysis scripts were finished while the validation runs were under way. Building them showed places where this plan did not say enough. The main outcome, the comparison, the reviews and the limits for the reading are unchanged.
+
+- **Section 3, fit:** the ten questions have a fourth answer, does not apply. They are reported one by one, with a mean beside them.
+- **Section 3, counts:** a second model (Claude Opus 5.5) reads each counted contradiction and invented fact, and both must agree. In training the first count of contradictions was right in about half of the cases.
+- **Section 3, open points:** the list is made of points that STIR-L4 is told to settle, so this count favours it. This is said beside the figure.
+- **Section 4:** what size is divided by when the review's own search cannot be reproduced.
+- **Section 5:** how the spread between two runs is worked out.
+- **Section 6:** an interval that ends exactly at a limit is open; a gain needs both scores.
+- **Section 7:** a run that stops a fourth time; a failed search builder; a run without a protocol; flags; who reads the passages of registered text; a refused rating.
+- **Section 8:** when the list of public protocol papers is fixed; which figures of agreement are given.
+- **Section 11:** when the scoring scripts were made public.
+
+What was repaired during the runs stands in `validation_log.md`.

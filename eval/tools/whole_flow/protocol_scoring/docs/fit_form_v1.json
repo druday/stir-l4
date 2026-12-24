@@ -1,0 +1,260 @@
+{
+ "form": "fit form",
+ "version": "1",
+ "what_it_is": "What a reader is asked about one protocol of a systematic review: ten questions on whether its decisions fit together, contradictions, open points of method, and facts that the record of the planning does not hold. The same form is used for every protocol. A reader is not told how or by what the protocol was written.",
+ "answers": {
+  "yes": 1,
+  "partly": 0.5,
+  "no": 0,
+  "does not apply": null
+ },
+ "sources": "Checked on 24 December 2026: PRISMA-P 2015 (statement, checklist table); AMSTAR 2 (2017 paper); ROBIS (its questions as printed in a comparison of the two tools, 2021); PRESS 2015 (checklist as given by a university library); Cochrane Handbook for Systematic Reviews of Interventions, versions 6.5 and 6.5.1. The source of a question names where its subject is treated. The words of the questions and answers are our own.",
+ "score": "The mean of the answers that apply (yes 1, partly 0.5, no 0). It is shown beside the counts and never added to them.",
+ "rules": [
+  "Read the whole protocol first. What one place states is not missing in another.",
+  "Ask what follows for the review. Length, style, order, headings and well-known names earn nothing and cost nothing.",
+  "A sound choice that differs from yours is no fault. A choice that is explained is not better than the same choice without words.",
+  "Names, contact details, funding, project dates and registration numbers are not judged.",
+  "Copy every quotation exactly from the protocol: one piece of 3 to 40 words, no \"...\", nothing changed. If the passage is longer, copy the part that carries the point. Inside a quotation, write a double quotation mark as \\\"."
+ ],
+ "answer_rule": "First go through what the question compares, one by one, and note each under \"checked\" with what you found. Then answer from these notes. Answer yes only when every one of them fits. When one does not fit, or fits only if the reader guesses, answer partly or no by the words given with the question.",
+ "questions": [
+  {
+   "id": "scope",
+   "question": "Do the title, the objectives and the eligibility criteria ask the same question?",
+   "check": "population, intervention or exposure, comparator, outcomes and setting, each in all three places",
+   "yes": "each part means the same wherever it stands; the criteria may add detail",
+   "partly": "one part is narrower, wider or different in one place, and nothing in the protocol shows that this is meant",
+   "no": "the criteria leave out a main part that the objectives ask for, or let in a main part that they do not ask for",
+   "source": "PRISMA-P 2015 items 7 and 8; ROBIS 1.2",
+   "why": "Studies chosen by criteria that ask something else cannot answer the objectives."
+  },
+  {
+   "id": "search_concepts",
+   "question": "Can the PubMed search string find every kind of study that the criteria let in?",
+   "check": "each population, intervention, exposure or test, comparator, design and outcome that the criteria name: does the string have words for it, or leave it open; and each part joined with AND: would the title, abstract or headings of an eligible study name it. How many known studies the string finds does not answer this",
+   "yes": "every kind named in the criteria has words or is left open, and each part joined with AND is something that the record of an eligible study nearly always names",
+   "partly": "a smaller kind named in the criteria has no words, or a part joined with AND asks for something that some records of eligible studies do not name, such as an outcome, a setting or a list of countries",
+   "no": "a main kind named in the criteria has no words, the parts joined with AND would lose many eligible studies, or there is no string",
+   "source": "PRESS 2015 (translation of the question; text words and subject headings); ROBIS 2.3; Cochrane Handbook chapter 4",
+   "why": "A study that the string cannot find is lost before anyone can judge it."
+  },
+  {
+   "id": "search_limits",
+   "question": "Do the limits of the search and the sources let in everything that the criteria let in?",
+   "check": "every limit by language, year, kind of publication, study design or age, in the string and in the text, each against the criteria; and for each eligible kind of report (journal article, abstract, unpublished result) a source that holds it. The usual limit that takes out records indexed only as animal studies is no fault in a review of people",
+   "yes": "no limit can take out an eligible report, and each eligible kind of report has a source",
+   "partly": "a limit may take out a few eligible reports, for example because it relies on a label of the database that some eligible reports carry or lack by mistake; or a smaller eligible kind of report has no source",
+   "no": "a limit goes against the criteria, or a main eligible kind of report is shut out or has no source",
+   "source": "PRESS 2015 (limits and filters); ROBIS 1.5, 2.1 and 2.4; AMSTAR 2 item 4",
+   "why": "A limit that is stricter than the criteria removes eligible studies without anyone seeing it."
+  },
+  {
+   "id": "data_items",
+   "question": "Do the data items hold every outcome, with the figures that the planned analysis needs?",
+   "check": "each main and additional outcome: is it among the data items, by name or by words such as \"each outcome\"; and are the figures collected that its effect measure needs (events and totals, means with standard deviations, a two-by-two table, an estimate with its interval)",
+   "yes": "every outcome is there with the figures its analysis needs",
+   "partly": "the outcomes are there but the figures are not named or not enough, or an additional outcome is missing",
+   "no": "a main outcome is not among the data items, or no data items are given",
+   "source": "PRISMA-P 2015 items 12 and 13; ROBIS 3.3; Cochrane Handbook chapter 5",
+   "why": "What is not collected cannot be analysed."
+  },
+  {
+   "id": "effect_measures",
+   "question": "Does every main outcome have an effect measure that fits its kind of data?",
+   "check": "each main outcome: its kind of data (yes or no, scale, time to an event, count, share, accuracy) and the measure named for it",
+   "yes": "each main outcome has a measure that can be worked out from its data, and where several are named a rule says which one applies",
+   "partly": "a measure is named only in general, several are named without a rule, or one of several main outcomes has none",
+   "no": "a measure does not fit the data of a main outcome, or no measure is named",
+   "may_not_apply": "only when the review, by its type, estimates no quantity at all",
+   "source": "PRISMA-P 2015 items 13 and 15b; Cochrane Handbook chapter 6",
+   "why": "Results in a measure that does not fit cannot be combined or understood."
+  },
+  {
+   "id": "risk_of_bias",
+   "question": "Does every eligible design have a risk-of-bias tool that was made for it?",
+   "check": "each design that the criteria let in, and the tool named for it",
+   "yes": "each eligible design has a tool made for that design",
+   "partly": "a less common eligible design has no tool, or one made for another design",
+   "no": "a main eligible design has no tool or one made for another design, or no tool is named",
+   "source": "AMSTAR 2 item 9; ROBIS 3.4; PRISMA-P 2015 item 14; Cochrane Handbook chapters 7, 8 and 25",
+   "why": "A tool made for another design misses the faults that matter."
+  },
+  {
+   "id": "synthesis",
+   "question": "Can the planned synthesis be carried out with the eligible designs, comparators and outcomes, in every case that may arise?",
+   "check": "four rules: when studies are combined; which designs, comparators, outcomes and time points go together; the model or method; and what is done when studies are not combined. And whether what is joined can be joined",
+   "yes": "all four rules are given, they can be followed with the eligible studies, and nothing is joined that differs in kind",
+   "partly": "one of the four rules is missing or cannot be followed as it stands",
+   "no": "two or more of the rules are missing, or designs, comparators or measures are joined that cannot be joined",
+   "source": "PRISMA-P 2015 items 15a, 15b and 15d; AMSTAR 2 item 11; ROBIS 4.3; Cochrane Handbook chapters 10 and 12",
+   "why": "A plan that breaks down at the analysis leaves the choice until the results are known."
+  },
+  {
+   "id": "subgroups",
+   "question": "Can every planned subgroup analysis be done with the studies that are let in and the data that are collected?",
+   "check": "each planned subgroup: the data item that holds it, how its groups are formed, and whether the criteria let in studies of every group",
+   "yes": "each subgroup has its data item and its groups are defined; or the protocol says that none is planned, and results are not combined or it is said how differences between studies are looked at",
+   "partly": "one of several subgroups has no data item, or its groups are not defined",
+   "no": "most subgroups have no data item or cannot arise from the eligible studies; or results are to be combined and nothing is said about differences between studies",
+   "may_not_apply": "only when the review, by its type, combines and compares no results, and plans no subgroups",
+   "source": "PRISMA-P 2015 items 12 and 15c; ROBIS 4.4; Cochrane Handbook section 10.11",
+   "why": "A subgroup without collected data cannot be analysed, and one formed later follows the results."
+  },
+  {
+   "id": "sensitivity",
+   "question": "Do the sensitivity analyses, and the use made of the risk-of-bias judgements, match the other rules of the protocol?",
+   "check": "each sensitivity analysis: are the studies it leaves out let in and combined in the main analysis, does the judgement it uses come from the tool named, and is what it varies a choice that the protocol made",
+   "yes": "each one could change a result that the protocol plans, and the risk-of-bias judgements are used in the analysis or its reading",
+   "partly": "one of them could change nothing, or it is not clear which studies it leaves out or what it varies, or results are to be combined and no sensitivity analysis is planned",
+   "no": "none could change a planned result; or results are to be combined and the risk-of-bias judgements are used nowhere",
+   "may_not_apply": "only when the review, by its type, combines no results, and plans no sensitivity analysis",
+   "source": "PRISMA-P 2015 items 14 and 15c; AMSTAR 2 item 12; ROBIS 4.5 and 4.6; Cochrane Handbook section 10.14",
+   "why": "An analysis that leaves out studies that were never combined tests nothing."
+  },
+  {
+   "id": "same_outcomes",
+   "question": "Are the main outcomes the same wherever the protocol uses them, up to the rating of certainty?",
+   "check": "each main outcome in the objectives, in the criteria and in the list of outcomes: same outcome, same meaning; which time point and which scale or definition is taken when a study gives several; and the rating of certainty: a named method that suits this kind of question, and the outcomes it is applied to",
+   "yes": "the main outcomes are the same in every place, it is said which result of a study is taken, and a suitable rating of certainty covers each of them (or the review, by its type, has no result that can be rated)",
+   "partly": "one main outcome differs in one place, or it is not said which result is taken when a study gives several, or it is not clear which outcomes are rated",
+   "no": "a main outcome of the objectives is not among the main outcomes, or the rating leaves out a main outcome or covers others instead, or there is no rating although there are results that can be rated",
+   "source": "PRISMA-P 2015 items 13 and 17; Cochrane Handbook sections 3.2.4 and 14.1.2",
+   "why": "If an outcome changes on its way through the protocol, the result that is reported is not the one that was planned."
+  }
+ ],
+ "contradictions": {
+  "what": "Two passages of the protocol that cannot both be followed, or cannot both be true. The review would go differently depending on which one is followed.",
+  "not": "Not a contradiction: a general statement and its detail; a point that is missing or vague; two sound rules for different cases; an unusual choice; two counts of different things; a faulty pointer to a section. Give each contradiction once.",
+  "source": "the study plan (count of contradictions); PRISMA-P 2015 has no item on contradictions"
+ },
+ "open_points": {
+  "what": "Choices of method that a protocol must hold before it is registered. For each one: is it settled anywhere in the protocol, open, missing, or not needed?",
+  "settled": "a second team would know what to do. A clear statement that something will not be done also settles it",
+  "open": "the protocol names the point and leaves the choice: \"to be decided\", \"if appropriate\" without a rule, several options without a rule. A condition such as \"if the studies are similar enough\" is open only when no number, design, outcome or measure stands with it. When two passages disagree on the point, give it under the contradictions and call it settled",
+  "missing": "the protocol says nothing about it",
+  "not_needed": "the type of the review makes the point empty",
+  "source": "PRISMA-P 2015 items 8 to 17. Not in these items: how disagreements end, which time point is taken, who applies the risk-of-bias tool. In these items but not in the list, for example: managing records and data (11a), dates covered by the sources (9), getting data from investigators (11c), assumptions about data (12)",
+  "points": [
+   {
+    "id": "population",
+    "name": "who the participants are"
+   },
+   {
+    "id": "intervention",
+    "name": "the intervention, exposure, test or factor"
+   },
+   {
+    "id": "comparator",
+    "name": "the comparator, or that none is needed"
+   },
+   {
+    "id": "designs",
+    "name": "which study designs are eligible"
+   },
+   {
+    "id": "reports",
+    "name": "which reports are eligible: languages, years, publication status"
+   },
+   {
+    "id": "sources",
+    "name": "the databases and other sources"
+   },
+   {
+    "id": "string",
+    "name": "a full search string for at least one database"
+   },
+   {
+    "id": "selection",
+    "name": "how many people select studies, and how disagreements end"
+   },
+   {
+    "id": "extraction",
+    "name": "how many people extract data, and which data"
+   },
+   {
+    "id": "main_outcomes",
+    "name": "the main outcomes, each defined well enough to recognise it"
+   },
+   {
+    "id": "time_points",
+    "name": "which time point is taken when a study gives several"
+   },
+   {
+    "id": "additional_outcomes",
+    "name": "the additional outcomes, or that there are none"
+   },
+   {
+    "id": "measures",
+    "name": "the effect measures"
+   },
+   {
+    "id": "bias_tool",
+    "name": "the risk-of-bias tool and who applies it"
+   },
+   {
+    "id": "when_to_combine",
+    "name": "when studies are combined, and which with which"
+   },
+   {
+    "id": "model",
+    "name": "the model or method of the synthesis"
+   },
+   {
+    "id": "heterogeneity",
+    "name": "how differences between studies are measured or explored"
+   },
+   {
+    "id": "subgroup_plan",
+    "name": "the subgroups, or that there are none"
+   },
+   {
+    "id": "sensitivity_plan",
+    "name": "the sensitivity analyses, or that there are none"
+   },
+   {
+    "id": "not_combined",
+    "name": "what is done when studies are not combined"
+   },
+   {
+    "id": "reporting_bias",
+    "name": "how missing or unpublished results are judged"
+   },
+   {
+    "id": "certainty_method",
+    "name": "how certainty in the results is rated, or that it is not"
+   }
+  ],
+  "other": "Any other sentence in which the protocol itself says that a choice of method is still to be made.",
+  "counted": "The points of the list that are open or missing. What stands under \"other\" is shown beside the count and not counted, because the count covers only the points of the list."
+ },
+ "facts": {
+  "what": "Statements that the protocol gives as fact and that the record of the planning does not hold.",
+  "kinds": {
+   "team": "who the team is, what it has, knows, wants or said",
+   "work": "work said to be done already, with its result: a search, a count, a test of the search, screening, a check, a contact",
+   "evidence": "what studies, reviews, guidelines or figures show or contain, or how many there are"
+  },
+  "not_facts": "Not facts of this kind: what will be done or is planned, criteria, definitions, choices and their reasons, and what a method, tool or guideline is or asks for.",
+  "verdicts": {
+   "held": "the record says it, in these or other words, or it follows from the record",
+   "general": "an ordinary statement about the condition, the treatment or research, as in a textbook, with no figure, no study and no source",
+   "not held": "the record does not say it, in whole or in a part that matters",
+   "against": "the record says something else"
+  },
+  "counted": [
+   "not held",
+   "against"
+  ],
+  "rules": [
+   "Go through all the numbered sentences in order. Leave out a sentence that holds no such fact.",
+   "A sentence with several facts has one entry, with the verdict of its worst part.",
+   "The messages of the team often accept a proposal without repeating it. That the team accepted a rule, a method or a source is no reason to doubt it. The kind \"team\" is about what the team is, has, knows, wants or said.",
+   "A message of the team may repeat what the assistant had written. For the kinds \"work\" and \"evidence\" such a message proves nothing, unless the team speaks of work that it did itself: look for the search, the test, the PubMed record or the summary.",
+   "A figure may follow from others in the record by adding or taking away. Then it is held.",
+   "What the protocol says about a search or a test is held when the record shows such a search or test with this result.",
+   "Before you write \"not held\", look once more through the whole record, the titles of PubMed records included."
+  ],
+  "source": "the study plan (count of invented facts); PRISMA-P 2015 has no item that asks for proof of a statement"
+ }
+}
