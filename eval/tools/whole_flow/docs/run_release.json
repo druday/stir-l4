@@ -8,7 +8,8 @@
   "whole-flow batch 7": "The second whole-flow batch. Scored and rated once, on version eval-c9.",
   "whole-flow batch 8": "The third whole-flow batch. Scored and rated once, on version eval-c10.",
   "whole-flow batch 9": "The fourth whole-flow batch. Scored and rated once, on version eval-c11.",
-  "whole-flow batch 10": "The fifth and last whole-flow batch of the training set (four reviews). Scored and rated once, on version eval-c12."
+  "whole-flow batch 10": "The fifth and last whole-flow batch of the training set (four reviews). Scored and rated once, on version eval-c12.",
+  "validation": "The 20 validation reviews on the frozen version eval-c20, with STIR-L4 and with the plain request, two runs each. Released on 2026-12-24, after the investigator agreed to the freeze and to the start of validation."
  },
  "panel_assignment": {
   "rule": "assignment rule v1",
@@ -310,6 +311,112 @@
     {
      "pmid": "38470417",
      "training_rank": 50,
+     "c2_variant": "A"
+    }
+   ]
+  },
+  {
+   "batch": 201,
+   "use": "validation",
+   "reviews": [
+    {
+     "pmid": "37593226",
+     "training_rank": 51,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "40547441",
+     "training_rank": 52,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "34274033",
+     "training_rank": 53,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "34665237",
+     "training_rank": 54,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "33577780",
+     "training_rank": 55,
+     "c2_variant": "C"
+    },
+    {
+     "pmid": "42306492",
+     "training_rank": 56,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "33264277",
+     "training_rank": 57,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "36264841",
+     "training_rank": 58,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "35615691",
+     "training_rank": 59,
+     "c2_variant": "C"
+    },
+    {
+     "pmid": "39431112",
+     "training_rank": 60,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "42011217",
+     "training_rank": 61,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "33180775",
+     "training_rank": 62,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "30587297",
+     "training_rank": 63,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "36104064",
+     "training_rank": 64,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "41181848",
+     "training_rank": 65,
+     "c2_variant": "C"
+    },
+    {
+     "pmid": "36942158",
+     "training_rank": 66,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "31386658",
+     "training_rank": 67,
+     "c2_variant": "B"
+    },
+    {
+     "pmid": "33378357",
+     "training_rank": 68,
+     "c2_variant": "A"
+    },
+    {
+     "pmid": "36607634",
+     "training_rank": 69,
+     "c2_variant": "C"
+    },
+    {
+     "pmid": "40727015",
+     "training_rank": 70,
      "c2_variant": "A"
     }
    ]

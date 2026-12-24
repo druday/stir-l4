@@ -628,6 +628,263 @@
    "hide": [],
    "read": "The record with the registration number (36564843, the protocol paper of this review) entered PubMed on 2022-12-23, after the date limit of 2022-04-27. Title search: nothing else found. Nothing to hide.",
    "checked": "2026-12-23"
+  },
+  "37593226": {
+   "numbers": [
+    "CRD42021253618"
+   ],
+   "cap": "2023-05-21",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "40547441": {
+   "numbers": [
+    "CRD42024566640"
+   ],
+   "cap": "2025-04-09",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "34274033": {
+   "numbers": [
+    "CRD42021233984"
+   ],
+   "cap": "2021-03-05",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "34665237": {
+   "numbers": [
+    "CRD42020175223"
+   ],
+   "cap": "2021-01-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "33577780": {
+   "numbers": [
+    "CRD42020137979"
+   ],
+   "cap": "2020-08-13",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number. 32711709 (2020) is another review of the same group (self-harm in prison, CRD42018087915): it stays visible. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "42306492": {
+   "numbers": [
+    "CRD42024557875"
+   ],
+   "cap": "2025-06-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "33264277": {
+   "numbers": [
+    "CRD42019128664"
+   ],
+   "cap": "2019-10-28",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number. 31300497 (2019) is the protocol of another review of the same team (outcomes in people who have type 2 diabetes, CRD42018110669): it stays visible. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "36264841": {
+   "numbers": [
+    "CRD42020200752"
+   ],
+   "cap": "2022-05-19",
+   "records_with_the_number": [
+    {
+     "pmid": "36345154",
+     "entered_pubmed": "2022-11-08",
+     "title": "Duration of the patient interval in breast cancer and factors associated with longer delays in low-and middle-income countries: A systematic review with meta-analysis.",
+     "types": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+     ],
+     "inside_cap": false
+    },
+    {
+     "pmid": "37614446",
+     "entered_pubmed": "2023-08-24",
+     "title": "The duration of intervals on the oral cancer care pathway and implications for survival: a systematic review and meta-analysis.",
+     "types": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "Two records with the registration number (36345154 on breast cancer, 37614446 on oral cancer) are later reviews of the same team and entered PubMed after the date limit. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "35615691": {
+   "numbers": [
+    "CRD42021261422"
+   ],
+   "cap": "2021-12-06",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "39431112": {
+   "numbers": [
+    "CRD42024540320"
+   ],
+   "cap": "2024-05-16",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "42011217": {
+   "numbers": [
+    "CRD42025115584",
+    "CRD420251155841"
+   ],
+   "cap": "2025-09-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "33180775": {
+   "numbers": [
+    "CRD42018106765"
+   ],
+   "cap": "2020-02-24",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "30587297": {
+   "numbers": [
+    "CRD42017064838"
+   ],
+   "cap": "2018-01-05",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "36104064": {
+   "numbers": [
+    "CRD42021249492"
+   ],
+   "cap": "2021-06-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "41181848": {
+   "numbers": [
+    "CRD42024558653"
+   ],
+   "cap": "2025-06-30",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "36942158": {
+   "numbers": [
+    "CRD42021250909"
+   ],
+   "cap": "2023-01-23",
+   "records_with_the_number": [
+    {
+     "pmid": "37186609",
+     "entered_pubmed": "2023-05-15",
+     "title": "Protocol for a systematic review of long-term physical sequelae and financial burden of multidrug-resistant and extensively drug-resistant tuberculosis.",
+     "types": [
+      "Journal Article",
+      "Research Support, Non-U.S. Gov't"
+     ],
+     "inside_cap": false
+    },
+    {
+     "pmid": "38102144",
+     "entered_pubmed": "2023-12-15",
+     "title": "Economic burden of multidrug-resistant tuberculosis on patients and households: a global systematic review and meta-analysis.",
+     "types": [
+      "Meta-Analysis",
+      "Systematic Review",
+      "Journal Article"
+     ],
+     "inside_cap": false
+    },
+    {
+     "pmid": "39502524",
+     "entered_pubmed": "2024-11-06",
+     "title": "Risk factors associated with post-tuberculosis sequelae: a systematic review and meta-analysis.",
+     "types": [
+      "Journal Article"
+     ],
+     "inside_cap": false
+    }
+   ],
+   "hide": [],
+   "read": "Three records with the registration number (37186609, 38102144, 39502524) entered PubMed after the date limit. 29440162 (2018) is the protocol of an earlier review on the sequelae of multidrug-resistant tuberculosis by overlapping authors, under another registration (CRD42017073182): it stays visible. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "31386658": {
+   "numbers": [
+    "CRD42017051537"
+   ],
+   "cap": "2019-06-03",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "33378357": {
+   "numbers": [
+    "CRD42020186527"
+   ],
+   "cap": "2020-08-24",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "36607634": {
+   "numbers": [
+    "CRD42020147254"
+   ],
+   "cap": "2021-12-31",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
+  },
+  "40727015": {
+   "numbers": [
+    "CRD42024533265"
+   ],
+   "cap": "2025-05-01",
+   "records_with_the_number": [],
+   "hide": [],
+   "read": "No record with the registration number inside the date limit. Search by title words and authors inside the date limit: no protocol paper, preprint or duplicate of this review. Nothing to hide.",
+   "checked": "2026-12-24"
   }
  }
 }
