@@ -1081,6 +1081,7 @@ def decision_words(d, th):
     if d.get("error"): return "NOT ADDED: PubMed returned an error for its words, so it could not be tested"
     if "trial filter is on" in note: return "NOT ADDED and not tested: the trial filter is already on, and only one study-design limit is used at a time"
     if "already in the string" in note: return "NOT ADDED again: the trial filter already carries this limit"
+    if note.startswith("not tested: "): return "NOT ADDED and not tested: " + note[len("not tested: "):]
     if note: return "NOT ADDED: " + re.sub(r"\s*\(R\d[\d-]*\)", "", note).strip()
     cut, (l, n), (cl, cn) = d.get("cut"), _frac(d.get("dev_lost")), _frac(d.get("citation_dev_lost"))
     if d.get("added"):
@@ -1278,7 +1279,7 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
         k += 1; e = els.get(dcs.get("id"), {}); what = LIMIT_NAMES.get(dcs.get("kind"), f"a limit ({dcs.get('kind')})")
         src = ("a standard set of words for observational studies, tried whenever no study-design limit is set" if dcs.get("id") == "OBS"
                else f"proposed from the certified words \"{e.get('protocol_quote', 'not recorded')}\"")
-        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words tested: {' '.join(str(e['block']).split())[:200 if dcs.get('added') else None]}" + ("..." if dcs.get("added") and len(" ".join(str(e["block"]).split())) > 200 else "") + "."
+        words = "" if dcs.get("id") == "OBS" or not e.get("block") else f" Words {'proposed' if str(dcs.get('note') or '').startswith('not tested') else 'tested'}: {' '.join(str(e['block']).split())[:200 if dcs.get('added') else None]}" + ("..." if dcs.get("added") and len(" ".join(str(e["block"]).split())) > 200 else "") + "."
         x = loss.get(id(dcs))                                             # over all test records; a limit not added keeps its words in full, because the team may ask for it
         meas = (f" When it was tested, it removed {dcs['cut']:.1%} of the records left by the joined blocks and the limits added before it. "
                 + (f"With it the search loses {x[0]} of the {x[1]} test records that the joined blocks find." if x else "What it loses of all test records was not recorded.") if isinstance(dcs.get("cut"), (int, float)) else "")

@@ -526,6 +526,11 @@ def main():
         if r83 and design and e.get("kind") == "design":   # R8-3: the trial filter is the one design restriction
             decisions.append({"id": e["id"], "kind": "design", "added": False, "note": "not tested: the trial filter is on (R8-3)"})
             r83_log["design_elements_not_tested"].append(e["id"]); log(f"R8-3: design element {e['id']} not tested"); continue
+        if a.protect_share and e.get("kind") != "humans" and re.match(r"[\s(]*NOT\b", str(e.get("block") or ""), re.I):
+            # R11-2 (version 11 only): a limit that leaves records out by a label ("NOT ...") is joined with AND, and PubMed reads "AND NOT x" as "AND x":
+            # the test would be of the opposite limit (it "loses" every test record). It is not tested and not added, and the report says so.
+            decisions.append({"id": e["id"], "kind": e["kind"], "added": False, "note": "not tested: its words begin with NOT, and the test joins a limit to the search with AND, which PubMed does not read as leaving records out, so it would measure the opposite limit"})
+            log(f"R11-2: element {e['id']} begins with NOT; not tested"); continue
         t = trial("", e, n0)
         if t: order.append((t[1], e))
         else: decisions.append({"id": e["id"], "kind": e["kind"], "added": False, "error": "PubMed error"})

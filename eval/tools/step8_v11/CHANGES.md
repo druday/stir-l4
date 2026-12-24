@@ -251,3 +251,26 @@ searched only the top-level files.
 - Live, a removal can change what the rule on near records decides for later terms (35236664: five headings and cancer*[tiab]); the
   offline replay cannot show this. In 41509613 twelve oxygen phrases and oxygen[ti] stood under oxygen[tiab].
 - Not changed: a broader word that stands in place of a main word is never tested, whatever it costs (no stored build has such a case).
+
+## 9. After batch 2 (eval-c18, 24 December 2026)
+
+- step8_v11.py, R11-2 (only with --protect-share, so that the script without the switch stays version 10): a proposed limit whose words
+  begin with NOT is no longer tested. The builder joins a limit with AND, and PubMed reads "AND NOT x" as "AND x" (four counts on
+  24 December 2026: 858 records; with "AND NOT (review[pt])" 163; with "NOT (review[pt])" 695; with "AND (review[pt])" 163). The test was
+  therefore of the opposite limit: in 39379104 (eval-c17) the report said that a limit of no reviews "loses 53 of 53 test records", and
+  that figure went to the team and into the protocol. 1 of 18 stored builds of epoch 3 had such a limit (none of the 49 of epoch 2); it was not added in that build either.
+  The test is on the first word inside any opening brackets ("(NOT x)" is dropped by PubMed in the same way; a word such as Notch is
+  not caught). The decision now reads: not added and not tested, "its words begin with NOT, and the test joins a limit to the search
+  with AND, which PubMed does not read as leaving records out, so it would measure the opposite limit"; the report writes "Words
+  proposed" before such a limit, not "Words tested" (run_full.py, pinned in both configurations).
+  Test: tests/not_limit_test.py adds five made-up limits to a stored element list and shows the decisions with the switch off and on.
+  The stage before the builder (run_optional.py) still stores a figure of the opposite limit for such a limit in optional.json; no
+  script passes it on. Its join is for the freeze.
+  The right join (a space in place of AND) is left for an offline replay: a limit tested rightly could be added beside the fixed limit on
+  records labelled Review, which no batch has scored.
+- Looked at and not changed, the form of the trial filter: on eleven stored certified strings of ten training reviews the fixed form
+  finds 748 included reports with 43,856 records, the completed form 755 with 53,105 (21% more records for 7 more reports), and no
+  filter 779. The rule that chooses the form (the completed form when the fixed one loses over 5% of the development records) stays.
+- Looked at and not changed: the 10% of the rule on protected terms is taken of the blocks as first joined. In batch 2 that bar was
+  higher than the whole final string in three builds, and the rule tested one term in five builds and removed none. Measuring the 10%
+  on the final string needs an offline replay first (the stored costs at joining do not predict the test on the final string).
