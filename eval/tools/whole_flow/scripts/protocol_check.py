@@ -15,7 +15,7 @@ def check(path):
         elif not out and not in_refs:
             for g in re.findall(r"GAP\**:\s*([^\n]*)", line): gaps.append({"item": item, "text": g.strip()[:200]})
     method = [g for g in gaps if g["item"] in (8, 10, 11, 12, 13, 14, 15, 16, 17)]
-    bare = [r[:90] for r in refs if not re.match(r"^\s*\[?\d{1,3}[\].)]\s+[A-Z][\w'\u2019-]+(?: [A-Z][\w-]+)? [A-Z]{1,3}\b", r) and "et al" not in r[:80]]
+    bare = [r[:90] for r in refs if not re.match(r"^\s*\[?\d{1,3}[\].)]\s+(?:(?:[Vv][ao]n|[Dd]e[lnr]?|[Dd][aiu]|[Dd]os|[Ll][ae]|[Tt]e[nr]|[Ee]l|[Bb]in|d)['\u2019]? ?){0,2}[A-Z][\w'\u2019-]+(?: [A-Z][\w-]+)? [A-Z]{1,3}\b", r) and "et al" not in r[:80]]
     return {"file": path.split("/runs/")[-1], "words": len(open(path).read().split()), "gaps": len(gaps), "method_gaps": len(method), "method_gap_list": [f"{g['item']}: {g['text'][:110]}" for g in method],
             "references": len(refs), "references_without_authors": len(bare), "which": bare[:6]}
 if __name__ == "__main__":

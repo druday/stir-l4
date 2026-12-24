@@ -120,9 +120,11 @@ def parse(text):
 
 # ---------------------------------------------------------------- cleaning, the same for every protocol
 
-NUM = r"\d{1,2}[a-z]?(?:\.\d{1,2})*"; NUMS = rf"{NUM}(?:\s*(?:,|and|to|[-\u2013/])\s*{NUM})*"
+NUM = r"\d{1,2}(?:[a-z](?:[-\u2013][a-z]\b)?)?(?:\.\d{1,2})*"; NUMS = rf"{NUM}(?:\s*(?:,|and|to|[-\u2013/])\s*{NUM})*"
 HEAD = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$"); BOLD = re.compile(r"^\s*\*\*([^*]+)\*\*:?\s*$")
-LEAD = re.compile(rf"^(?:(?:PRISMA-P\s+)?(?:Items?|Steps?|Section)\s+{NUMS}(?:\s*[.:)\u2013\u2014-](?!\d)\s*|\s+|$)|{NUMS}\s*[.:)\u2013\u2014](?!\d)\s*)", re.I)      # "8. People" and "Item 8 People", not "30 day mortality" or "2.5 mg"
+LEAD = re.compile(rf"^(?:(?:PRISMA-P\s+)?(?:Items?|Steps?|Section)\s+{NUMS}(?:\s*[.,:)\u2013\u2014-](?!\d)\s*|\s+|$)|{NUMS}\s*[.:)\u2013\u2014](?!\d)\s*)", re.I)      # "8. People" and "Item 8 People", not "30 day mortality" or "2.5 mg"
+RUNIN = re.compile(r"^(\s*(?:[-*+>]\s+)?)\*\*([^*\n]+)\*\*(?=\s*\S)")      # a bold label that runs into its paragraph: "**11a.** Jo Park will ..."
+PART = re.compile(r"^(\s*)\d{1,2}[a-d][.)]\s+(?=\S)")                       # a plain lettered label at the start of a line: "11a. Jo Park will ..."
 LABEL = re.compile(r"^(?:(?:Additional\s+)?(?:Section|Appendix|Part|Annex)\s+(?:[A-Z]|\d{1,2})|[A-Z])\s*[.:)\u2013\u2014-]\s*", re.I)      # only to know a heading by its words
 OUT = re.compile(r"^(?:what planning found\b.*|how .{0,60}\b(?:AI|artificial intelligence)\b.{0,40}\bused\b.*|(?:list of )?(?:the )?(?:open |remaining )?gaps(?: (?:to|for|that|the team|left|and open)\b.*|:.*)?)[:.]?$", re.I)      # the three sections of STIR-L4 only
 STIR = r"STIR[-\u2010\u2011\u2013 ]?L4"
@@ -166,7 +168,13 @@ def clean(text):
             bare = LEAD.sub("", title, 1)
             if skip and level <= skip: skip = None
             if not skip and OUT.match(LABEL.sub("", LEAD.sub("", re.sub(r"\s*\([^()]*\)$", "", bare), 1), 1).strip("* ")): skip = level; gone.append({"what": "section", "text": ""})
-            if not skip and bare != title: gone.append({"what": "step or item number", "text": title}); line = f"{'#' * level} {bare}" if level < 7 else f"**{bare}**"
+            if not skip and bare != title: gone.append({"what": "step or item number", "text": title}); line = f"{'#' * level} {bare}" if level < 7 else f"**{bare}**" if bare.strip(" .:") else ""
+        if not h and not fence and not skip:
+            m = RUNIN.match(line)
+            if m and LEAD.sub("", m[2].strip(), 1) != m[2].strip() and not (m[2].strip()[-1:].isalnum() and not LEAD.sub("", m[2].strip(), 1) and re.match(r"\s+[a-z]", line[m.end():])):      # "**Section 3** of the handbook": the subject of a sentence stays
+                bare = LEAD.sub("", m[2].strip(), 1); rest = line[m.end():]; gone.append({"what": "step or item number", "text": m[2]})
+                line = m[1] + (f"**{bare}**{rest}" if bare.strip(" .:") else rest.lstrip(" .:"))
+            elif PART.match(line): gone.append({"what": "step or item number", "text": PART.match(line)[0].strip()}); line = PART.sub(r"\1", line, 1)
         if skip: gone[-1]["text"] += line + "\n"
         else: keep.append(line)
     text = "\n".join(keep)
