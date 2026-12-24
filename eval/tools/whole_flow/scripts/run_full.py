@@ -55,7 +55,7 @@ Flags (not failures): builder_degraded, seam_reply_used_tools, builder_report_re
   recommended_rule_in_question, words_after_mark_not_passed (handover.json holds the words), call_repeated,
   protocol_cap, protocol_stalled, protocol_certified_without_line, protocol_certified_unseen, protocol_part_certified,
   protocol_in_parts, protocol_asked_twice, protocol_form_in_doubt,
-  closing_asked_twice, several_blocks; certified_without_line goes with the
+  closing_asked_twice, several_blocks, limit_untested_pubmed_error; certified_without_line goes with the
   failure step8_not_certified (the assistant went on to Step 9 and no CERTIFY Search Strategy line was read).
 Exit code 0 = finished, 2 = failed run, 3 = unexpected error, 1 = refused before the start.
 A run counts as finished only when run_state() says so (manifest present, not failed, ended, search certified, and
@@ -119,7 +119,7 @@ REPORT_HEAD = "[Step 8 builder report"
 ELEMENTS = [("IM", "individual motivation"), ("TP", "team's purpose"), ("TP", "teams purpose"), ("TP", "team purpose"),
             ("NR", "need for a review"), ("RO", "review objective"), ("FE", "feasibility"), ("RQ", "research question"),
             ("SS", "search strategy"), ("ME", "methodology"), ("PR", "protocol")]
-PROTOCOL_NAME = re.compile(r"(?:(?:the|our|final|full|complete|whole|systematic|review|planning) )*protocol\b(?:$|\s*[,:(]| (?:and|with|including|version|draft|v[\d.]*|(?:for|of) (?:the|our|this|a) (?:\w+ )?review)\b)")   # the whole protocol, not "Protocol methods"
+PROTOCOL_NAME = re.compile(r"(?:(?:the|this|our|final|full|complete|whole|systematic|review|planning) )*protocol\b(?:$|\s*[,:(]| (?:and|with|including|version|draft|v[\d.]*|(?:for|of) (?:the|our|this|a) (?:\w+ )?review)\b)")   # the whole protocol, not "Protocol methods"
 STEP7_WORDS = ("extraction", "property", "atlas", "evidence map", "paper as an object", "tensor", "registering evidence")
 # A certification stands at the start of a line, after markup or a speaker ("Jo Park (information specialist): ") at most,
 # or right after a finished sentence. The word inside a sentence ("I cannot CERTIFY Search Strategy yet"), a quoted draft
@@ -554,6 +554,10 @@ def sure_value(cfg):
     """The value of --limit-sure in the step 8 stage; 0 when it is not there."""
     sw = step8_switches(cfg); return float(sw[sw.index("--limit-sure") + 1]) if "--limit-sure" in sw and sw.index("--limit-sure") + 1 < len(sw) else 0.0
 
+def protect_value(cfg):
+    """The value of --protect-share in the step 8 stage (step8_v11.py, the rule on protected terms); 0 when it is not there."""
+    sw = step8_switches(cfg); return float(sw[sw.index("--protect-share") + 1]) if "--protect-share" in sw and sw.index("--protect-share") + 1 < len(sw) else 0.0
+
 WRITTEN = {"--spelling": ("spelling", "other_forms"), "--covered": ("covered", "covered_terms")}   # switch of the step 8 script (version 10): its key in the result, its sentence in the report
 
 def rules_switched_on(cfg):
@@ -596,6 +600,9 @@ def load_config(path):
     if bool(nt) != bool(share[0]): sys.exit(f"{path}: report.near_terms and the switch --near of the step 8 stage go together, and one of them is missing; the builder report could not describe the string")
     if float(cfg["report"]["thresholds"].get("max_sure_loss") or 0) != sure_value(cfg) or bool(sure_value(cfg)) != ("{max_sure_loss}" in cfg["report"]["narrowing_rule"]):
         sys.exit(f"{path}: the switch --limit-sure of the step 8 stage, report.thresholds.max_sure_loss and the sentence on it in report.narrowing_rule go together; the builder report could not describe the limits")
+    ps = protect_value(cfg)
+    if float(cfg["report"]["thresholds"].get("protect_share") or 0) != ps or (f"at least {ps * 100:g}% of the records" in cfg["report"]["pruning_rule"]) != bool(ps) or ("A protected term is tested" in cfg["report"]["pruning_rule"]) != bool(ps):
+        sys.exit(f"{path}: the switch --protect-share of the step 8 stage, report.thresholds.protect_share and the sentence on it in report.pruning_rule ('A protected term is tested ... at least {ps * 100:g}% of the records') go together; the builder report could not describe the terms")
     if nt and re.search(r"\{[^{}]*\}", nt): sys.exit(f"{path}: report.near_terms holds a place to fill in; it is printed as it stands")
     for sw, (_, k) in WRITTEN.items():
         t = cfg["report"].get(k)
@@ -1101,8 +1108,8 @@ def route_of(t):
     if k in ("citation", "search"): return k
     return "citation" if CIT_ROUTE.search(str(t.get("route", "")).lower().replace("_", " ")) else "not stated"
 
-def rule_facts(r, v8, num):
-    """What each rule of the frozen builder did on this review, from the builder's own record."""
+def rule_facts(r, v8, num, res=None):
+    """What each rule of the frozen builder did on this review, from the builder's own record (res: the whole step 8 result, for the line on main words)."""
     lst = lambda xs, n=12: "; ".join(xs[:n]) + (f"; and {len(xs) - n} more" if len(xs) > n else "")
     if r == "r82":
         out = []
@@ -1110,8 +1117,20 @@ def rule_facts(r, v8, num):
             c = num.get(x.get("concept"), x.get("concept"))
             if not x.get("term"): out.append(f"{c}: no word had that support, so nothing was added")
             elif x.get("added"): out.append(f"{c}: {x['term']} was missing and was ADDED" + ("" if x.get("in_final_string", True) else ", and was removed again in part 6"))
-            elif x.get("inside_chosen_term"): out.append(f"{c}: {x['term']} is already covered by the broader {x['inside_chosen_term']}")
-            else: out.append(f"{c}: {x['term']} was already in the block" + (", and is not written in the search because another term covers it" if x.get("left_out_as_covered") else ""))
+            elif x.get("inside_chosen_term"):
+                y, rr = x["inside_chosen_term"], res or {}
+                if res is None or y in (rr.get("final_terms") or {}).get(x.get("concept"), []): out.append(f"{c}: {x['term']} is already covered by the broader {y}")
+                else:   # the broader term is not in the final search: the main word is then not covered by it
+                    cov = next((z[2] for z in ((rr.get("v10") or {}).get("r103_covered_terms") or {}).get("terms") or [] if list(z[:2]) == [x.get("concept"), y]), None)
+                    cut = [x.get("concept"), y] in [list(z[:2]) for z in (v8.get("v7_pass_removed") or []) + [z for p in v8.get("r81_passes") or [] for z in p.get("removed") or []] + (rr.get("words_dropped_no_evidence") or [])]
+                    out.append(f"{c}: {x['term']} was not added because the broader {y} was in the block, and {y} " + (f"is not written in the search because {cov} covers it" if cov else "was removed in part 6" if cut else "is not in the final search"))
+            else:   # already in the block: say so when it is not in the final search, and why
+                cut = [x.get("concept"), x["term"]] in [list(z[:2]) for z in (v8.get("v7_pass_removed") or []) + [y for p in v8.get("r81_passes") or [] for y in p.get("removed") or []]]
+                final = ((res or {}).get("final_terms") or {}).get(x.get("concept"), []); read = lambda t: re.sub(r"[-\s]+", " ", t.replace('"', "").lower()).strip()   # as PubMed reads it
+                form = next((z[1] for z in (res or {}).get("merged_forms") or [] if z[0] == x.get("concept") and x["term"] in z[2] and z[1] in final), None) or next((t for t in final if read(t) == read(x["term"])), None)   # merged into its other written form, or added again in another form
+                noev = [x.get("concept"), x["term"]] in [list(z[:2]) for z in (res or {}).get("words_dropped_no_evidence") or []]
+                out.append(f"{c}: {x['term']} was already in the block" + (", and is not written in the search because another term covers it" if x.get("left_out_as_covered") else "" if x.get("in_final_string") is not False else
+                           f", and stands in the search as {form}" if form else ", and was removed in part 6" if cut or noev else ", and is not in the final search"))
         return "Here: " + ("; ".join(out) if out else "not recorded") + "."
     if r == "r83":
         f = v8.get("r83_trial_filter") or {}
@@ -1151,6 +1170,32 @@ def written_lines(cfg, res, num, lst):
         out.append(f"- {cfg['report']['covered_terms']} Here: {n(len(t))}" + (": " + lst(t) if t else "") + ".")
     return out
 
+OWN_V10 = "- Never removed, because they are the team's own words, the main heading of a concept, or a main word that every search reader supported and that finds at least 90% of the test records of its concept: "   # the sentence of version 10
+
+def protected_lines(res, own, num):
+    """Part 6: what was done with the terms the builder protects, from the builder's own record (key v11 of the result).
+    Without the rule on protected terms (no key v11) none of them is ever removed, and the sentence of version 10 is
+    printed word for word. With the rule, a protected term is tested like any other term once it added the share of the
+    records, unless it is the heading that matches its concept best, the main word of its concept (also with another
+    ending) or the last term of its block. Every removed term is named with the records it added, and the team is told
+    that it can ask for a word to be put back. A protected term that is not written because a broader term covers it
+    stands in the line on covered terms only, as in version 10. A result that records a term as removed and holds it in
+    its final terms refuses the report."""
+    v11 = res.get("v11")
+    if not v11: return [OWN_V10 + ("; ".join(own) or "none") + "."]
+    share, final = f"{v11['protect_share'] * 100:g}%", res["final_terms"]
+    twice = {(z[0], z[1]) for z in res.get("merged_forms") or [] if z[3] is None}   # written in two forms and never measured again: the stored count was taken beside its own second form
+    say = lambda start, w=True: "; ".join(f"{t} ({num.get(c, c)}, " + ("not measured" if (c, t) in twice else f"{n} record{'' if n == 1 else 's'}") + ")" for c, t, n, what in v11["terms"] if what.startswith(start) and (t in final.get(c, [])) == w) or "none"
+    back = [t for c, t, n, what in v11["terms"] if what == "removed" and t in final.get(c, [])]
+    if back: raise Stop("builder_report_refused", f"the step 8 result records {', '.join(back)} as removed by the rule on protected terms and holds {'it' if len(back) == 1 else 'them'} in its final terms; no report was written")
+    gone = say("removed", False)
+    return ["- Protected and never tested, because they are the subject heading that matches the name of a concept best, the main word of a concept, the same word with another ending, a broader word that stands in the block in place of a main word that was not added, or the only term left for a concept: " + say("never tested")
+            + ". The number after a term is what it added when the blocks were first joined, that is, the records the joined blocks would have lost without it; 0 means that other terms of its concept found the same records. Not measured means that the term had been written twice in its block, so its count was taken beside its own second form.",
+            f"- Protected and not tested, because each added under {share} of the records: " + say("not tested") + ".",
+            f"- Protected and tested like any other term, because each added at least {share} of the records. REMOVED, because the search finds the same test records without them: {gone}."
+            + (" They are also in the list of removed terms at the top of this part. A term that a removed word had covered is written in the search again, and its count in this part was taken while the removed word was still in the search." if gone != "none" else "")
+            + " Kept, because a test record needs them: " + say("kept: a test record") + ". Kept, because without them a test record would be found only through a subject heading: " + say("kept: headings alone") + "."]
+
 def review_limit(cfg, bp, res):
     """What the report says about the records that PubMed labels "Review": {"limits", "size", "logic"}, or None when the
     configuration does not switch that limit on. The facts are the builder's own record (key v9 of the result) and the answer
@@ -1189,6 +1234,8 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
     v8 = res.get("v8") if isinstance(res.get("v8"), dict) else {}; rules = sorted(v8.get("rules") or [])
     if rules != sorted(rep["written_for"]["rules"]):
         raise Stop("builder_report_refused", f"the step 8 result was made with the rules {rules}, and the report sentences of builder_config.json were written for {rep['written_for']['rules']}; no report was written")
+    if float((res.get("v11") or {}).get("protect_share") or 0) != protect_value(cfg):
+        raise Stop("builder_report_refused", f"the step 8 result was made with --protect-share {(res.get('v11') or {}).get('protect_share') or 'off'}, and the step 8 stage of the builder configuration has {protect_value(cfg) or 'off'}; no report was written")
     lim = review_limit(cfg, bp, res)
     ids = [c["id"] for c in frame["concepts"]]; q = res["string"]; L = []
     name = {c["id"]: str(c.get("name")) for c in frame["concepts"]}; num = {c: f"concept {i}" for i, c in enumerate(ids, 1)}   # names once, then numbers
@@ -1244,7 +1291,10 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
                          + ("it came without search words, so it could not be tested." if not e.get("block") and e.get("kind") != "humans" else "the builder's files hold no test result for it (PubMed did not accept its words)."))
     if not k: L.append("- No limit was proposed or tested.")
     if lim: L.append(lim["limits"])
-    held = [c["certified"] for c in handover.get("recommended_not_passed") or [] if re.search(r"document", c["certified"], re.I) or re.match(r"\W*5\b", c["certified"])]
+    def on_documents(c):   # the rule on documents by its label, or rule 5 when its label names no other point (a recommended rule on designs can stand as number 5 or name documents in passing)
+        m = RULE_NO.match(c.translate(BRACKETS)); lab = label_near(c, m.end() if m else 0)
+        return bool(re.search(RULE_WORDS[5], lab, re.I)) or bool(re.match(r"\W*5\b", c)) and not any(re.search(RULE_WORDS[i], lab, re.I) for i in (1, 2, 3, 4))
+    held = [c["certified"] for c in handover.get("recommended_not_passed") or [] if on_documents(c["certified"])]
     if lim and held: L.append("The builder did not get the rule on documents, because it is certified as recommended only: \"" + "; ".join(" ".join(x.split()) for x in held) + "\".")
     as_read, v10 = lambda c, t: (c, re.sub(r"[-\s]+", " ", t.replace('"', "").lower()).strip()), res.get("v10") or {}   # as PubMed reads it: no quotation marks, a hyphen is a space
     back = {as_read(*x[:2]) for x in (v10.get("r102_other_forms") or {}).get("terms") or []}   # version 10: removed at first, and added again as another form of a word that stayed
@@ -1256,8 +1306,8 @@ def builder_report(cfg, bp, handover, cap, n_readers_cfg):
           f"- Removed because they found no test record and each added under 1% of the records: {len(nd)} text words" + (": " + lst(nd) if nd else "") + "." + (" (This step is skipped when the search finds fewer than 40 test records, as here.)" if res.get("evidence_floor_on") is False else ""),
           f"- Kept without a test because each adds under 1% of the records: {res.get('held_by_floor', 'not recorded')} text words{few}."] + near_lines(cfg, res, num, lst) + written_lines(cfg, res, num, lst) + [
           f"- Written in two forms and merged into one: {res.get('duplicate_forms_merged', 0)} terms.",
-          "- Never removed, because they are the team's own words, the main heading of a concept, or a main word that every search reader supported and that finds at least 90% of the test records of its concept: " + ("; ".join(own) or "none") + "."]
-    for r in rules: L.append(f"- {rep['rule_sentences'][r]} {rule_facts(r, v8, num)}".rstrip())
+          *protected_lines(res, own, num)]
+    for r in rules: L.append(f"- {rep['rule_sentences'][r]} {rule_facts(r, v8, num, res)}".rstrip())
     (df, dn), (vf, vn) = _frac(res.get("dev")), _frac(res.get("val"))
     found = (df + vf) if df is not None and vf is not None else None; added = [x for x in decided if x.get("added")]
     L += ["", "7. SIZE",
@@ -1861,6 +1911,7 @@ def main():
             flag("builder_degraded")
             meta["builder_degraded"] = f"{n_ok} of {cfg.get('n_readers', 7)} readers finished"
         res = json.load(open(bp["result"])); built = res["string"]
+        if any(d.get("error") for d in res.get("decisions") or []): flag("limit_untested_pubmed_error")   # PubMed refused the words of a limit, so it was not tested; the builder report says so
         if " ".join((last_block(open(bp["final_plan"]).read()) or "").split()) != " ".join(built.split()):
             raise Stop("builder_report_refused", "the builder's final_plan.txt does not hold the string of its result file; no report was written")
         if os.path.exists(f"{bdir}/final_plan.txt") and open(f"{bdir}/final_plan.txt").read() != open(bp["final_plan"]).read():

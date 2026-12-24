@@ -1,8 +1,8 @@
 {
- "config_version": "builder-config-13",
- "_note": "The Step 8 builder that run_full.py, compare_full.py and run_panel.py use: version 10 = pipeline_v10.sh, step8_v10.py --rules frozen --fix-errors --no-reviews --near 0.75 --near-limit 0.03 --limit-sure 0.1 --spelling --covered (the same as --rules frozen10; the switches are spelled out because run_full.py reads the rules from them). Version 10 is version 9 with two rules on how the search is written: the other form of a word that stays (British or American spelling, with or without a hyphen, singular or plural) is added when a search reader had proposed it, and a term that another term of the same concept covers is left out when PubMed finds the same without it. Configuration 13 (eval-c15) changes only the assistant's PubMed tool (server version 2.6: shorter fetch replies, a note on the untested Review limit); the builder is as in configuration 12. Configuration 12 changes no rule and no stage of the builder: the report states what a limit loses over all test records, and the assistant has the PubMed tool of epoch 3. The configuration of version 9 is builder_config_v9.json. The configurations of versions 8 and 9 in this folder are for new runs with those rules; a run that was started with an earlier release is resumed with the scripts folder of that release. The configuration of version 8 is builder_config_v8.json; give it with --builder-config to resume or score a run made with version 8. prompt_must_hold is a text that the prompt of the run must hold: the report of this builder asks the team a question, and only a prompt that knows this question can be used with it. run_full.py refuses any other --version (eval-c8 and earlier belong to builder_config_v8.json). In stage arguments {pmid}, {strands}, {elements} and {step8} are replaced by code. A stage is skipped when its skip_if file exists and is not empty (needed for the resume). Before a run starts, run_full.py checks that every stage here is a whole line of pipeline_script, with the same arguments, in the same order, and that the script holds no further command; that every file under stage_sha256 is the pinned file; that the thresholds below are those of the step 8 script; that the report sentences were written for the rules the step 8 stage switches on; that report.review_limit is there when that stage has --no-reviews, and only then; and the same for report.near_terms and --near. assistant_pubmed_tool is the PubMed tool of the assistant (and of the comparison arm); the search readers keep capped_pubmed_mcp.py. Any difference refuses the run. For a later frozen builder, change this file as a whole: labels, stages, hashes, arm A labels and report sentences.",
- "pipeline_name": "pipeline_v10",
- "pipeline_script": "pipeline_v10.sh",
+ "config_version": "builder-config-14",
+ "_note": "The Step 8 builder that run_full.py, compare_full.py and run_panel.py use: version 11 = pipeline_v11.sh, step8_v11.py --rules frozen --fix-errors --no-reviews --near 0.75 --near-limit 0.03 --limit-sure 0.1 --spelling --covered --protect-share 0.1 (the same as --rules frozen10 --protect-share 0.1; the switches are spelled out because run_full.py reads the rules from them). Version 11 is version 10 with one rule on protected terms: a term protected only because it is one of the team's own words, or as the heading of a further part of a concept's name, is tested for removal like any other term when it brought at least 10% of the joined records. Never tested: the best-matching heading of each concept, the main word of each concept (in any truncation, or the broader chosen word that stands in its place), and the last term of a block. It goes only if every test record is still found without it and, for a text word, no test record would then rest on headings alone. A main word that nothing protects is tested as in version 10. Configuration 14 (23 December 2026) brings this rule: the step 8 stage, the pipeline script, the report sentences (pruning_rule, rule_sentences.r84, thresholds.protect_share) and the pins. CONFIGURATION 14 IS NOT FROZEN: the rule was tested offline on stored builds and in ten live test builds (23 December 2026). step8_v11.py still writes step8_v10.json, the folder is still ensemble_v10, and without the switch the script is version 10; a build with the rule is known by the key v11 of its result and by protect_share in its manifest. New labels, a new name of the result file and new arm A labels are left for the freeze. Version 10 is version 9 with two rules on how the search is written: the other form of a word that stays (British or American spelling, with or without a hyphen, singular or plural) is added when a search reader had proposed it, and a term that another term of the same concept covers is left out when PubMed finds the same without it. Configuration 13 (eval-c15) changes only the assistant's PubMed tool (server version 2.6: shorter fetch replies, a note on the untested Review limit); the builder is as in configuration 12. Configuration 12 changes no rule and no stage of the builder: the report states what a limit loses over all test records, and the assistant has the PubMed tool of epoch 3. The configuration of version 10 is builder_config_v10.json (configuration 13 with its pins renewed); a result built without the rule on protected terms is reported with it. The configuration of version 9 is builder_config_v9.json. The configurations of versions 8, 9 and 10 in this folder are for new runs with those rules; a run that was started with an earlier release is resumed with the scripts folder of that release. The configuration of version 8 is builder_config_v8.json; give it with --builder-config to resume or score a run made with version 8. prompt_must_hold is a text that the prompt of the run must hold: the report of this builder asks the team a question, and only a prompt that knows this question can be used with it. run_full.py refuses any other --version (eval-c8 and earlier belong to builder_config_v8.json). In stage arguments {pmid}, {strands}, {elements} and {step8} are replaced by code. A stage is skipped when its skip_if file exists and is not empty (needed for the resume). Before a run starts, run_full.py checks that every stage here is a whole line of pipeline_script, with the same arguments, in the same order, and that the script holds no further command; that every file under stage_sha256 is the pinned file; that the thresholds below are those of the step 8 script; that the report sentences were written for the rules the step 8 stage switches on; that report.review_limit is there when that stage has --no-reviews, and only then; the same for report.near_terms and --near; and that --protect-share, report.thresholds.protect_share and the sentences on protected terms in report.pruning_rule go together. assistant_pubmed_tool is the PubMed tool of the assistant (and of the comparison arm); the search readers keep capped_pubmed_mcp.py. Any difference refuses the run. For a later frozen builder, change this file as a whole: labels, stages, hashes, arm A labels and report sentences.",
+ "pipeline_name": "pipeline_v11",
+ "pipeline_script": "pipeline_v11.sh",
  "prompt_must_hold": "QUESTION FOR THE TEAM",
  "assistant_pubmed_tool": "capped_pubmed_mcp_v4.py",
  "labels": {
@@ -67,7 +67,7 @@
   },
   {
    "name": "step8",
-   "script": "step8_v10.py",
+   "script": "step8_v11.py",
    "args": [
     "{pmid}",
     "{strands}",
@@ -88,18 +88,20 @@
     "--limit-sure",
     "0.1",
     "--spelling",
-    "--covered"
+    "--covered",
+    "--protect-share",
+    "0.1"
    ],
    "skip_if": "{step8}/final_plan.txt"
   }
  ],
  "stage_sha256": {
-  "pipeline_v10.sh": "814365188d293e7e4ff5b6f5a6ecb39e3fc315ceeabe0cae1af186cbfda21761",
+  "pipeline_v11.sh": "c43e63b359a6fffae88f6d0d1849291536a3ce5473efc875422f5d47dcc506e4",
   "run_strands2.py": "330e1440164839b7e17d548fb6133e13e0136631e4998bdcafdbe842507c9426",
   "diag_marginal.py": "1db8b4b4a3292ca7fe45d226a975e7b6cea2404d47f703b326e648992a76bbe9",
   "run_optional.py": "8f66ebd84a2a315b010279fc47f31c7cb95e821bc531f0448a72cc15566b0d7b",
   "packet_documents.py": "ac4eae6e9363196edd5657a206f47f2a6bd1def67bee77133b0cd106ad0f19f8",
-  "step8_v10.py": "ac9433471c885cbaea5ce920a598e126d151226eca730e3711503de521c16693",
+  "step8_v11.py": "1afb49e6686ebe8b377fc4ece7b469bfff29d17acf1481feb2682f172da456f7",
   "run_strands.py": "43d5903d4aebe3651744a8456bee350abb1d47bd015723a9711a0fac92d973ea",
   "merge_v4.py": "fad6166761b5e985ef565d95cefc9a34ed3a93bb387886b37cdcbe9a01607739",
   "run_multi.py": "cf233edf1fea6edec9128737fec97a3109a258de188fd782386157cbbefcadb0",
@@ -108,7 +110,7 @@
   "capped_pubmed_mcp.py": "92e5cfc15efb02779ecb0bb9b3deca8413db027d599d7dcf24a16c20da97adb9",
   "eutils.py": "1a7256422e037ecaa61536fd1f31baa4e77b1e30c86ba3b85c220077954a5025",
   "score_run.py": "3c664a1ca7579c3ffa94997428a96b768d3d81d186ead8d50b5dc4577bec26f6",
-  "run_full.py": "0fe32040fb1be4033116ad8b8855456ee3de2338bfd70264052bfe72096ffd1b",
+  "run_full.py": "e0d9becdc49b618adf7b9251a288bb96330cf4b6b5baf83ee8c26895042f7fc3",
   "similar_articles.py": "2361e8371670f92a7cae68ba4453d85de17f3ce08f2c26e2dfb97751a30a72d0",
   "spelling.py": "c3c9f997f9b7fe47426d886c2dd5d7d858c68094b9d15c3ae3055690fb3d9dc3",
   "capped_pubmed_mcp_v4.py": "4e14245e92e49a9ef288b4916fb1c77e4b68c27ac2914fa8fdcf6e0865ad41df",
@@ -121,11 +123,11 @@
  "arm_a_label": "ensemble_v10_m55",
  "arm_a_repeat_label": "ensemble_v10_m55_rep",
  "shadow_copies": [],
- "_shadow_copies_note": "Files of data/extraction/<pmid>/ copied by code into builder_root besides the hand-over packet. Empty: capdate.py reads the date cap from the real extraction folder through its own root, and step8_v10.py reads it from the manifests the builder itself wrote. Only eligibility_E2.json may be named here; run_full.py refuses any other file.",
+ "_shadow_copies_note": "Files of data/extraction/<pmid>/ copied by code into builder_root besides the hand-over packet. Empty: capdate.py reads the date cap from the real extraction folder through its own root, and step8_v11.py reads it from the manifests the builder itself wrote. Only eligibility_E2.json may be named here; run_full.py refuses any other file.",
  "report": {
-  "_note": "The sentences of the builder report that state the builder's rules, in plain words for a review team. run_full.py writes every number from the builder's files. {total}, {dev} and {val} are the numbers of test records: all, those set aside for choosing limits (development) and the others (validation). A loss is stated over all test records the joined blocks find; a figure of the part set aside for choosing limits is named as such. No rule code and no claim of an independent check may stand here: with these rules the whole test set was used in building the search. review_limit holds the sentences on the records that PubMed labels 'Review' (--no-reviews): applied, not_applied (the packet question was answered yes, with a quote from the certified text) and not_settled (no usable answer, which counts as yes) stand at the end of part 5, size in part 7, logic_applied or logic_not_applied in part 8. {n}, {N} and {left} are the records removed, before and after. reader_records follows applied when the step removed records that the search readers had named ({named} in all, {n} of them removed, with their PubMed identifiers), and question comes last. This limit was not tested on the test records, and no sentence may say or suggest that it was. Its past losses are those of the 30 training reviews in which it was used (v9test/arms/scores_v9.json): 1,725 included reports found without it, 1,718 with it. other_forms and covered_terms are the sentences on the two rules of version 10 (part 6); code adds the terms.",
+  "_note": "The sentences of the builder report that state the builder's rules, in plain words for a review team. run_full.py writes every number from the builder's files. {total}, {dev} and {val} are the numbers of test records: all, those set aside for choosing limits (development) and the others (validation). A loss is stated over all test records the joined blocks find; a figure of the part set aside for choosing limits is named as such. No rule code and no claim of an independent check may stand here: with these rules the whole test set was used in building the search. review_limit holds the sentences on the records that PubMed labels 'Review' (--no-reviews): applied, not_applied (the packet question was answered yes, with a quote from the certified text) and not_settled (no usable answer, which counts as yes) stand at the end of part 5, size in part 7, logic_applied or logic_not_applied in part 8. {n}, {N} and {left} are the records removed, before and after. reader_records follows applied when the step removed records that the search readers had named ({named} in all, {n} of them removed, with their PubMed identifiers), and question comes last. This limit was not tested on the test records, and no sentence may say or suggest that it was. Its past losses are those of the 30 training reviews in which it was used (v9test/arms/scores_v9.json): 1,725 included reports found without it, 1,718 with it. other_forms and covered_terms are the sentences on the two rules of version 10 (part 6); code adds the terms. pruning_rule ends with the sentences on protected terms (--protect-share of step8_v11.py). It is printed as it stands, so the 10% in it must be the value of the switch; run_full.py checks that. The lines of part 6 that name the protected terms, with those removed, the records each had added and the note on terms that a removed word had covered, are written by code from the key v11 of the result.",
   "written_for": {
-   "script": "step8_v10.py",
+   "script": "step8_v11.py",
    "rules": [
     "r82",
     "r83",
@@ -137,7 +139,8 @@
    "min_cut": 0.3,
    "max_loss": 0.05,
    "min_citation": 20,
-   "max_sure_loss": 0.1
+   "max_sure_loss": 0.1,
+   "protect_share": 0.1
   },
   "test_set_use": "All {total} were used in building the search: {dev} were set aside for choosing limits, that is, to test the trial filter and the numbered limits of part 5, and also to choose the terms. The other {val} were used for the last test of these limits and to add and to keep terms. None was kept out, so the counts below show how the search was built. They are not an independent test of it.",
   "found_note": "All of these records were used in building the search, so this is not an independent test of it.",
@@ -153,7 +156,7 @@
    "logic_applied": "NOT (review[pt:noexp]) comes last and applies to the whole search. It leaves out the records labelled 'Review' (see the end of part 5).",
    "logic_not_applied": "The string has no limit on records labelled 'Review' (see the end of part 5)."
   },
-  "pruning_rule": "To keep the number of records down, the builder tests the terms one by one, starting with the term that adds most records, and removes a term when the search finds the same test records without it. One exception: a term that added under 3% of the records stays when the records that only it finds look like the test records (see the line on them below).",
+  "pruning_rule": "To keep the number of records down, the builder tests the terms one by one, starting with the term that adds most records, and removes a term when the search finds the same test records without it. One exception: a term that added under 3% of the records stays when the records that only it finds look like the test records (see the line on them below). Some terms are protected: the team's own words, one subject heading for each part of a concept's name, and a main word that every search reader supported and that finds at least 90% of the test records of its concept. A protected term is tested in the same way only when it added at least 10% of the records when the blocks were first joined, and a text word among them then stays when, without it, a test record would be found only through a subject heading. Three kinds of protected term are never tested: the subject heading that matches the name of its concept best, the main word of a concept (also with another ending, and, when the main word was not added because a broader word of its block already contains it, that broader word), and the last term left for a concept. A main word that is not protected is tested like any other term, and the line on main words below says so when one was removed.",
   "design_filter": {
    "none": "none",
    "fixed": "the standard PubMed filter for randomized trials (Cochrane, 2008 revision) is on",
@@ -162,7 +165,7 @@
   "rule_sentences": {
    "r82": "A main word for every concept: the builder takes the word or phrase that at least 70% of the search readers supported and that finds the most test records, and adds it to the block when it is missing.",
    "r83": "A test of the trial filter: if the standard filter loses more than 5% of the test records set aside for choosing limits, a wider filter takes its place. While a trial filter is on, no other study-design limit is tested.",
-   "r84": "No reliance on subject headings alone: a text word that adds under 5% of the records is kept when, without it, some test record would be found only through a subject heading.",
+   "r84": "No reliance on subject headings alone: a text word that adds under 5% of the records is kept when, without it, some test record would be found only through a subject heading. A protected word that was tested is kept for the same reason, whatever it adds.",
    "r85": "No test record is given up for a smaller search: a term is removed only if the search still finds every test record it found before, whichever part it belongs to."
   },
   "near_terms": "Kept although no test record needed them when they were tested, because the records that only they find look like the known relevant studies: they hold PubMed's 'similar articles' of these studies at least three quarters as often as the whole search did. Each of them added under 3% of the records when the blocks were first joined. The number of records in brackets is what only this term found when it was tested.",

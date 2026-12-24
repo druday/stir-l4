@@ -145,7 +145,8 @@ def settings(arm_dir, cfg):
     if not os.path.exists(f): return None
     d = json.load(open(f)); v8, v9 = d.get("v8") or {}, d.get("v9") or {}; near, sure = v9.get("r92_near_terms_kept") or {}, v9.get("r93_limits") or {}
     return {"rules": v8.get("rules"), "fix_errors": v9.get("fix_errors"), "no_reviews": v9.get("no_reviews"), "near": near.get("share"), "near_limit": near.get("limit"), "limit_sure": sure.get("largest_loss"),
-            "spelling": (d.get("v10") or {}).get("spelling"), "covered": (d.get("v10") or {}).get("covered")}
+            "spelling": (d.get("v10") or {}).get("spelling"), "covered": (d.get("v10") or {}).get("covered"),
+            "protect_share": (d.get("v11") or {}).get("protect_share")}   # the rule on protected terms (step8_v11.py); None when the string was built without it
 
 
 def one_review(pmid, label, cfg, ev, rescore):

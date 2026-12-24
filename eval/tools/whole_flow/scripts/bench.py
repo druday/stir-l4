@@ -22,4 +22,13 @@ if both:
         sel=[(a,b) for p,a,b in zip(ps,A,B) if a and b and keep(p)]
         if sel: total(f"  {name}, epoch 2",[a for a,_ in sel]); total(f"  {name}, {L}",[b for _,b in sel])
 if sys.argv[2:]: print("weak yardstick:",[p for p in ps if p in W])
+# all included reports that PubMed indexes (not only those the review's own search finds): a report lost against epoch 2 shows here even when the reference measure hides it
+def inc(ep,p,label):
+    f=f"{R}{ep}/runs/{p}/scores.json"; a=json.load(open(f))["arms"].get(label) if os.path.exists(f) else None
+    return (a["recall_n"],set(a["missed"]),json.load(open(f))["n_included_indexed"]) if a and "missed" in a else None
+I=[(p,inc("epoch2",p,"full_eval-c12_e2"),inc("epoch3",p,L)) for p in ps]; I=[x for x in I if x[1] and x[2]]
+if I:
+    print(f"all indexed included reports, {len(I)} reviews: epoch 2 found {sum(a[0] for _,a,_ in I)}, {L} found {sum(b[0] for _,_,b in I)}, of {sum(b[2] for _,_,b in I)}; lost against epoch 2: {sum(len(b[1]-a[1]) for _,a,b in I)}, gained: {sum(len(a[1]-b[1]) for _,a,b in I)}")
+    for p,a,b in I:
+        if b[1]-a[1]: print(f"  {p}: lost against epoch 2 {sorted(b[1]-a[1])}")
 s=[x for x in map(score,ps) if x]; print("protocol score, mean:",round(st.mean(s),2) if s else None,"n",len(s))

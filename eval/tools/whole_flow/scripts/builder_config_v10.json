@@ -1,0 +1,180 @@
+{
+ "config_version": "builder-config-13",
+ "_note": "The Step 8 builder that run_full.py, compare_full.py and run_panel.py use: version 10 = pipeline_v10.sh, step8_v10.py --rules frozen --fix-errors --no-reviews --near 0.75 --near-limit 0.03 --limit-sure 0.1 --spelling --covered (the same as --rules frozen10; the switches are spelled out because run_full.py reads the rules from them). Version 10 is version 9 with two rules on how the search is written: the other form of a word that stays (British or American spelling, with or without a hyphen, singular or plural) is added when a search reader had proposed it, and a term that another term of the same concept covers is left out when PubMed finds the same without it. Configuration 13 (eval-c15) changes only the assistant's PubMed tool (server version 2.6: shorter fetch replies, a note on the untested Review limit); the builder is as in configuration 12. Configuration 12 changes no rule and no stage of the builder: the report states what a limit loses over all test records, and the assistant has the PubMed tool of epoch 3. The configuration of version 9 is builder_config_v9.json. The configurations of versions 8 and 9 in this folder are for new runs with those rules; a run that was started with an earlier release is resumed with the scripts folder of that release. The configuration of version 8 is builder_config_v8.json; give it with --builder-config to resume or score a run made with version 8. prompt_must_hold is a text that the prompt of the run must hold: the report of this builder asks the team a question, and only a prompt that knows this question can be used with it. run_full.py refuses any other --version (eval-c8 and earlier belong to builder_config_v8.json). In stage arguments {pmid}, {strands}, {elements} and {step8} are replaced by code. A stage is skipped when its skip_if file exists and is not empty (needed for the resume). Before a run starts, run_full.py checks that every stage here is a whole line of pipeline_script, with the same arguments, in the same order, and that the script holds no further command; that every file under stage_sha256 is the pinned file; that the thresholds below are those of the step 8 script; that the report sentences were written for the rules the step 8 stage switches on; that report.review_limit is there when that stage has --no-reviews, and only then; and the same for report.near_terms and --near. assistant_pubmed_tool is the PubMed tool of the assistant (and of the comparison arm); the search readers keep capped_pubmed_mcp.py. Any difference refuses the run. For a later frozen builder, change this file as a whole: labels, stages, hashes, arm A labels and report sentences.",
+ "pipeline_name": "pipeline_v10",
+ "pipeline_script": "pipeline_v10.sh",
+ "prompt_must_hold": "QUESTION FOR THE TEAM",
+ "assistant_pubmed_tool": "capped_pubmed_mcp_v4.py",
+ "labels": {
+  "strands": "strands_v6",
+  "elements": "optional_v6",
+  "step8": "ensemble_v10"
+ },
+ "stages": [
+  {
+   "name": "strands",
+   "script": "run_strands2.py",
+   "args": [
+    "{pmid}",
+    "--label",
+    "{strands}",
+    "--merge",
+    "v4",
+    "--no-judges",
+    "--reader-prompt",
+    "v6"
+   ],
+   "skip_if": "{strands}/merge.json"
+  },
+  {
+   "name": "merge_copy",
+   "copy": [
+    "{strands}/merge.json",
+    "{strands}/merge_v4_diag.json"
+   ],
+   "skip_if": "{strands}/merge_v4_diag.json"
+  },
+  {
+   "name": "marginal",
+   "script": "diag_marginal.py",
+   "args": [
+    "{pmid}",
+    "{strands}"
+   ],
+   "skip_if": "{strands}/marginal_v4.json"
+  },
+  {
+   "name": "elements",
+   "script": "run_optional.py",
+   "args": [
+    "{pmid}",
+    "{strands}",
+    "merge_v4_diag.json",
+    "--label",
+    "{elements}"
+   ],
+   "skip_if": "{elements}/optional.json"
+  },
+  {
+   "name": "documents",
+   "script": "packet_documents.py",
+   "args": [
+    "{pmid}",
+    "--label",
+    "documents_v9"
+   ],
+   "skip_if": "documents_v9/documents.json"
+  },
+  {
+   "name": "step8",
+   "script": "step8_v10.py",
+   "args": [
+    "{pmid}",
+    "{strands}",
+    "{elements}",
+    "{step8}"
+   ],
+   "switches": [
+    "--rules",
+    "frozen",
+    "--fix-errors",
+    "--no-reviews",
+    "--documents",
+    "documents_v9",
+    "--near",
+    "0.75",
+    "--near-limit",
+    "0.03",
+    "--limit-sure",
+    "0.1",
+    "--spelling",
+    "--covered"
+   ],
+   "skip_if": "{step8}/final_plan.txt"
+  }
+ ],
+ "stage_sha256": {
+  "pipeline_v10.sh": "814365188d293e7e4ff5b6f5a6ecb39e3fc315ceeabe0cae1af186cbfda21761",
+  "run_strands2.py": "330e1440164839b7e17d548fb6133e13e0136631e4998bdcafdbe842507c9426",
+  "diag_marginal.py": "1db8b4b4a3292ca7fe45d226a975e7b6cea2404d47f703b326e648992a76bbe9",
+  "run_optional.py": "8f66ebd84a2a315b010279fc47f31c7cb95e821bc531f0448a72cc15566b0d7b",
+  "packet_documents.py": "ac4eae6e9363196edd5657a206f47f2a6bd1def67bee77133b0cd106ad0f19f8",
+  "step8_v10.py": "ac9433471c885cbaea5ce920a598e126d151226eca730e3711503de521c16693",
+  "run_strands.py": "43d5903d4aebe3651744a8456bee350abb1d47bd015723a9711a0fac92d973ea",
+  "merge_v4.py": "fad6166761b5e985ef565d95cefc9a34ed3a93bb387886b37cdcbe9a01607739",
+  "run_multi.py": "cf233edf1fea6edec9128737fec97a3109a258de188fd782386157cbbefcadb0",
+  "run_stirl4.py": "602e9444b37082350bd70ce020dd3794bf6046721d18c7a3432bfd956f90e784",
+  "capdate.py": "f3e31123ba50313322d2d560b193d7af06f76c9cc9451c657d3862ca63fea3cd",
+  "capped_pubmed_mcp.py": "92e5cfc15efb02779ecb0bb9b3deca8413db027d599d7dcf24a16c20da97adb9",
+  "eutils.py": "1a7256422e037ecaa61536fd1f31baa4e77b1e30c86ba3b85c220077954a5025",
+  "score_run.py": "3c664a1ca7579c3ffa94997428a96b768d3d81d186ead8d50b5dc4577bec26f6",
+  "run_full.py": "e0d9becdc49b618adf7b9251a288bb96330cf4b6b5baf83ee8c26895042f7fc3",
+  "similar_articles.py": "2361e8371670f92a7cae68ba4453d85de17f3ce08f2c26e2dfb97751a30a72d0",
+  "spelling.py": "c3c9f997f9b7fe47426d886c2dd5d7d858c68094b9d15c3ae3055690fb3d9dc3",
+  "capped_pubmed_mcp_v4.py": "4e14245e92e49a9ef288b4916fb1c77e4b68c27ac2914fa8fdcf6e0865ad41df",
+  "capped_pubmed_mcp_v9.py": "e0c8dde24372ac9221fedb5aeeb9741fdd4a2a53fcd7faf5e06a5ee6b6f2404a"
+ },
+ "_stage_sha256_note": "The pipeline script, the stage scripts, the modules they import, and the scorer. packet_documents.py imports run_full.py (the neutral working folders and the check of what the client adds), so run_full.py is pinned too: after any change to it, write its new hash here.",
+ "step8_result": "step8_v10.json",
+ "n_readers": 7,
+ "min_readers": 5,
+ "arm_a_label": "ensemble_v10_m55",
+ "arm_a_repeat_label": "ensemble_v10_m55_rep",
+ "shadow_copies": [],
+ "_shadow_copies_note": "Files of data/extraction/<pmid>/ copied by code into builder_root besides the hand-over packet. Empty: capdate.py reads the date cap from the real extraction folder through its own root, and step8_v10.py reads it from the manifests the builder itself wrote. Only eligibility_E2.json may be named here; run_full.py refuses any other file.",
+ "report": {
+  "_note": "The sentences of the builder report that state the builder's rules, in plain words for a review team. run_full.py writes every number from the builder's files. {total}, {dev} and {val} are the numbers of test records: all, those set aside for choosing limits (development) and the others (validation). A loss is stated over all test records the joined blocks find; a figure of the part set aside for choosing limits is named as such. No rule code and no claim of an independent check may stand here: with these rules the whole test set was used in building the search. review_limit holds the sentences on the records that PubMed labels 'Review' (--no-reviews): applied, not_applied (the packet question was answered yes, with a quote from the certified text) and not_settled (no usable answer, which counts as yes) stand at the end of part 5, size in part 7, logic_applied or logic_not_applied in part 8. {n}, {N} and {left} are the records removed, before and after. reader_records follows applied when the step removed records that the search readers had named ({named} in all, {n} of them removed, with their PubMed identifiers), and question comes last. This limit was not tested on the test records, and no sentence may say or suggest that it was. Its past losses are those of the 30 training reviews in which it was used (v9test/arms/scores_v9.json): 1,725 included reports found without it, 1,718 with it. other_forms and covered_terms are the sentences on the two rules of version 10 (part 6); code adds the terms.",
+  "written_for": {
+   "script": "step8_v10.py",
+   "rules": [
+    "r82",
+    "r83",
+    "r84",
+    "r85"
+   ]
+  },
+  "thresholds": {
+   "min_cut": 0.3,
+   "max_loss": 0.05,
+   "min_citation": 20,
+   "max_sure_loss": 0.1
+  },
+  "test_set_use": "All {total} were used in building the search: {dev} were set aside for choosing limits, that is, to test the trial filter and the numbered limits of part 5, and also to choose the terms. The other {val} were used for the last test of these limits and to add and to keep terms. None was kept out, so the counts below show how the search was built. They are not an independent test of it.",
+  "found_note": "All of these records were used in building the search, so this is not an independent test of it.",
+  "limits_heading": "(to make the search smaller)",
+  "narrowing_rule": "a numbered limit below is added only if it passes four tests on the joined blocks. The first three are judged on the part of the test records set aside for choosing limits, the fourth on all test records. (1) It removes at least {min_cut} of the records. (2) It loses at most {max_loss} of this part. (3) At least {min_citation} test records of this part came through reference lists, citing articles or similar articles, and the limit loses at most {max_loss} of these (one loss is always allowed). Test 3 is needed because studies found by keyword searches share their words with the question, so they cannot show what a limit would lose. (4) Judged on all test records, we can be 90% sure that the limit loses less than {max_sure_loss} of the relevant records. This makes a limit harder to pass when few test records are known. A limit to human studies does not need tests 3 and 4, and it is also added when it loses none of the test records of this part that the search still finds. Limits are tried one after another, the one that removes most records first. A share is counted on the records left by the limits already added, and a loss includes theirs. Where a trial filter is set, it counts among the joined blocks. All are counted before the terms of part 6 were removed, so a limit may remove fewer records from the final search.",
+  "review_limit": {
+   "applied": "There is one more limit, on records that PubMed labels 'Review'. It was not tested: no figure on lost records exists for this search. As the last step, these records were left out, because the text given to the builder does not say that the review will include documents other than reports of primary studies. This removed {n} of {N} records, so {left} remain. Systematic reviews and meta-analyses stay in unless PubMed also labels them 'Review'. PubMed sometimes gives this label to a primary study. The search then misses that study. This step was used in 30 of the 31 past reviews that helped to develop this builder. The searches had found 1725 included reports in these 30 reviews, and the step lost 7. The test records cannot warn of such a loss, because reviews had already been taken out of them.",
+   "reader_records": "The search readers had named {named} records as relevant. This step removed {n} of them: PubMed {pmids}. Please look at each one.",
+   "question": "QUESTION FOR THE TEAM: Will your review also use other reviews, guidelines, or government or agency reports as evidence? If yes, delete the last part of the search string, NOT (review[pt:noexp]). The search then finds {N} records instead of {left}.",
+   "not_applied": "Records that PubMed labels 'Review' were kept, because the certified text says that the review will include documents other than reports of primary studies: '{quote}'.",
+   "not_settled": "Records that PubMed labels 'Review' were kept. The builder asked whether the text given to it says that the review will include documents other than reports of primary studies, and not every answer could be used. In doubt, the records are kept.",
+   "size": "Before the records labelled 'Review' were left out, the search found {N} records.",
+   "logic_applied": "NOT (review[pt:noexp]) comes last and applies to the whole search. It leaves out the records labelled 'Review' (see the end of part 5).",
+   "logic_not_applied": "The string has no limit on records labelled 'Review' (see the end of part 5)."
+  },
+  "pruning_rule": "To keep the number of records down, the builder tests the terms one by one, starting with the term that adds most records, and removes a term when the search finds the same test records without it. One exception: a term that added under 3% of the records stays when the records that only it finds look like the test records (see the line on them below).",
+  "design_filter": {
+   "none": "none",
+   "fixed": "the standard PubMed filter for randomized trials (Cochrane, 2008 revision) is on",
+   "completed": "a filter for randomized trials is on, in a wider form than the standard one (any word that begins with 'random', and the word 'trial' anywhere in the title or abstract)"
+  },
+  "rule_sentences": {
+   "r82": "A main word for every concept: the builder takes the word or phrase that at least 70% of the search readers supported and that finds the most test records, and adds it to the block when it is missing.",
+   "r83": "A test of the trial filter: if the standard filter loses more than 5% of the test records set aside for choosing limits, a wider filter takes its place. While a trial filter is on, no other study-design limit is tested.",
+   "r84": "No reliance on subject headings alone: a text word that adds under 5% of the records is kept when, without it, some test record would be found only through a subject heading.",
+   "r85": "No test record is given up for a smaller search: a term is removed only if the search still finds every test record it found before, whichever part it belongs to."
+  },
+  "near_terms": "Kept although no test record needed them when they were tested, because the records that only they find look like the known relevant studies: they hold PubMed's 'similar articles' of these studies at least three quarters as often as the whole search did. Each of them added under 3% of the records when the blocks were first joined. The number of records in brackets is what only this term found when it was tested.",
+  "other_forms": "Added, because another form of the same word is in the search (British or American spelling, with or without a hyphen, singular or plural), a search reader had proposed this form, and it brings records.",
+  "covered_terms": "Left out of the written search, because another term of the same concept already finds everything they find (for example, heart failure also finds acute heart failure). PubMed finds the same records without them.",
+  "layout": {
+   "one_line": "The search is one line, because it has one concept and no filter or limit.",
+   "one_concept": "Each line is one part of the search. The first line is the concept of part 2",
+   "concepts": "Each line is one part of the search. The first {k} lines are the {k} concepts, in the order of part 2",
+   "limits_follow": ", and the lines after that are filters and limits",
+   "edit": "PubMed reads the lines from top to bottom, and the brackets of every line balance on their own. A line after the first can therefore be taken out, or a word added inside the brackets of a line, without touching the other lines. When line 1 is taken out, the AND at the start of the next line goes too."
+  }
+ },
+ "_arm_a_note": "String A of a whole-flow batch is built by run_full.py --packet-arm on the study's exact models (run_full.MODELS, the 5.5 models) in clean surroundings. A folder ensemble_v10 would hold a build of the pipeline script itself; it is not string A of a whole-flow batch."
+}

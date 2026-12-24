@@ -5,7 +5,9 @@ LABEL is a run folder that holds builder_root: the builder fed with the protocol
 Strings: used = as built; no_limit = as built, without its last line on reviews; no_near = without the rule that keeps terms whose
 own records resemble the test records; no_sure = without the rule that a limit needs enough test records to show that it loses under
 one in ten (each of the last two only when the run used that rule); v9 = version 9, that is without the two rules of version 10 on how the
-search is written (only for a string built by version 10); v8 = version 8 (all switches off, with the error correction)."""
+search is written (only for a string built by version 10); v8 = version 8 (all switches off, with the error correction);
+no_protect = without the rule on protected terms (--protect-share of step8_v11.py; only when the run used that rule). A string of version 10
+or 11 is rebuilt by step8_v11.py, which without --protect-share is version 10; no_near and no_sure keep the rule when the run used it."""
 import contextlib, glob, importlib, io, json, math, os, re, shutil, subprocess, sys
 mode, W, LABEL, pmids = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3], sys.argv[4:]
 OUT = f"{W}/shadow_{LABEL}"; os.makedirs(OUT, exist_ok=True)
@@ -17,15 +19,16 @@ def one(p):
     if not os.path.exists(root): shutil.copytree(src, root)
     R.EV = root; run = f"{root}/runs/{p}"; st = [os.path.basename(d) for d in glob.glob(f"{run}/strands*") if os.path.exists(f"{d}/merge_v4_diag.json")]; el = [os.path.basename(d) for d in glob.glob(f"{run}/optional*")]
     assert len(st) == len(el) == 1, (st, el)
-    V = "v10" if os.path.exists(f"{run}/ensemble_v10/step8_v10.json") else "v9"; X = importlib.import_module(f"step8_{V}")   # the builder that made the string
+    V = "v10" if os.path.exists(f"{run}/ensemble_v10/step8_v10.json") else "v9"; X = importlib.import_module("step8_v11" if V == "v10" else f"step8_{V}")   # the builder that made the string; step8_v11.py writes step8_v10.json and is version 10 without --protect-share
     used = json.load(open(f"{run}/ensemble_{V}/step8_{V}.json")); cap = json.load(open(f"{run}/ensemble_{V}/manifest.json"))["pubmed_cap"].replace("-", "/")
     strings = {"used": used["string"], "no_limit": LIMIT.sub("", used["string"])}
     v9 = used["v9"]; docs = ["--no-reviews", "--documents", "documents_v9"] if v9["no_reviews"] else []; r92, r93 = v9.get("r92_near_terms_kept"), v9.get("r93_limits")
     near = ["--near", str(r92["share"])] + (["--near-limit", str(r92["limit"])] if r92["limit"] else []) if r92 else []; sure = ["--limit-sure", str(r93["largest_loss"])] if r93 else []
     v10 = used.get("v10") or {}; text = (["--spelling"] if v10.get("spelling") else []) + (["--covered"] if v10.get("covered") else [])
-    for arm, sw in ([("no_near", docs + sure + text)] if near else []) + ([("no_sure", docs + near + text)] if sure else []) + ([("v9", docs + near + sure)] if text else []) + [("v8", [])]:
+    ps = ["--protect-share", str(used["v11"]["protect_share"])] if used.get("v11") else []   # the rule on protected terms, when the string was built with it
+    for arm, sw in ([("no_near", docs + sure + text + ps)] if near else []) + ([("no_sure", docs + near + text + ps)] if sure else []) + ([("no_protect", docs + near + sure + text)] if ps else []) + ([("v9", docs + near + sure)] if text else []) + [("v8", [])]:
         if not os.path.exists(f"{run}/x_{arm}/step8_{V}.json"):
-            sys.argv = [f"step8_{V}.py", p, st[0], el[0], f"x_{arm}", "--rules", "frozen", "--fix-errors"] + sw; buf = io.StringIO()
+            sys.argv = [f"{X.__name__}.py", p, st[0], el[0], f"x_{arm}", "--rules", "frozen", "--fix-errors"] + sw; buf = io.StringIO()
             with contextlib.redirect_stdout(buf): X.main()
         strings[arm] = json.load(open(f"{run}/x_{arm}/step8_{V}.json"))["string"]
     inc = sorted({r["pmid"] for r in json.load(open(f"{W}/data/extraction/{p}/pubmed_matches.json"))["reports"] if r.get("pmid")})
@@ -44,7 +47,7 @@ if mode in ("run", "table"):
         s = json.load(open(f"{W}/runs/{p}/scores.json")); ex = s["arms"].get("executed") or {}; inc = {r["pmid"] for r in json.load(open(f"{W}/data/extraction/{p}/pubmed_matches.json"))["reports"] if r.get("pmid")}
         ref[p] = inc - set(ex["missed"]) if "missed" in ex and ex.get("label") != "not reproducible" else set()
         exf = f"{W}/runs/{p}/executed_pubmed.json"; out = os.path.exists(exf) and json.load(open(exf)).get("size_outside_target"); bench[p] = None if out else s.get("size_benchmark")
-    ARMS = [a for a in ("used", "no_limit", "no_near", "no_sure", "v9", "v8") if all(a in d["strings"] for d in D.values())]
+    ARMS = [a for a in ("used", "no_limit", "no_near", "no_sure", "no_protect", "v9", "v8") if all(a in d["strings"] for d in D.values())]
     print(f"{'review':10s} {'ref':>4s} " + " ".join(f"{a:>20s}" for a in ARMS))
     for p, d in D.items(): print(f"{p:10s} {len(ref[p]):4d} " + " ".join(f"{len(set(d['strings'][a]['found']) & ref[p]):4d} {d['strings'][a]['n']:7d} " + (f"{d['strings'][a]['n'] / bench[p]:5.2f}x " if bench[p] else "   -    ") for a in ARMS))
     for a in ARMS:
