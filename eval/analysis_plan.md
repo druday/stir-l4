@@ -1,5 +1,7 @@
 # Statistical analysis plan for the STIR-L4 evaluation
 
+Sixth version, 24 December 2026 (evening, Houston). **Section 13 governs from here on.** It was written after the results of the first validation comparison were known. Sections 1 to 12 are the fifth version, unchanged, and describe that comparison; the fifth version is also kept as a file of its own (`analysis_plan_v5_comparison.md`).
+
 Fifth version, 24 December 2026, written after the freeze and before the first validation run. Rules on scoring were added later on the same day, after the validation runs had begun and before any validation protocol was scored. Until then the assistant that runs the study had read only the passages that the check for registered text had found. The rules are listed in section 12.
 
 **What changed.** The fourth version judged searches: did they find the reports that the reviews included? On 23 December 2026 the investigator decided that the result to judge is a protocol that a team can register. The main outcome, the comparison and the reading below follow from that. The rules of the fourth version for searches stay in force as rules for a second outcome (`analysis_plan_v4_searches.md`, sections 2, 3, 6 and 7). The change was made after training results on searches were known: a thorough one-message request to the plain model had found 86.2% of the included reports and STIR-L4 83.4%.
@@ -98,3 +100,24 @@ The scoring and analysis scripts were finished while the validation runs were un
 - **Section 11:** when the scoring scripts were made public.
 
 What was repaired during the runs stands in `validation_log.md`.
+
+## 13. Change after the first validation comparison (sixth version)
+
+**What was known.** The 80 runs of section 2 had ended, both quality scores had been worked out, and the investigator had seen them. The change below was made with these results known; they are reported in full with the study. The check of fit was not finished.
+
+**What the investigator decided.**
+
+- The plain arm, as it was set up, is not a suitable comparison: a simulated review team goes on answering it, which is not how a person asks a language model for a protocol. It is not run again in this form.
+- Nothing is deleted. The first comparison is reported as it was planned and run, with its results, and with the fact that the design was changed after they were seen.
+- STIR-L4 is not changed. The frozen version stays eval-c20, prompt and search builder.
+- Validation goes on with STIR-L4 alone: **one further run of eval-c20 on each of the 20 validation reviews** (run 3), with the same scripts, models, simulated team and date limits as runs 1 and 2.
+- The investigator then reviews the AI scores of these protocols.
+- How the 30 test reviews are used, and what STIR-L4 is compared with there, is decided afterwards, and is written here before the first test run. Test reviews stay closed until then.
+
+**Rules for run 3, fixed before it starts.**
+
+- Scoring as in section 3: the same 12 fields, cleaning, readers, settler and scale, beside the registered text and without it. Searches as in section 4. Failed runs as in section 7.
+- Run 3 is the run that the investigator reviews, whatever its scores are. It replaces neither run 1 nor run 2. The scores of all three runs are reported, and so is the spread between them.
+- The reviewer sees the protocol, the registered text and the AI score with its reasons, and keeps or changes the score of each field. The AI score is seen first, so agreement may come out too high; this is said beside the figure. The reviewer is the developer of STIR-L4 and is not blind to it.
+- Reported: how many of the 240 field scores were changed, by how much and in which direction; the mean score by the AI and by the reviewer; the share of fields within one point. Fields that were not reviewed are counted as not reviewed.
+- This describes STIR-L4. Without a comparison it cannot show that STIR-L4 helps.
